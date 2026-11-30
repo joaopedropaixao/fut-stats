@@ -166,7 +166,7 @@ export function MemberForm({ groupId, member, adminFields, isMe, onSaved }: Memb
               options={PLAYER_TYPE_OPTIONS}
               value={values.playerType}
               onChange={(playerType) => patch({ playerType })}
-              className="grid grid-cols-2"
+              className="grid grid-cols-1 min-[360px]:grid-cols-2"
             />
             <RatingStepper
               label="Nota inicial (ponto de partida)"
