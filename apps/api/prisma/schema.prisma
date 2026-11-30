@@ -18,6 +18,12 @@ enum Role {
   PLAYER
 }
 
+/// Tipo do jogador no grupo. Igual a `PlayerType` do domain. Decide quem entra no ranking (ortogonal a `active`).
+enum PlayerType {
+  MONTHLY
+  CASUAL
+}
+
 /// Igual a `Position` do domain (formação 1-2-3-1).
 enum Position {
   GOALKEEPER
@@ -140,6 +146,8 @@ model Group {
   inviteCode          String   @unique @default(cuid())
   /// Prazo da votação, em horas contadas de quando o admin abriu (Round.votingOpenedAt).
   votingDeadlineHours Int      @default(24)
+  /// Interruptor do admin: avulsos aparecem no ranking, nos recordes e nos selos (padrão: não).
+  casualsInRanking    Boolean  @default(false)
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt
 
@@ -165,6 +173,8 @@ model Membership {
   isHiredGoalkeeper  Boolean         @default(false)
   /// Desativar em vez de apagar: o histórico de rodadas continua apontando para a membership.
   active             Boolean         @default(true)
+  /// Mensalista ou avulso. Quem já existia é mensalista (default); o convite cria avulso (feito no service).
+  playerType         PlayerType      @default(MONTHLY)
   /// Bonequinho pixel do jogador naquela pelada (o rosto dele no app). Padrão = `DEFAULT_AVATAR` do domain.
   avatarSkin         AvatarSkin      @default(TAN)
   avatarHair         AvatarHair      @default(SHORT)
