@@ -509,6 +509,9 @@ resultado (Craque, Perna de Pau e a nota de cada um). As regras de cada passo j�
 - **Voto depois do prazo é recusado** (409 `VOTING_CLOSED`) mesmo que ninguém tenha fechado ainda: o `PUT` fecha a
   rodada ali mesmo (`DEADLINE_PASSED`) e responde o 409. O prazo vale pela hora, não por quem acordou o servidor.
 - **Sem votos:** a rodada fecha no prazo sem nota e sem prêmio para ninguém (votar é opcional).
+- **Frase da nota** (texto de tela, desde ajustes-v1-2, 30 nov 2026; `features/voting/rating-phrase.ts`): 0 a 3
+  "Dia pra esquecer"; 3,5 a 5 "Ficou devendo"; 5,5 a 6 "Jogou normal"; 6,5 a 7 "Fez o seu"; 7,5 a 8 "Jogou bem";
+  8,5 a 9 "Jogou muito"; 9,5 "Monstro"; 10 "Lendário". Não muda a nota, o passo nem a faixa da carta.
 - Se o admin encerra quando já era hora de fechar (prazo ou todos votaram), o motivo gravado é o verdadeiro, não `ADMIN_CLOSED`.
 
 **Banco:** `Vote` (um pacote por votante e rodada: `roundId`, `voterId`, `mvpId`, `flopId`; `@@unique([roundId, voterId])`) e
@@ -751,8 +754,9 @@ ranking** (todas as rodadas) de propósito: o ranking premia a história; o sele
 - `RankingService.referenceRatings(groupId, db?)` → `Map<membershipId, nota>` de todo membro do grupo. A lista de
   presença (`GET .../rounds/:roundId`), a escalação (`GET .../lineup`: `rating`, `rank`) e o seletor
   (`POST .../lineup/suggestion`: o `rating` dos jogadores do `balanceTeams`) usam esse mapa no lugar da nota inicial;
-  `rank` é a posição por ele. O **roster do admin** continua com a **nota inicial** (`Membership.initialRating`),
-  que é o que ele edita.
+  `rank` é a posição por ele. O **roster do admin** traz as duas: `initialRating` (o que ele edita, **ponto de
+  partida** que completa as rodadas que faltam) e `referenceRating` (a **nota atual**, só leitura, vinda deste mesmo
+  mapa). A linha do Elenco mostra a atual; a edição mostra a inicial no stepper e a atual ao lado (ajustes-v1-2, 30 nov 2026).
 - Tudo é calculado na leitura, sem tabela de ranking.
 
 **Evite:** ordenar ou numerar o ranking no front; empate com posições diferentes; contar rodada que não está
@@ -806,7 +810,9 @@ presença; contar gol contra como gol.
 - `GET /api/groups/:groupId/members/:membershipId` (membro): um `Member`. Inativo: só o admin vê (para os outros, 404);
   id de outro grupo → 404.
 - `GET /api/groups/:groupId/roster` (**admin**, 403 para jogador): o Elenco, todos os membros (ativos primeiro, em cada
-  bloco por apelido) como `RosterMember` = `Member` + `initialRating` + `active`.
+  bloco por apelido) como `RosterMember` = `Member` + `initialRating` + `referenceRating` + `active`. A nota atual
+  (`referenceRating`, de `RankingService.referenceRatings`, sem cálculo novo) vem também nas respostas do `PATCH` do
+  admin (editar e reativar).
 - `PATCH /api/groups/:groupId/members/:membershipId` (o próprio ou admin) `UpdateMemberInput` (só o que muda):
   `nickname`, `avatar`, `primaryPosition` e `secondaryPositions` são do perfil; `initialRating`, `isHiredGoalkeeper`,
   `role` e `active` só do admin. Responde `RosterMember` (admin) ou `Member` (o próprio, jogador comum). Tudo roda

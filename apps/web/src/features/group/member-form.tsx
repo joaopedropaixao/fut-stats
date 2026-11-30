@@ -12,6 +12,7 @@ import { Sheet } from '../../components/ui/sheet';
 import { Switch } from '../../components/ui/switch';
 import { TextField } from '../../components/ui/text-field';
 import { apiErrorMessage } from '../../lib/api';
+import { formatRating } from '../../lib/rating-format';
 import { AvatarBuilder } from './avatar-builder';
 import { FieldErrorNotice } from './field-error-notice';
 import { nicknameErrorFromIssues } from './field-errors';
@@ -152,10 +153,18 @@ export function MemberForm({ groupId, member, adminFields, isMe, onSaved }: Memb
               <PixelText>Só o admin</PixelText>
             </h2>
             <RatingStepper
-              label="Nota inicial"
+              label="Nota inicial (ponto de partida)"
               value={values.initialRating}
               onChange={(initialRating) => patch({ initialRating })}
             />
+            <div className="flex flex-col gap-2">
+              {'referenceRating' in member && (
+                <PixelText>{`Nota atual ${formatRating(member.referenceRating)}`}</PixelText>
+              )}
+              <p className="text-sm text-text-muted">
+                A nota atual vem da média das 5 últimas rodadas; esta completa as que faltam.
+              </p>
+            </div>
             <div className="flex flex-col shadow-[inset_0_2px_0_0_var(--color-border)]">
               <Switch
                 label="Goleiro contratado"

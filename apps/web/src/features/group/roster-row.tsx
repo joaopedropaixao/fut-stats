@@ -18,8 +18,8 @@ type RosterRowProps = {
 };
 
 /**
- * Uma linha do Elenco (72 px no mínimo): o bonequinho, o apelido, a posição e o selo do papel, a nota em
- * dígitos pixel e o menu ⋯ de 44 x 44. Sem o ⋯ de remover ou tirar admin na própria linha.
+ * Uma linha do Elenco (72 px no mínimo): o bonequinho, o apelido, a posição e o selo do papel, a nota atual (de
+ * referência) em dígitos pixel e o menu ⋯ de 44 x 44. Sem o ⋯ de remover ou tirar admin na própria linha.
  */
 export function RosterRow({
   member,
@@ -59,9 +59,9 @@ export function RosterRow({
         </div>
       </div>
       <PixelDigits
-        value={formatRating(member.initialRating)}
+        value={formatRating(member.referenceRating)}
         scale={2}
-        label={`Nota inicial ${formatRating(member.initialRating)}`}
+        label={`Nota atual ${formatRating(member.referenceRating)}`}
         className="text-text"
       />
       <RowMenu label={`Mais opções de ${member.nickname}`}>

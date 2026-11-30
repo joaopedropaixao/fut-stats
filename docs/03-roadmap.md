@@ -51,7 +51,7 @@ abaixo).
 | 16 ✅ | `polimento-v1` | Front | — | **Onda 5, antes do `feed`.** Ajustes que vieram dos testes do dono (15 nov 2026): folga no orçamento do JS inicial (148,2 de 150 kB depois do pacote; o `feed` precisa de espaço), frase de impacto para "só 1 assistência" na carta do Craque (hoje cai em "JOGOU DEMAIS"), moldura bronze/prata/ouro (`cardTier`) na figurinha do ranking |
 | 17 ✅ | `ajustes-feedback` | Front | — | Ajustes do feedback dos admins e do dono (19 nov 2026), release v1.1: loading do Gerar times com aviso de servidor acordando, moldura de madeira do Perna de Pau, meta color-scheme para o Samsung Internet no modo escuro, aviso dos e-mails aceitos no login (docs), tela de servidor iniciando quando a API está dormindo, moldura "Lenda" dourada na carta do Craque (a faixa vira selo) |
 | 18 ✅ | `pacote-v1-2` | Par | — | Pacote de correções da v1.2 (feedback da pelada, 24 e 30 nov 2026): contagem dos times sem rolagem horizontal em 320 px, histórico e presença independem de "ativo" a partir do início do jogo, "Encerrar votação?" avisa quantos votaram (o mínimo de 2 rodadas no ranking foi descartado: fica em 3). Spec: `docs/specs/pacote-v1-2.md` |
-| 19 | `ajustes-v1-2` | Par | — | **v1.2 gorda, onda 1.** Itens A1 a A3 do pacote `v1.2`: textos da votação (as frases das notas), Elenco com a nota atual e card de presença do Feed separando Jogadores e Goleiros. Sem migration |
+| 19 ✅ | `ajustes-v1-2` | Par | — | **v1.2 gorda, onda 1.** Itens A1 a A3 do pacote `v1.2`: textos da votação (as frases das notas), Elenco com a nota atual e card de presença do Feed separando Jogadores e Goleiros. Sem migration |
 | 20 | `recordistas` | Par | — | **v1.2 gorda, onda 1.** Item D do pacote `v1.2`: seção "Recordistas" no Ranking (Artilharia, Garçom, Paredão, mais vitórias, mais Craques) e selos de Artilheiro, Garçom e Paredão ao lado do jogador. Sem migration |
 
 ### Próximas prioridades (21 nov 2026)
@@ -125,16 +125,16 @@ das primeiras peladas (24 nov e 30 nov 2026), mais as ideias do dono e dos jogad
 - ~~Manter inativos no ranking~~: a regra "inativos ficam fora" continua; o item **B** abaixo redefine quem aparece.
 
 #### A. Ajustes pequenos (sem migration)
-- **A1. Textos da votação** (dono, 30 nov 2026): algumas frases ficaram fora do critério que o pessoal usa para votar. Exemplo:
+- [x] **A1. Textos da votação** (dono, 30 nov 2026): algumas frases ficaram fora do critério que o pessoal usa para votar. Exemplo:
   a nota 7 mostra "Jogou muito" (`rating-phrase.ts`, faixa 7 a 8), mas para o grupo o 7 é "fez o dele, jogou mais para bem do
   que para mal", ainda não "jogou muito". Rever as faixas e todas as frases da votação, da carta "Sua nota" e do pacote.
   Proposta inicial (a validar com o dono): 0 a 3 "Dia pra esquecer", 3,5 a 5 "Ficou devendo", 5,5 a 6 "Jogou normal",
   6,5 a 7 "Fez o seu", 7,5 a 8 "Jogou bem", 8,5 a 9 "Jogou muito", 9,5 "Monstro", 10 "Lendário". Só texto, sem regra.
-- **A2. Elenco mostra a nota atual** (dono, 24 nov 2026): hoje o Elenco mostra a `initialRating` e todos ficaram com 6 depois
+- [x] **A2. Elenco mostra a nota atual** (dono, 24 nov 2026): hoje o Elenco mostra a `initialRating` e todos ficaram com 6 depois
   da 1ª rodada. Passa a mostrar a **nota de referência** (a mesma do ranking, do seletor e da lista de presença). A
   `initialRating` continua como ponto de partida que completa as rodadas que faltam, editável pelo admin, com nome e
   explicação ajustados na tela. Precisa de desenho (card do Elenco e edição) e do `CONTEXT.md`.
-- **A3. Card de presença do Feed: separar Jogadores e Goleiros.** Hoje, quando os goleiros confirmam, os jogadores sobrepõem o
+- [x] **A3. Card de presença do Feed: separar Jogadores e Goleiros.** Hoje, quando os goleiros confirmam, os jogadores sobrepõem o
   ícone de goleiro. **A discutir** o desenho (dois grupos no card?).
 - **A4. Botão "Reabrir votação"** (decisão a tomar): quem pode, por quanto tempo depois de fechar, o que acontece com o pacote
   já aberto e com o aviso. Hoje se reabre à mão no banco (`docs/operacao/registro.md`).

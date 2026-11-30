@@ -314,8 +314,8 @@ Regras de visual do documento de autonomia valem como critério. Peças da folha
     Stepper/Mais), régua de 0 a 10 com marcas a cada 0,5 que aceita toque (o toque é o caminho principal; arrastar
     é atalho) e é um `input type="range"` de verdade para teclado e leitor de tela.
   - As frases por faixa de nota ficam em `features/voting/rating-phrase.ts` (texto de tela, com teste):
-    0 a 3 "Dia pra esquecer"; 3,5 a 5 "Ficou devendo"; 5,5 a 6,5 "Fez o seu"; 7 a 8 "Jogou muito"; 8,5 a 9,5
-    "Monstro"; 10 "Lendário".
+    0 a 3 "Dia pra esquecer"; 3,5 a 5 "Ficou devendo"; 5,5 a 6 "Jogou normal"; 6,5 a 7 "Fez o seu"; 7,5 a 8
+    "Jogou bem"; 8,5 a 9 "Jogou muito"; 9,5 "Monstro"; 10 "Lendário" (faixas atualizadas em ajustes-v1-2, 30 nov 2026).
   - **Escolhas:** linhas de 64 px; selecionada = contorno de 3 px + selo com ícone + "ESCOLHIDO".
   - **Votos enviados:** card de grande momento com o bonequinho (o meu `avatar`) e o pulinho de 2 quadros
     (`hop`, como na folha); medidor e contagem com `serverTime` corrigindo o relógio.

@@ -129,9 +129,14 @@ export const memberSchema = z.object({
   avatar: avatarSchema,
 });
 
-/** Linha do Elenco (admin): o membro mais o que só o admin vê. */
+/**
+ * Linha do Elenco (admin): o membro mais o que só o admin vê. `initialRating` é o ponto de partida editável;
+ * `referenceRating` é a nota atual (a do ranking e do seletor: média das 5 últimas rodadas, a inicial completa
+ * as que faltam), só leitura, com 2 casas.
+ */
 export const rosterMemberSchema = memberSchema.extend({
   initialRating: ratingSchema,
+  referenceRating: z.number(),
   active: z.boolean(),
 });
 
