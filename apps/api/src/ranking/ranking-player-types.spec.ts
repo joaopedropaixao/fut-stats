@@ -203,6 +203,7 @@ describe('ranking com tipos de jogador (mensalista e avulso)', () => {
         positionRank: null,
         trend: null,
         badges: [],
+        inRanking: false,
         stats: { games: 2, goals: 6, average: 9, wins: 2 },
       });
       expect(res.body.lastRounds).toHaveLength(2);
@@ -227,7 +228,22 @@ describe('ranking com tipos de jogador (mensalista e avulso)', () => {
       200,
     );
 
-    expect(res.body).toMatchObject({ rank: 1, positionRank: 1, badges: ['TOP_SCORER'] });
+    expect(res.body).toMatchObject({
+      rank: 1,
+      positionRank: 1,
+      badges: ['TOP_SCORER'],
+      inRanking: true,
+    });
+  });
+
+  it('C9: o Perfil do mensalista traz inRanking true', async () => {
+    const { group, ana } = await setup();
+
+    const res = await get(`/api/groups/${group.id}/members/${ana.id}/stats`, ana.user.id).expect(
+      200,
+    );
+
+    expect(res.body).toMatchObject({ nickname: 'Ana', inRanking: true });
   });
 
   it('o Perfil do inativo segue 404 e o de outro grupo também', async () => {

@@ -104,6 +104,7 @@ export class RankingService {
       secondaryPositions: member.secondaryPositions,
       isHiredGoalkeeper: member.isHiredGoalkeeper,
       role: member.role,
+      inRanking: computed.players.some((p) => p.membershipId === membershipId),
       referenceRating: references.get(membershipId)!,
       lastRounds,
     };

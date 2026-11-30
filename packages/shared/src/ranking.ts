@@ -107,6 +107,8 @@ export const playerProfileSchema = rankingPlayerSchema.extend({
   secondaryPositions: z.array(positionSchema),
   isHiredGoalkeeper: z.boolean(),
   role: roleSchema,
+  /** `false` = o jogador não entra no ranking (avulso com o interruptor do grupo desligado): sem posição por isso. */
+  inRanking: z.boolean(),
   /** Nota que o seletor e a lista de presença usam (5 últimas, com a inicial completando). */
   referenceRating: z.number(),
   /** Até 5, da mais recente para a mais antiga. */
