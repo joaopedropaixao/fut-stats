@@ -366,7 +366,8 @@ describe('pelada de demonstração (seedDemo)', () => {
         };
       };
       const before = await snapshot();
-      expect(before.memberships).toHaveLength(21);
+      // 21 jogadores das rodadas + o inativo do seed de dev.
+      expect(before.memberships).toHaveLength(22);
 
       await seedDemo(t.prisma, { admins: ['a@x.com'], now: NOW });
       const firstDemo = await demoGroup();
