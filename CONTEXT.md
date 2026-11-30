@@ -766,9 +766,10 @@ ranking** (todas as rodadas) de propósito: o ranking premia a história; o sele
 - **Período e quem entra:** geral, todas as rodadas `CLOSED` do grupo, como o ranking. `recordEligible({ active, games })`
   = membro **ativo** com pelo menos **1 rodada encerrada jogada**; é a função única do critério (o item B troca aqui).
   Inativo fica fora e não empurra a posição de ninguém.
-- **6 categorias, sempre nesta ordem** (`RECORD_CATEGORIES`): `GOALS` Artilharia (gols; gol contra não conta),
-  `ASSISTS` Garçom, `GOALKEEPER` Paredão, `WINS` Mais vitórias, `MVPS` Mais Craques, `FLOPS` Mais Pernas de Pau.
-  Maior é melhor, menos o Paredão. Entra no recorde quem tem valor >= 1.
+- **5 categorias, sempre nesta ordem** (`RECORD_CATEGORIES`): `GOALS` Artilharia (gols; gol contra não conta),
+  `ASSISTS` Garçom, `GOALKEEPER` Paredão, `WINS` Mais vitórias, `MVPS` Mais Craques. Maior é melhor, menos o
+  Paredão. Entra no recorde quem tem valor >= 1. **Não há recorde de Perna de Pau** (decisão do dono, 30 nov 2026:
+  não expor os jogadores); o `flops` das estatísticas do Perfil continua.
 - **Paredão:** gols sofridos **por jogo** no gol (`goalkeeper.concededPerGame`; menor é melhor). Só posição principal
   `GOALKEEPER` e `goalkeeper.games >= minGoalkeeperGames`. O mínimo é `minRatedGames(rodadas encerradas)` =
   `min(3, rodadas encerradas)`, nunca menos que 1: o goleiro de 1 jogo não lidera depois da 3ª rodada. Jogo no gol é
@@ -777,11 +778,16 @@ ranking** (todas as rodadas) de propósito: o ranking premia a história; o sele
   **todos com posição <= 3** (`podium`), ordenados por posição e, no empate, pelo apelido (`compareNicknames`). Recorde
   sem ninguém tem `entries` vazio.
 - **Selo** (`Badge`): quem está em **1º** em Artilharia (`TOP_SCORER`), Garçom (`TOP_ASSISTS`) ou Paredão
-  (`TOP_GOALKEEPER`); empate: todos os 1º levam. Mais vitórias, Craques e Pernas de Pau não dão selo. Recorde vazio
+  (`TOP_GOALKEEPER`); empate: todos os 1º levam. Mais vitórias e Craques não dão selo. Recorde vazio
   não dá selo.
 - **Funções** (puras): `recordEligible(member)`; `records(players: { id, nickname, primaryPosition, stats }[],
   { minGoalkeeperGames, podium = 3 }) → { category, entries: { id, rank, value }[] }[]` (recebe só os elegíveis;
   `value` do Paredão em 2 casas); `recordBadges(records) → Map<id, Badge[]>` (quem não tem selo fica fora do mapa).
+- **Empate na tela** (só apresentação, agrupa por `rank` que vem da API): 2 ou mais na mesma posição viram **um bloco**
+  (1º: ouro, o número grande uma vez e os rostos lado a lado com o apelido embaixo; 2º e 3º: uma linha com posição,
+  rostos e valor). Até 5 rostos, depois "+N" (com os nomes por extenso no `aria-label`); quem está vendo sempre
+  aparece, no lugar do último rosto. Ícones dos selos (pixel): Artilheiro = chuteira, Garçom = cartola de mágico,
+  Paredão = muro.
 
 **Evite:** ordenar ou numerar o ranking no front; empate com posições diferentes; contar rodada que não está
 `CLOSED`; usar a média do ranking no seletor (ou a nota de referência no ranking); mostrar a nota inicial na lista de

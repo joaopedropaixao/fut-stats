@@ -13,8 +13,8 @@
 ## Produto
 
 ### Objetivo
-No Ranking, uma aba **Recordes** com o pódio de cada recorde do grupo (Artilharia, Garçom, Paredão, Mais vitórias,
-Mais Craques, Mais Pernas de Pau) e, ao lado do jogador, os **selos** de Artilheiro, Garçom e Paredão de quem lidera.
+No Ranking, uma aba **Recordes** com o pódio de cada recorde do grupo (Artilharia, Garçom, Paredão, Mais vitórias
+e Mais Craques) e, ao lado do jogador, os **selos** de Artilheiro, Garçom e Paredão de quem lidera.
 
 ### Quem usa
 Qualquer membro ativo do grupo vê os recordes e os selos (só leitura). Sem diferença entre admin e jogador.
@@ -32,7 +32,6 @@ Qualquer membro ativo do grupo vê os recordes e os selos (só leitura). Sem dif
   | `GOALKEEPER` Paredão | `TOP_GOALKEEPER` Paredão | gols sofridos **por jogo** no gol (menor é melhor) | posição principal `GOALKEEPER` e jogos no gol ≥ `minGoalkeeperGames` |
   | `WINS` Mais vitórias | — | vitórias | valor ≥ 1 |
   | `MVPS` Mais Craques | — | vezes Craque da rodada | valor ≥ 1 |
-  | `FLOPS` Mais Pernas de Pau | — | vezes Perna de Pau da rodada | valor ≥ 1 |
 
 - **Jogos no gol** seguem o ranking: só rodadas em que foi titular na vaga `GOALKEEPER`; "sofridos" = placar do adversário.
 - **Mínimo do Paredão:** `minGoalkeeperGames = minRatedGames(rodadas encerradas)` = `min(3, rodadas encerradas)`, nunca
@@ -46,7 +45,7 @@ Qualquer membro ativo do grupo vê os recordes e os selos (só leitura). Sem dif
 
 | Id | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
-| C1 | rodadas encerradas com gols, assistências, vitórias, Craques e Pernas de Pau | pede o ranking | `records` traz as 6 categorias, na ordem da tabela, cada uma com o pódio (posição ≤ 3) e o valor | unitário + integração |
+| C1 | rodadas encerradas com gols, assistências, vitórias e Craques | pede o ranking | `records` traz as 5 categorias, na ordem da tabela, cada uma com o pódio (posição ≤ 3) e o valor | unitário + integração |
 | C2 | dois jogadores com o mesmo número de gols no topo | pede o ranking | os dois em 1º, o seguinte em 3º; os dois levam o selo `TOP_SCORER` | unitário + integração |
 | C3 | ninguém deu assistência | pede o ranking | `ASSISTS` com `entries` vazio e ninguém com `TOP_ASSISTS` | unitário |
 | C4 | goleiro A com 1 jogo e 0 sofridos, goleiro B com 3 jogos e 1,33 por jogo, grupo com 5 rodadas | pede o ranking | Paredão: só B (A abaixo do mínimo); B leva `TOP_GOALKEEPER` | unitário + integração |
@@ -56,7 +55,7 @@ Qualquer membro ativo do grupo vê os recordes e os selos (só leitura). Sem dif
 | C8 | rodada ainda não encerrada com gols | pede o ranking | os gols dela não contam | integração |
 | C9 | usuário de outro grupo (ou inativo) | pede o ranking do grupo | 404, como hoje | integração |
 | C10 | o perfil de um jogador que lidera a Artilharia | abre `/jogadores/:id` (ou o Perfil) | `badges` contém `TOP_SCORER`; a figurinha mostra o selo | integração + Playwright |
-| C11 | membro abre o Ranking | toca na aba **Recordes** | vê os 6 cartões (líder em destaque, 2º e 3º embaixo, empate com a mesma posição); a aba fica na URL (`?aba=recordes`) | Playwright |
+| C11 | membro abre o Ranking | toca na aba **Recordes** | vê os 5 cartões (líder em destaque, 2º e 3º embaixo; empate compacto: um bloco ou uma linha só, rostos lado a lado, "+N" depois de 5, "VOCÊ" no rosto); a aba fica na URL (`?aba=recordes`) | Playwright |
 | C12 | grupo sem rodada encerrada | abre o Ranking | o estado vazio de hoje (a aba nem aparece) | Playwright |
 | C13 | recorde vazio | abre a aba Recordes | o cartão diz "Ninguém ainda" | Playwright |
 | C14 | o líder da Artilharia na lista do ranking (qualquer aba) | vê a linha | selo ao lado do apelido | Playwright |
@@ -69,7 +68,7 @@ Sem rota nova: o `GET /groups/:groupId/ranking` já calcula as estatísticas de 
 carrega. Acrescenta campos em `packages/shared/src/ranking.ts`:
 
 ```ts
-export const recordCategorySchema = z.enum(['GOALS', 'ASSISTS', 'GOALKEEPER', 'WINS', 'MVPS', 'FLOPS']);
+export const recordCategorySchema = z.enum(['GOALS', 'ASSISTS', 'GOALKEEPER', 'WINS', 'MVPS']);
 export const badgeSchema = z.enum(['TOP_SCORER', 'TOP_ASSISTS', 'TOP_GOALKEEPER']);
 
 export const recordEntrySchema = z.object({
@@ -85,7 +84,7 @@ export const recordSchema = z.object({
 });
 
 // rankingPlayerSchema ganha:  badges: z.array(badgeSchema)   (vale para o ranking e para o PlayerProfile)
-// rankingSchema ganha:        records: z.array(recordSchema) (as 6, na ordem acima), minGoalkeeperGames: z.number().int()
+// rankingSchema ganha:        records: z.array(recordSchema) (as 5, na ordem acima), minGoalkeeperGames: z.number().int()
 ```
 
 | Método | Rota (sob `/api`) | Quem pode | Response | Erros |
@@ -109,16 +108,31 @@ Sem mudança. Lê `Round`, `TeamPlayer` e `MatchEvent` como o ranking.
 
 ```
 ┌━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-┃ ⚽ ARTILHARIA                ┃
-┃  [rosto]  ZÉ GOTA        14 ┃  ← líder: ouro, rosto grande, número pixel, entra com animação
+┃ [chuteira] ARTILHARIA       ┃
+┃  [rosto]  ZÉ GOTA        14 ┃  ← 1 líder: ouro, rosto grande, número pixel, entra com animação
 ┃           gols              ┃
 ┃ ─────────────────────────── ┃
-┃ 2º [r] TIÃO              11 ┃
-┃ 2º [r] BIEL              11 ┃  ← empate divide a posição
+┃ 2º [r] [r]   (um empate)  11┃  ← empate no 2º/3º: UMA linha (posição, rostos, nomes, valor)
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
-  (Garçom, Paredão "1,33 por jogo · 5 jogos", Mais vitórias, Mais Craques, Mais Pernas de Pau)
+
+┌━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓   ← empate no 1º: UM bloco ouro, número grande uma vez
+┃ [cartola] MAIS VITÓRIAS     ┃
+┃ ♛ 6  vitórias · 5 empatados ┃
+┃ [r] [r] [r] [r] [+2]        ┃  ← rostos lado a lado (até 5; depois "+N" com os nomes no aria-label),
+┃ ZÉ  TIÃO BIEL ANA  BIA      ┃     apelido embaixo de cada, "VOCÊ" no rosto de quem é você
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+  (Garçom, Paredão "1,33 por jogo · 5 jogos", Mais vitórias, Mais Craques)
 ```
-  Linha toca → figurinha (`/jogadores/:id`), como no ranking. "VOCÊ" na própria linha.
+  Linha toca → figurinha (`/jogadores/:id`), como no ranking; no empate cada rosto é um toque (alvo de 44 px).
+  "VOCÊ" na própria linha ou no próprio rosto. **Empate** (agrupar por `rank` é só apresentação; posição e empate vêm
+  da API): 2 ou mais na mesma posição viram um bloco (1º) ou uma linha (2º e 3º), nunca um bloco por jogador. Os
+  rostos quebram de linha quando não cabem (320 px), o apelido nunca é cortado. Quem está vendo aparece sempre: se
+  cairia no "+N", entra no lugar do último rosto. No Paredão empatado o rótulo é só "por jogo" (os jogos no gol
+  de cada um ficam na figurinha).
+- **Ícones dos selos** (pixel 12 x 12, `record-icons.tsx`): Artilheiro = **chuteira** (não mais a bola); Garçom =
+  **cartola de mágico** (escolha do dono entre cartola, gravata-borboleta, monóculo com bigode e taça; as outras três
+  ficam só na página de dev `/dev/garcom`); Paredão = muro (inalterado). Valem na linha do Ranking, na figurinha, no
+  Perfil e no cabeçalho do cartão.
 - **Selos** (só Artilheiro, Garçom e Paredão): chip pixel pequeno com ícone. Na **linha do ranking** (todas as abas)
   só o ícone (com `aria-label`), ao lado do apelido; na **figurinha** (`/jogadores/:id`) e no **Perfil**, o chip com
   o nome ("ARTILHEIRO"). Fora: Elenco, Feed, votação e cartas (área da outra equipe; ficam para depois).
@@ -134,7 +148,11 @@ Sem mudança. Lê `Round`, `TeamPlayer` e `MatchEvent` como o ranking.
 - Recorde por mês ou por temporada; selos nas cartas, escalação, Elenco e Feed; ligação com acessórios (E2).
 
 ## Perguntas respondidas pelo dono
-- Portão 1 (30 nov 2026): ok à proposta inteira (aba Recordes, 6 recordes com Mais Pernas de Pau, Paredão por jogo com mínimo, selos no Ranking, figurinha e Perfil, inativos fora por função única). Álbum do Portão 2 em 320, 360 e 430 px.
+- Portão 1 (30 nov 2026): ok à proposta inteira (aba Recordes, 6 recordes, Paredão por jogo com mínimo, selos no Ranking, figurinha e Perfil, inativos fora por função única). Álbum do Portão 2 em 320, 360 e 430 px.
+
+- Volta de ajustes (30 nov 2026, antes do merge do PR #95): o dono tirou **Mais Pernas de Pau** (não quer expor os
+  jogadores; ficam 5 recordes), pediu **empate compacto** (um bloco ou uma linha, rostos lado a lado) e trocou os ícones
+  (chuteira no Artilheiro, cartola no Garçom).
 
 ## QA
 Volta 1 de 1 (30 nov 2026): **APROVADO**. `pnpm lint && pnpm typecheck && pnpm test && pnpm build` verdes; JS inicial 122,3 de
@@ -143,7 +161,7 @@ sobreposição; nada tocado em votação, Elenco, Feed, `package.json`, lockfile
 
 | Cenário | Resultado | Evidência |
 |---|---|---|
-| C1 6 recordes na ordem, pódio e valor | ✅ | `records.test.ts`, `ranking.spec.ts` "recordistas C1", API no seed |
+| C1 5 recordes na ordem, pódio e valor | ✅ | `records.test.ts`, `ranking.spec.ts` "recordistas C1", API no seed |
 | C2 empate no topo, seguinte em 3º, selo dividido | ✅ | unitário + integração; no seed, Garçom com Carlão e Felipinho em 1º |
 | C3 recorde vazio sem selo | ✅ | unitário + integração |
 | C4 mínimo do Paredão | ✅ | unitário + integração (5 rodadas, mínimo 3) |
@@ -153,12 +171,12 @@ sobreposição; nada tocado em votação, Elenco, Feed, `package.json`, lockfile
 | C8 rodada não encerrada não conta | ✅ | integração |
 | C9 outro grupo ou inativo → 404 | ✅ | integração |
 | C10 `badges` no perfil e chip na figurinha | ✅ | integração + Playwright |
-| C11 aba Recordes, 6 cartões, empate, VOCÊ, URL | ✅ | Playwright + unitário web |
+| C11 aba Recordes, 5 cartões, empate compacto, VOCÊ, URL | ✅ | Playwright + unitário web |
 | C12 grupo sem rodada encerrada | ✅ | Playwright (resposta da API alterada) |
 | C13 "Ninguém ainda" | ✅ | Playwright (resposta da API alterada) + unitário |
 | C14 selo-ícone na linha em todas as abas | ✅ | Playwright |
 | C15 320–430 px | ✅ | Playwright, barra de rolagem escondida |
 
-Nota do QA para o dono (não bloqueia): com 3 ou mais empatados no 1º (no seed, 5 em "Mais vitórias"), cada um vira um bloco
-grande de líder e o cartão fica alto. Álbum: [`docs/design/prints/recordistas/`](../design/prints/recordistas/README.md).
+Nota do QA para o dono (resolvida na volta de ajustes): com 3 ou mais empatados no 1º (no seed, 5 em "Mais vitórias"), cada
+um virava um bloco grande de líder e o cartão ficava alto; agora o empate é um bloco só. Álbum: [`docs/design/prints/recordistas/`](../design/prints/recordistas/README.md).
 Desvio do desenho: com 4 abas o segmentado fica 2 × 2 abaixo de 560 px (em uma linha estourava em 360 px).

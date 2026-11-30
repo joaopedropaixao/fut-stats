@@ -177,8 +177,8 @@ colocações: **Artilharia, Garçom** (assistências), **Paredão** (goleiro que
 lugares (ranking, escalação, cartas). Os dados já existem (lances da rodada e estatísticas do Perfil); o trabalho é de tela e de
 consulta, sem migration. Perguntas: geral ou também por mês; empate e mínimo de jogos; onde cada selo aparece; relação com
 os acessórios (E2).
-- [x] Entregue na fatia `recordistas` (#20): aba **Recordes** no Ranking com 6 recordes (Artilharia, Garçom, Paredão por jogo,
-  Mais vitórias, Mais Craques, Mais Pernas de Pau) e selos de Artilheiro, Garçom e Paredão na linha do Ranking, na figurinha e
+- [x] Entregue na fatia `recordistas` (#20): aba **Recordes** no Ranking com 5 recordes (Artilharia, Garçom, Paredão por jogo,
+  Mais vitórias, Mais Craques; empate compacto, rostos lado a lado) e selos de Artilheiro, Garçom e Paredão na linha do Ranking, na figurinha e
   no Perfil. Regras em `CONTEXT.md` e [`specs/recordistas.md`](specs/recordistas.md).
 
 #### E. Mais personalização dos Bonecos (e gamificação)
