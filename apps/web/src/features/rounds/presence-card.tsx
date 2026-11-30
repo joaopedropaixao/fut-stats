@@ -12,7 +12,7 @@ import { RoundWhen } from './round-when';
 import { usePresence } from './use-presence';
 
 /** Quantos rostos cabem numa fileira em 320 px, sem se sobrepor (o resto vira "+N"). */
-const FACES = 4;
+const FACES = 3;
 
 type Going = RoundDetail['attendance']['confirmed'];
 
@@ -100,9 +100,9 @@ function FacesRow({
   return (
     <span className="flex flex-col gap-2">
       <PixelText className="text-text-muted">{`${label} ${members.length}`}</PixelText>
-      <span className="flex min-h-10 flex-wrap items-center gap-x-3 gap-y-2 pr-2 pb-2">
+      <span className="flex min-h-10 flex-wrap items-center gap-x-3 gap-y-2 pb-2">
         {members.length === 0 && emptyText && (
-          <PixelText className="text-text-muted">{emptyText}</PixelText>
+          <PixelText className="text-disabled">{emptyText}</PixelText>
         )}
         {shown.map((m) => (
           <MemberAvatar
