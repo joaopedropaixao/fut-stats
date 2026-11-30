@@ -222,7 +222,7 @@ describe('ranking e nota de referência', () => {
       const ranking = await fetchRanking(s);
 
       expect(ranking.closedRounds).toBe(4);
-      expect(ranking.minRatedGames).toBe(3);
+      expect(ranking.minRatedGames).toBe(2);
       expect(ranking.me).toEqual({ membershipId: s.ana.id });
       const zeca = byNickname(ranking, 'Zeca').stats;
       expect(zeca).toMatchObject({
@@ -305,7 +305,6 @@ describe('ranking e nota de referência', () => {
         [b, 8],
         [c, 7],
         [d, 6],
-        [e, 5],
       ]);
       await scores(20, [
         [a, 9],
@@ -314,7 +313,7 @@ describe('ranking e nota de referência', () => {
         [d, 6],
         [e, 5],
       ]);
-      // A última: A cai, B cai um pouco, C dispara. E chega ao mínimo de 3 notas e entra no ranking.
+      // A última: A cai, B cai um pouco, C dispara. E chega ao mínimo de 2 notas e entra no ranking.
       await scores(10, [
         [a, 3],
         [b, 6],
@@ -327,12 +326,40 @@ describe('ranking e nota de referência', () => {
 
       const players = (res.body as Ranking).players;
       const row = (nickname: string) => players.find((p) => p.nickname === nickname)!;
-      // depois: C 7,75 (1º), A e B 7,5 (2º), D 6, E 5,33 · antes: A 1º, B 2º, C 3º, D 4º, E sem posição
+      // depois: C 7,75 (1º), A e B 7,5 (2º), D 6, E 5,5 · antes: A 1º, B 2º, C 3º, D 4º, E sem posição
       expect(row('C')).toMatchObject({ rank: 1, trend: 2 });
       expect(row('A')).toMatchObject({ rank: 2, trend: -1 });
       expect(row('B')).toMatchObject({ rank: 2, trend: 0 });
       expect(row('D')).toMatchObject({ rank: 4, trend: 0 });
       expect(row('E')).toMatchObject({ rank: 5, trend: null });
+    });
+
+    it('C1: com 2 rodadas encerradas, quem tem nota nas 2 tem posição e o mínimo é 2', async () => {
+      const group = await createGroup(t);
+      const a = await makeMember(group.id, 'A');
+      const b = await makeMember(group.id, 'B');
+      await addRound(group.id, {
+        daysAgo: 20,
+        white: 1,
+        black: 0,
+        players: [
+          { id: a.id, team: 'WHITE', score: 8 },
+          { id: b.id, team: 'BLACK', score: 9 },
+        ],
+      });
+      await addRound(group.id, {
+        daysAgo: 10,
+        white: 1,
+        black: 0,
+        players: [{ id: a.id, team: 'WHITE', score: 7 }],
+      });
+
+      const res = await get(rankingUrl(group.id), a.user.id).expect(200);
+
+      const ranking = res.body as Ranking;
+      expect(ranking.minRatedGames).toBe(2);
+      expect(byNickname(ranking, 'A').rank).toBe(1);
+      expect(byNickname(ranking, 'B').rank).toBeNull();
     });
 
     it('C12: com uma só rodada encerrada ninguém tem tendência', async () => {
@@ -439,7 +466,8 @@ describe('ranking e nota de referência', () => {
         role: 'PLAYER',
         rank: 4,
         positionRank: 3,
-        trend: null,
+        // com o mínimo de 2 rodadas, ele já tinha posição antes da última rodada (4º) e segue no 4º
+        trend: 0,
         // (8 + 7 + 6,5 + 2 × inicial 6) / 5: a rodada sem nota e a em votação não entram
         referenceRating: 6.7,
       });

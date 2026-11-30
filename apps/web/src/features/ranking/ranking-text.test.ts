@@ -92,7 +92,7 @@ describe('faltam rodadas (C22) e mínimo (C25)', () => {
   it('concorda no singular e no plural', () => {
     expect(missingRoundsText(2)).toBe('Faltam 2 rodadas para você entrar no ranking');
     expect(missingRoundsText(1)).toBe('Falta 1 rodada para você entrar no ranking');
-    expect(minimumText(3)).toBe('Precisa de 3 rodadas com nota para entrar no ranking');
+    expect(minimumText(2)).toBe('Precisa de 2 rodadas com nota para entrar no ranking');
     expect(minimumText(1)).toBe('Precisa de 1 rodada com nota para entrar no ranking');
   });
 });
