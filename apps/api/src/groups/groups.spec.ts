@@ -124,6 +124,7 @@ describe('grupos e convite', () => {
         nickname: 'Apelido',
         avatar: DEFAULT_AVATAR,
         memberCount: 2,
+        casualsInRanking: false,
       });
     });
 
@@ -296,6 +297,7 @@ describe('grupos e convite', () => {
         nickname: 'Baixinho',
         avatar: DEFAULT_AVATAR,
         memberCount: 2,
+        casualsInRanking: false,
       });
       const membership = await t.prisma.membership.findUniqueOrThrow({
         where: { userId_groupId: { userId: user.id, groupId: group.id } },
