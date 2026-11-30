@@ -63,6 +63,9 @@ API/seed/web que dependam de 3) atualizados.
 ### API
 `apps/api/src/lineups/lineups.service.ts`: `confirmedMembers` passa a receber o status da rodada e só filtra
 `active: true` em `SCHEDULED`/`TEAMS_PUBLISHED`. A sugestão e a gravação do rascunho (só em `SCHEDULED`) não mudam.
+`apps/api/src/rounds/rounds.service.ts` segue a mesma regra: o `confirmedCount` do resumo e a lista "Vou" do
+detalhe contam quem confirmou, ativo ou não, de `IN_PROGRESS` em diante (em `SCHEDULED`/`TEAMS_PUBLISHED` só ativos;
+não vão e não responderam seguem só de ativos).
 `history` e `voting` não usam esse filtro para a presença: a votação continua contando só ativos em "quem jogou"
 (regra da votação, fora deste item).
 
