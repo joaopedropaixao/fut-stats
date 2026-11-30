@@ -55,7 +55,7 @@ do grupo, se avulsos aparecem no ranking (padrão: não aparecem). A prioridade 
 | C6 | avulso que seria o artilheiro, interruptor off | `GET .../ranking` | não está em `records[].entries` nem leva selo; o pódio é só dos elegíveis | integração |
 | C7 | avulso que seria o melhor goleiro (principal `GOALKEEPER`) | `GET .../ranking` (off) | fora do ranking de goleiros e do Paredão | integração |
 | C8 | avulso, interruptor off | ele chama `GET .../ranking` | `me.inRanking = false` | integração |
-| C9 | avulso, interruptor off | `GET .../members/:id/stats` dele | 200 com estatísticas; `rank`, `positionRank`, `trend` `null`; `badges` `[]` | integração |
+| C9 | avulso, interruptor off | `GET .../members/:id/stats` dele | 200 com estatísticas; `rank`, `positionRank`, `trend` `null`; `badges` `[]`; `inRanking: false` (mensalista `true`) | integração |
 | C10 | admin | `PATCH .../members/:id` `{ playerType: 'CASUAL' }` | 200 `RosterMember` com `playerType: 'CASUAL'`; some do ranking (off) | integração |
 | C11 | jogador comum | `PATCH .../members/:id` `{ playerType }` no próprio perfil / no de outro | 403 `NOT_ADMIN` / 403 `NOT_OWN_PROFILE` (a ordem de checagem que já existe), nada gravado | integração |
 | C12 | admin | `PATCH .../members/:id` de outro grupo | 404 | integração |
@@ -70,7 +70,7 @@ do grupo, se avulsos aparecem no ranking (padrão: não aparecem). A prioridade 
 | C21 | admin na edição do jogador | bloco "Só o admin": seletor Mensalista / Avulso, Salvar | tipo gravado | Playwright |
 | C22 | admin | liga o Switch "Aparecem no ranking" | grava; o Ranking passa a mostrar os avulsos | Playwright |
 | C23 | avulso logado, interruptor off | abre o Ranking | sem card VOCÊ; aviso "Avulso não entra no ranking. Vire mensalista para entrar na disputa."; Recordes sem ele | Playwright |
-| C24 | avulso logado | abre o próprio Perfil / figurinha | estatísticas aparecem, sem posição e sem selo, console limpo | Playwright |
+| C24 | avulso logado | abre o próprio Perfil / figurinha | estatísticas aparecem, faixa "Avulso" (não "Poucos jogos"), sem selo, console limpo | Playwright |
 | C25 | telas mexidas | 320, 360, 390 e 430 px | sem rolagem horizontal (barra escondida), sem sobreposição | Playwright (álbum) |
 
 ## Técnico
@@ -84,6 +84,7 @@ do grupo, se avulsos aparecem no ranking (padrão: não aparecem). A prioridade 
   `role`, `active`; não passa por `validateMemberAdminChange`: o admin pode mudar o próprio tipo).
 - `groupResponseSchema` ganha `casualsInRanking: boolean`.
 - `updateGroupSchema = z.object({ casualsInRanking: z.boolean() })` (novo).
+- `playerProfileSchema` ganha `inRanking: boolean`.
 - `rankingSchema.me` vira `{ membershipId, inRanking: boolean }` (`false` = quem vê não está no ranking: avulso com o
   interruptor off).
 
@@ -117,8 +118,10 @@ Ensaiar no banco `fut_stats_tipos_de_jogador` com o seed antes; nenhum outro ban
   título (mostra mesmo com 0 avulsos). Menu ⋯ (`RowMenu`) ganha "Virar avulso" / "Virar mensalista" (só nos ativos), com o
   aviso + Desfazer do `apply` atual.
 - **Edição** (`member-form.tsx`, bloco "Só o admin"): `Segmented` Mensalista | Avulso (o mesmo do Ranking) acima da nota.
-- **Ranking** (`ranking-page.tsx`): `me.inRanking === false` → no lugar do `YouCard`, um `Notice` (componente existente)
-  com "Avulso não entra no ranking. Vire mensalista para entrar na disputa."
+- **Ranking** (`ranking-page.tsx`): `me.inRanking === false` → no lugar do `YouCard`, o `EmptyState` inline (o `Notice`
+  é toast e cobria a lista) com título "Avulso não entra no ranking" e texto "Vire mensalista para entrar na disputa."
+- **Figurinha e Perfil** (`player-card.tsx`): `PlayerProfile.inRanking === false` → a faixa de Ranking diz "Avulso" no
+  lugar de "Poucos jogos" (ele não tem poucos jogos: está fora do ranking).
 - Sem componente novo, sem token novo; `docs/design/DESIGN.md`.
 
 ### Decisões
