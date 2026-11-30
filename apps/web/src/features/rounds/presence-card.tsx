@@ -11,8 +11,10 @@ import { PresenceTally } from './presence-tally';
 import { RoundWhen } from './round-when';
 import { usePresence } from './use-presence';
 
-/** Quantos rostos de quem vai cabem na fileira em 320 px (o resto vira "+N"). */
-const FACES = 5;
+/** Quantos rostos cabem numa fileira em 320 px, sem se sobrepor (o resto vira "+N"). */
+const FACES = 4;
+
+type Going = RoundDetail['attendance']['confirmed'];
 
 /**
  * Presença aberta, o card grande: grande momento verde (moldura, faixa do cabeçalho e ícone em `--color-success`,
@@ -22,8 +24,8 @@ const FACES = 5;
 export function PresenceCard({ groupId, round }: { groupId: string; round: RoundDetail }) {
   const presence = usePresence(groupId, round);
   const going = round.attendance.confirmed;
-  const shown = going.slice(0, FACES);
-  const more = going.length - shown.length;
+  const keepers = going.filter((m) => m.isHiredGoalkeeper);
+  const players = going.filter((m) => !m.isHiredGoalkeeper);
   const set = (confirmed: boolean) => presence.setAttendance(round.myMembershipId, confirmed);
 
   return (
@@ -53,7 +55,7 @@ export function PresenceCard({ groupId, round }: { groupId: string; round: Round
             <PresenceTally round={round} />
             <Link
               to={`/rodadas/${round.id}`}
-              aria-label={`Quem vai: ${going.length} ${going.length === 1 ? 'confirmado' : 'confirmados'}. Ver a rodada`}
+              aria-label={`Quem vai: ${going.length === 0 ? 'ninguém confirmou' : `${count(players.length, 'jogador', 'jogadores')} e ${count(keepers.length, 'goleiro', 'goleiros')}`}. Ver a rodada`}
               className="flex min-h-12 items-center gap-3 bg-surface px-3 py-2 shadow-card active:bg-highlight"
             >
               {going.length === 0 ? (
@@ -61,31 +63,9 @@ export function PresenceCard({ groupId, round }: { groupId: string; round: Round
                   Ninguém confirmou ainda
                 </PixelText>
               ) : (
-                <span className="flex min-w-0 flex-1 items-center">
-                  <span className="flex items-center -space-x-2">
-                    {shown.map((m) => (
-                      <span
-                        key={m.membershipId}
-                        className="rounded-full shadow-[0_0_0_2px_var(--color-surface)]"
-                      >
-                        <MemberAvatar
-                          nickname={m.nickname}
-                          avatar={m.avatar}
-                          goalkeeper={m.isHiredGoalkeeper}
-                          size={32}
-                        />
-                      </span>
-                    ))}
-                  </span>
-                  {more > 0 && (
-                    <span
-                      role="img"
-                      aria-label={`mais ${more}`}
-                      className="ml-2 inline-flex h-8 min-w-8 items-center justify-center rounded-full bg-surface-3 px-2 shadow-card"
-                    >
-                      <PixelDigits value={`+${more}`} scale={2} decorative />
-                    </span>
-                  )}
+                <span className="flex min-w-0 flex-1 flex-col gap-3">
+                  <FacesRow label="JOGADORES" members={players} />
+                  <FacesRow label="GOLEIROS" members={keepers} emptyText="Nenhum ainda" />
                 </span>
               )}
               <Icon name="chevronRight" size={20} className="text-text-muted" />
@@ -95,5 +75,54 @@ export function PresenceCard({ groupId, round }: { groupId: string; round: Round
       </AlertFrame>
       {presence.notice}
     </>
+  );
+}
+
+function count(n: number, one: string, many: string): string {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
+/**
+ * Uma fileira do card: o rótulo com a contagem e os rostos lado a lado, sem sobreposição (o "G" do goleiro fica
+ * pendurado no canto do rosto e nada o cobre). Passou de `FACES`, o resto vira "+N". Sem ninguém: `emptyText`.
+ */
+function FacesRow({
+  label,
+  members,
+  emptyText,
+}: {
+  label: string;
+  members: Going;
+  emptyText?: string;
+}) {
+  const shown = members.slice(0, FACES);
+  const more = members.length - shown.length;
+  return (
+    <span className="flex flex-col gap-2">
+      <PixelText className="text-text-muted">{`${label} ${members.length}`}</PixelText>
+      <span className="flex min-h-10 flex-wrap items-center gap-x-3 gap-y-2 pr-2 pb-2">
+        {members.length === 0 && emptyText && (
+          <PixelText className="text-text-muted">{emptyText}</PixelText>
+        )}
+        {shown.map((m) => (
+          <MemberAvatar
+            key={m.membershipId}
+            nickname={m.nickname}
+            avatar={m.avatar}
+            goalkeeper={m.isHiredGoalkeeper}
+            size={32}
+          />
+        ))}
+        {more > 0 && (
+          <span
+            role="img"
+            aria-label={`mais ${more}`}
+            className="inline-flex h-8 min-w-8 items-center justify-center rounded-full bg-surface-3 px-2 shadow-card"
+          >
+            <PixelDigits value={`+${more}`} scale={2} decorative />
+          </span>
+        )}
+      </span>
+    </span>
   );
 }
