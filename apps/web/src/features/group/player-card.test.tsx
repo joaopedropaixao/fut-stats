@@ -124,3 +124,28 @@ describe('PlayerCard (selos: C10)', () => {
     expect(without).not.toContain('Artilheiro');
   });
 });
+
+describe('PlayerCard (faixa do avulso fora do ranking)', () => {
+  const render = (ranking: { rank: number | null; average: number | null; inRanking?: boolean }) =>
+    renderToString(
+      <PlayerCard
+        nickname="Felipinho"
+        avatar={avatar}
+        position="WINGER"
+        isAdmin={false}
+        ranking={ranking}
+      />,
+    );
+
+  it('fora do ranking, a faixa diz Avulso e não Poucos jogos', () => {
+    const html = render({ rank: null, average: 8.5, inRanking: false });
+    expect(html).toContain('Avulso');
+    expect(html).not.toContain('Poucos jogos');
+  });
+
+  it('no ranking sem posição segue Poucos jogos', () => {
+    const html = render({ rank: null, average: 7, inRanking: true });
+    expect(html).toContain('Poucos jogos');
+    expect(html).not.toContain('Avulso');
+  });
+});
