@@ -1,17 +1,19 @@
-import type { PlayerAvatar, UpdateMemberInput } from '@fut-stats/shared';
+import type { PlayerAvatar, RosterMember, UpdateMemberInput } from '@fut-stats/shared';
 import { sameAvatar } from '../../lib/avatar';
 import type { Position } from './position-picker';
 
-/** Os campos do formulário de perfil (e, para o admin, os três de baixo). */
+/** Os campos do formulário de perfil (e, para o admin, os de baixo). */
 export type MemberFormValues = {
   nickname: string;
   avatar: PlayerAvatar;
   primaryPosition: Position;
   secondaryPositions: readonly Position[];
-  /** Só o admin muda os três campos abaixo. */
+  /** Só o admin muda os campos abaixo. */
   initialRating: number;
   isHiredGoalkeeper: boolean;
   isAdmin: boolean;
+  /** Mensalista ou avulso (só o admin muda). */
+  playerType: RosterMember['playerType'];
 };
 
 function samePositions(a: readonly Position[], b: readonly Position[]): boolean {
@@ -45,6 +47,7 @@ export function memberChanges(
     if (initial.isHiredGoalkeeper !== current.isHiredGoalkeeper) {
       changes.isHiredGoalkeeper = current.isHiredGoalkeeper;
     }
+    if (initial.playerType !== current.playerType) changes.playerType = current.playerType;
     if (!isMe && initial.isAdmin !== current.isAdmin) {
       changes.role = current.isAdmin ? 'ADMIN' : 'PLAYER';
     }

@@ -27,6 +27,7 @@ describe('RosterRow (C38)', () => {
         mine={false}
         onEdit={noop}
         onToggleAdmin={noop}
+        onTogglePlayerType={noop}
         onRemove={noop}
         onReactivate={noop}
       />,
@@ -43,6 +44,7 @@ describe('RosterRow (C38)', () => {
         mine={false}
         onEdit={noop}
         onToggleAdmin={noop}
+        onTogglePlayerType={noop}
         onRemove={noop}
         onReactivate={noop}
       />,

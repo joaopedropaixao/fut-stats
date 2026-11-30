@@ -9,10 +9,12 @@ import { YouTag } from '../lineup/you-tag';
 
 type RosterRowProps = {
   member: RosterMember;
-  /** É a linha de quem está vendo: etiqueta "VOCÊ" e menu só com "Editar jogador". */
+  /** É a linha de quem está vendo: etiqueta "VOCÊ" e menu sem remover nem tirar admin. */
   mine: boolean;
   onEdit: () => void;
   onToggleAdmin: () => void;
+  /** "Virar avulso" / "Virar mensalista" (só nos ativos). */
+  onTogglePlayerType: () => void;
   onRemove: () => void;
   onReactivate: () => void;
 };
@@ -26,6 +28,7 @@ export function RosterRow({
   mine,
   onEdit,
   onToggleAdmin,
+  onTogglePlayerType,
   onRemove,
   onReactivate,
 }: RosterRowProps) {
@@ -75,6 +78,16 @@ export function RosterRow({
                 onEdit();
               }}
             />
+            {member.active && (
+              <MenuItem
+                icon="ranking"
+                label={member.playerType === 'CASUAL' ? 'Virar mensalista' : 'Virar avulso'}
+                onClick={() => {
+                  close();
+                  onTogglePlayerType();
+                }}
+              />
+            )}
             {!mine && member.active && (
               <MenuItem
                 icon="profile"

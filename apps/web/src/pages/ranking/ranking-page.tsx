@@ -1,6 +1,7 @@
 import { POSITION_LABELS } from '@fut-stats/shared';
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useSearchParams } from 'react-router';
+import { Notice } from '../../components/ui/notice';
 import { EmptyState, ErrorState, SkeletonList } from '../../components/ui/states';
 import { PixelText } from '../../components/ui/pixel-text';
 import { useCurrentGroup } from '../../features/group/use-current-group';
@@ -15,7 +16,7 @@ import {
   type FieldPosition,
   type RankingTab,
 } from '../../features/ranking/ranking-text';
-import { Segmented } from '../../features/ranking/segmented';
+import { Segmented } from '../../components/ui/segmented';
 import { YouCard } from '../../features/ranking/you-card';
 
 // A aba Recordes sai do JS inicial da tela: carrega na primeira vez que a pessoa a abre
@@ -34,6 +35,19 @@ export function RankingPage() {
   const { group } = useCurrentGroup();
   if (!group) return null;
   return <Ranking groupId={group.id} />;
+}
+
+/** Avulso fora do ranking (interruptor do grupo desligado): o aviso toma o lugar do card VOCÊ. Fecha no ×. */
+function CasualNotice() {
+  const [open, setOpen] = useState(true);
+  if (!open) return null;
+  return (
+    <Notice
+      kind="error"
+      title="Avulso não entra no ranking. Vire mensalista para entrar na disputa."
+      onClose={() => setOpen(false)}
+    />
+  );
 }
 
 function Ranking({ groupId }: { groupId: string }) {
@@ -69,8 +83,16 @@ function Ranking({ groupId }: { groupId: string }) {
         />
       ) : (
         <>
-          {me && (
-            <YouCard me={me} minRatedGames={data.minRatedGames} closedRounds={data.closedRounds} />
+          {!data.me.inRanking ? (
+            <CasualNotice />
+          ) : (
+            me && (
+              <YouCard
+                me={me}
+                minRatedGames={data.minRatedGames}
+                closedRounds={data.closedRounds}
+              />
+            )
           )}
           <div className="flex flex-col gap-3">
             <Segmented
