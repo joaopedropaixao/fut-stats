@@ -5,7 +5,7 @@
 | **Fatia** | `ajustes-v1-2` (#19 da Trilha, onda 1 da v1.2) |
 | **Modo** | Par sequencial, um DEV só (API/shared primeiro, depois as telas) |
 | **Parte de** | — (a `pacote-v1-2`, #92, já está na develop) |
-| **Status** | rascunho |
+| **Status** | aprovado em 30 nov 2026 |
 | **Base** | develop @5024c22 |
 | **Depende de** | — |
 | **Toca em** | apps/web/src/features/voting/rating-phrase*, packages/shared/src/group.ts (rosterMemberSchema), apps/api/src/groups, apps/web/src/features/group, apps/web/src/pages/elenco, apps/web/src/features/rounds/presence-card.tsx |
@@ -31,6 +31,16 @@ do Feed separa Jogadores e Goleiros, sem o ícone de goleiro coberto pelos rosto
   de partida que completa as rodadas que faltam.
 - A3: a regra da presença não muda (independe de "ativo" a partir de `IN_PROGRESS`). Goleiro = `isHiredGoalkeeper`.
 
+### Desenho (Portão 1, dono, 30 nov 2026)
+- **A2, linha do Elenco:** igual à de hoje; o número em dígitos pixel passa a ser a nota ATUAL (referência, uma
+  casa). Nada mais na linha.
+- **A2, edição (caixa "Só o admin"):** "Nota inicial (ponto de partida)" editável no mesmo stepper; ao lado ou logo
+  abaixo, "Nota atual X,X" só leitura; e a frase "A nota atual vem da média das 5 últimas rodadas; esta completa as
+  que faltam."
+- **A3, card de presença:** dentro do mesmo botão que leva à rodada, duas fileiras:
+  `JOGADORES n  (o)(o)(o)(o)(o) +N` e `GOLEIROS n  (g)(g)`, rostos sem cobrir o ícone de goleiro. Sem goleiro
+  confirmado: `GOLEIROS 0  Nenhum ainda` em cinza. Ninguém confirmou: "Ninguém confirmou ainda", como hoje.
+
 ### Cenários
 
 | Id | Dado | Quando | Então | Teste |
@@ -44,7 +54,7 @@ do Feed separa Jogadores e Goleiros, sem o ícone de goleiro coberto pelos rosto
 | C7 | Elenco no seed `encerrada` | abre em 320, 390 e 430 px | a nota da linha é a de referência, uma casa, sem rolagem horizontal | Playwright (álbum) |
 | C8 | edição do jogador (admin) | abre o formulário | campo "Nota inicial (ponto de partida)" com a linha explicando que a nota atual vem das últimas rodadas | Playwright (álbum) |
 | C9 | seed `agendada` com jogadores e goleiros confirmados | abre o Feed em 320, 360 e 430 px | o card mostra Jogadores e Goleiros em grupos separados, cada um com a contagem; nenhum rosto cobre o ícone de goleiro; sem rolagem horizontal | Playwright (álbum + checagem de sobreposição) |
-| C10 | nenhum goleiro confirmado | abre o Feed | o grupo Goleiros mostra o vazio combinado no desenho (ou some) | Playwright |
+| C10 | nenhum goleiro confirmado | abre o Feed | a fileira mostra "GOLEIROS 0" e "Nenhum ainda" em cinza | Playwright |
 | C11 | ninguém confirmou | abre o Feed | "Ninguém confirmou ainda", como hoje | Playwright |
 
 ## Técnico
