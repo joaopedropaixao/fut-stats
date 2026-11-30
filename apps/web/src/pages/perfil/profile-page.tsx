@@ -79,6 +79,7 @@ export function ProfilePage() {
               isAdmin={isAdmin}
               mine
               ranking={stats.data && { rank: stats.data.rank, average: stats.data.stats.average }}
+              badges={stats.data?.badges}
             />
           ) : (
             <PlayerCardSkeleton />

@@ -515,6 +515,330 @@ describe('ranking e nota de referência', () => {
     });
   });
 
+  /**
+   * Recordes e selos (spec `docs/specs/recordistas.md`; os C1..C10 abaixo são os dessa fatia).
+   * Grupo com 4 rodadas encerradas e uma em votação (que não conta). Gols: Ana 3, Caio 2, Beto 1, Duda 1.
+   * Garçom: Beto 3, Ana 1, Duda 1. Vitórias: Beto 3, Ana 2, Gil 2, Caio 1, Gus 1. Craque: Ana, Beto, Caio (1 cada).
+   * Perna de Pau: Duda, Caio, Ana (1 cada). Gols sofridos por jogo: Gil 0,75 e Gus 1 (4 jogos no gol cada).
+   */
+  describe('recordes e selos', () => {
+    async function recordsSetup() {
+      const group = await createGroup(t);
+      const ana = await makeMember(group.id, 'Ana', { role: 'ADMIN' });
+      const beto = await makeMember(group.id, 'Beto');
+      const caio = await makeMember(group.id, 'Caio');
+      const duda = await makeMember(group.id, 'Duda');
+      const gil = await makeMember(group.id, 'Gil', { primaryPosition: 'GOALKEEPER' });
+      const gus = await makeMember(group.id, 'Gus', { primaryPosition: 'GOALKEEPER' });
+      const gk: Position = 'GOALKEEPER';
+      await addRound(group.id, {
+        daysAgo: 40,
+        white: 2,
+        black: 1,
+        players: [
+          { id: ana.id, team: 'WHITE', mvp: true },
+          { id: beto.id, team: 'WHITE' },
+          { id: gil.id, team: 'WHITE', position: gk },
+          { id: caio.id, team: 'BLACK' },
+          { id: duda.id, team: 'BLACK', flop: true },
+          { id: gus.id, team: 'BLACK', position: gk },
+        ],
+        events: [
+          { id: ana.id, type: 'GOAL' },
+          { id: ana.id, type: 'GOAL' },
+          { id: caio.id, type: 'GOAL' },
+          { id: beto.id, type: 'ASSIST' },
+          { id: beto.id, type: 'ASSIST' },
+          { id: duda.id, type: 'ASSIST' },
+        ],
+      });
+      await addRound(group.id, {
+        daysAgo: 30,
+        white: 1,
+        black: 0,
+        players: [
+          { id: ana.id, team: 'WHITE' },
+          { id: beto.id, team: 'WHITE', mvp: true },
+          { id: gil.id, team: 'WHITE', position: gk },
+          { id: caio.id, team: 'BLACK', flop: true },
+          { id: duda.id, team: 'BLACK' },
+          { id: gus.id, team: 'BLACK', position: gk },
+        ],
+        events: [
+          { id: beto.id, type: 'GOAL' },
+          { id: ana.id, type: 'ASSIST' },
+        ],
+      });
+      await addRound(group.id, {
+        daysAgo: 20,
+        white: 0,
+        black: 1,
+        players: [
+          { id: ana.id, team: 'WHITE', flop: true },
+          { id: gil.id, team: 'WHITE', position: gk },
+          { id: beto.id, team: 'BLACK' },
+          { id: caio.id, team: 'BLACK', mvp: true },
+          { id: gus.id, team: 'BLACK', position: gk },
+        ],
+        events: [
+          { id: caio.id, type: 'GOAL' },
+          { id: beto.id, type: 'ASSIST' },
+        ],
+      });
+      await addRound(group.id, {
+        daysAgo: 10,
+        white: 1,
+        black: 1,
+        players: [
+          { id: ana.id, team: 'WHITE' },
+          { id: caio.id, team: 'WHITE' },
+          { id: gil.id, team: 'WHITE', position: gk },
+          { id: beto.id, team: 'BLACK' },
+          { id: duda.id, team: 'BLACK' },
+          { id: gus.id, team: 'BLACK', position: gk },
+        ],
+        events: [
+          { id: ana.id, type: 'GOAL' },
+          { id: duda.id, type: 'GOAL' },
+        ],
+      });
+      // Em votação: gols, Craque e Perna de Pau dela não contam.
+      await addRound(group.id, {
+        daysAgo: 1,
+        status: 'VOTING',
+        white: 5,
+        black: 0,
+        players: [
+          { id: caio.id, team: 'WHITE', mvp: true },
+          { id: duda.id, team: 'BLACK', flop: true },
+          { id: gil.id, team: 'BLACK', position: gk },
+        ],
+        events: Array.from({ length: 5 }, () => ({ id: caio.id, type: 'GOAL' as const })),
+      });
+      return { group, ana, beto, caio, duda, gil, gus };
+    }
+
+    type RecordsSetup = Awaited<ReturnType<typeof recordsSetup>>;
+    const idsOf = (ranking: Ranking, category: string) =>
+      ranking.records.find((r) => r.category === category)!.entries;
+    /** As entradas do recorde como `[apelido, posição, valor]`. */
+    const entriesAs = (ranking: Ranking, category: string): [string, number, number][] =>
+      idsOf(ranking, category).map((e) => [
+        ranking.players.find((p) => p.membershipId === e.membershipId)!.nickname,
+        e.rank,
+        e.value,
+      ]);
+    const badgesOf = (ranking: Ranking, nickname: string) => byNickname(ranking, nickname).badges;
+    const rankingOf = async (s: RecordsSetup, userId = s.ana.user.id) => {
+      const res = await get(rankingUrl(s.group.id), userId).expect(200);
+      expect(rankingSchema.safeParse(res.body).success).toBe(true);
+      return res.body as Ranking;
+    };
+
+    it('recordistas C1: traz as 5 categorias na ordem, com o pódio e o valor de cada uma', async () => {
+      const s = await recordsSetup();
+
+      const ranking = await rankingOf(s);
+
+      expect(ranking.records.map((r) => r.category)).toEqual([
+        'GOALS',
+        'ASSISTS',
+        'GOALKEEPER',
+        'WINS',
+        'MVPS',
+      ]);
+      expect(ranking.minGoalkeeperGames).toBe(3);
+      expect(entriesAs(ranking, 'GOALS')).toEqual([
+        ['Ana', 1, 3],
+        ['Caio', 2, 2],
+        ['Beto', 3, 1],
+        ['Duda', 3, 1],
+      ]);
+      expect(entriesAs(ranking, 'ASSISTS')).toEqual([
+        ['Beto', 1, 3],
+        ['Ana', 2, 1],
+        ['Duda', 2, 1],
+      ]);
+      expect(entriesAs(ranking, 'GOALKEEPER')).toEqual([
+        ['Gil', 1, 0.75],
+        ['Gus', 2, 1],
+      ]);
+      expect(entriesAs(ranking, 'WINS')).toEqual([
+        ['Beto', 1, 3],
+        ['Ana', 2, 2],
+        ['Gil', 2, 2],
+      ]);
+      expect(entriesAs(ranking, 'MVPS')).toEqual([
+        ['Ana', 1, 1],
+        ['Beto', 1, 1],
+        ['Caio', 1, 1],
+      ]);
+    });
+
+    it('recordistas C2: empate no topo divide a posição, o seguinte é 3º e os dois levam o selo', async () => {
+      const group = await createGroup(t);
+      const zeca = await makeMember(group.id, 'Zeca');
+      const ana = await makeMember(group.id, 'Ana');
+      const caio = await makeMember(group.id, 'Caio');
+      await addRound(group.id, {
+        daysAgo: 5,
+        white: 3,
+        black: 0,
+        players: [
+          { id: zeca.id, team: 'WHITE' },
+          { id: ana.id, team: 'WHITE' },
+          { id: caio.id, team: 'BLACK' },
+        ],
+        events: [
+          { id: zeca.id, type: 'GOAL' },
+          { id: zeca.id, type: 'GOAL' },
+          { id: ana.id, type: 'GOAL' },
+          { id: ana.id, type: 'GOAL' },
+          { id: caio.id, type: 'GOAL' },
+        ],
+      });
+
+      const res = await get(rankingUrl(group.id), ana.user.id).expect(200);
+
+      const ranking = res.body as Ranking;
+      // empate sai pelo apelido: Ana antes de Zeca
+      expect(idsOf(ranking, 'GOALS')).toEqual([
+        { membershipId: ana.id, rank: 1, value: 2 },
+        { membershipId: zeca.id, rank: 1, value: 2 },
+        { membershipId: caio.id, rank: 3, value: 1 },
+      ]);
+      expect(badgesOf(ranking, 'Ana')).toEqual(['TOP_SCORER']);
+      expect(badgesOf(ranking, 'Zeca')).toEqual(['TOP_SCORER']);
+      expect(badgesOf(ranking, 'Caio')).toEqual([]);
+    });
+
+    it('recordistas C1: os selos de Artilharia, Garçom e Paredão vão para o 1º de cada um, e só para eles', async () => {
+      const s = await recordsSetup();
+
+      const ranking = await rankingOf(s);
+
+      expect(badgesOf(ranking, 'Ana')).toEqual(['TOP_SCORER']);
+      expect(badgesOf(ranking, 'Beto')).toEqual(['TOP_ASSISTS']);
+      expect(badgesOf(ranking, 'Gil')).toEqual(['TOP_GOALKEEPER']);
+      for (const nickname of ['Caio', 'Duda', 'Gus'])
+        expect(badgesOf(ranking, nickname)).toEqual([]);
+    });
+
+    it('recordistas C3: sem rodada encerrada os 5 recordes vêm vazios e ninguém tem selo', async () => {
+      const group = await createGroup(t);
+      const ana = await makeMember(group.id, 'Ana');
+
+      const res = await get(rankingUrl(group.id), ana.user.id).expect(200);
+
+      const ranking = res.body as Ranking;
+      expect(ranking.records).toHaveLength(5);
+      expect(ranking.records.every((r) => r.entries.length === 0)).toBe(true);
+      expect(ranking.minGoalkeeperGames).toBe(1);
+      expect(ranking.players.every((p) => p.badges.length === 0)).toBe(true);
+    });
+
+    it('recordistas C4: goleiro com poucos jogos no gol fica fora do Paredão, mesmo sem sofrer gol', async () => {
+      const s = await recordsSetup();
+      const gui = await makeMember(s.group.id, 'Gui', { primaryPosition: 'GOALKEEPER' });
+      await addRound(s.group.id, {
+        daysAgo: 5,
+        white: 3,
+        black: 0,
+        players: [
+          { id: gui.id, team: 'WHITE', position: 'GOALKEEPER' },
+          { id: s.ana.id, team: 'WHITE' },
+          { id: s.caio.id, team: 'BLACK' },
+        ],
+      });
+
+      const ranking = await rankingOf(s);
+
+      // 5 rodadas encerradas: mínimo de 3 jogos no gol; Gui tem 1 jogo e 0 gols sofridos
+      expect(ranking.closedRounds).toBe(5);
+      expect(ranking.minGoalkeeperGames).toBe(3);
+      expect(entriesAs(ranking, 'GOALKEEPER').map(([nickname]) => nickname)).toEqual([
+        'Gil',
+        'Gus',
+      ]);
+      expect(idsOf(ranking, 'GOALKEEPER').some((e) => e.membershipId === gui.id)).toBe(false);
+      expect(badgesOf(ranking, 'Gui')).toEqual([]);
+      expect(badgesOf(ranking, 'Gil')).toEqual(['TOP_GOALKEEPER']);
+    });
+
+    it('recordistas C6: o artilheiro inativo sai dos recordes e o próximo assume o 1º e o selo', async () => {
+      const s = await recordsSetup();
+      await t.prisma.membership.update({ where: { id: s.ana.id }, data: { active: false } });
+
+      const ranking = await rankingOf(s, s.beto.user.id);
+
+      expect(entriesAs(ranking, 'GOALS')).toEqual([
+        ['Caio', 1, 2],
+        ['Beto', 2, 1],
+        ['Duda', 2, 1],
+      ]);
+      expect(ranking.players.some((p) => p.nickname === 'Ana')).toBe(false);
+      for (const { entries } of ranking.records) {
+        expect(entries.some((e) => e.membershipId === s.ana.id)).toBe(false);
+      }
+      expect(badgesOf(ranking, 'Caio')).toEqual(['TOP_SCORER']);
+    });
+
+    it('recordistas C8: rodada não encerrada não conta (gols e Craque dela ficam de fora)', async () => {
+      const s = await recordsSetup();
+
+      const ranking = await rankingOf(s);
+
+      // Caio fez 5 gols na rodada em votação: seguiria na frente se ela contasse
+      expect(entriesAs(ranking, 'GOALS')[0]).toEqual(['Ana', 1, 3]);
+      expect(entriesAs(ranking, 'MVPS').find(([n]) => n === 'Caio')).toEqual(['Caio', 1, 1]);
+      // Gil também jogou no gol na rodada em votação (sofreu 5): continua com 0,75
+      expect(entriesAs(ranking, 'GOALKEEPER')[0]).toEqual(['Gil', 1, 0.75]);
+    });
+
+    it('recordistas C9: quem é de outro grupo ou foi desativado recebe 404', async () => {
+      const s = await recordsSetup();
+      const outsider = await createGroup(t).then((g) => makeMember(g.id, 'Fora'));
+      const inactive = await makeMember(s.group.id, 'Inativo', { active: false });
+
+      await get(rankingUrl(s.group.id), outsider.user.id).expect(404);
+      await get(rankingUrl(s.group.id), inactive.user.id).expect(404);
+    });
+
+    it('recordistas C10: o perfil do artilheiro traz o selo; quem não lidera, lista vazia', async () => {
+      const s = await recordsSetup();
+
+      const ana = await get(statsUrl(s.group.id, s.ana.id), s.beto.user.id).expect(200);
+      const duda = await get(statsUrl(s.group.id, s.duda.id), s.beto.user.id).expect(200);
+
+      expect(playerProfileSchema.safeParse(ana.body).success).toBe(true);
+      expect((ana.body as PlayerProfile).badges).toEqual(['TOP_SCORER']);
+      expect((duda.body as PlayerProfile).badges).toEqual([]);
+    });
+
+    it('recordistas C10: o selo vale também para quem lidera mais de um recorde', async () => {
+      const group = await createGroup(t);
+      const ana = await makeMember(group.id, 'Ana');
+      const beto = await makeMember(group.id, 'Beto');
+      await addRound(group.id, {
+        daysAgo: 5,
+        white: 1,
+        black: 0,
+        players: [
+          { id: ana.id, team: 'WHITE' },
+          { id: beto.id, team: 'BLACK' },
+        ],
+        events: [
+          { id: ana.id, type: 'GOAL' },
+          { id: ana.id, type: 'ASSIST' },
+        ],
+      });
+
+      const res = await get(statsUrl(group.id, ana.id), beto.user.id).expect(200);
+
+      expect((res.body as PlayerProfile).badges).toEqual(['TOP_SCORER', 'TOP_ASSISTS']);
+    });
+  });
+
   describe('permissões', () => {
     it('C21: usuário de outro grupo, quem não é membro e membro inativo recebem 404 nas duas rotas', async () => {
       const s = await setup();

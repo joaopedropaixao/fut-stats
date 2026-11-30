@@ -11,6 +11,7 @@ const me: RankingPlayer = {
   rank: null,
   positionRank: null,
   trend: null,
+  badges: [],
   stats: {
     games: 1,
     wins: 1,

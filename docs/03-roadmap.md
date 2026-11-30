@@ -52,7 +52,7 @@ abaixo).
 | 17 ✅ | `ajustes-feedback` | Front | — | Ajustes do feedback dos admins e do dono (19 nov 2026), release v1.1: loading do Gerar times com aviso de servidor acordando, moldura de madeira do Perna de Pau, meta color-scheme para o Samsung Internet no modo escuro, aviso dos e-mails aceitos no login (docs), tela de servidor iniciando quando a API está dormindo, moldura "Lenda" dourada na carta do Craque (a faixa vira selo) |
 | 18 ✅ | `pacote-v1-2` | Par | — | Pacote de correções da v1.2 (feedback da pelada, 24 e 30 nov 2026): contagem dos times sem rolagem horizontal em 320 px, histórico e presença independem de "ativo" a partir do início do jogo, "Encerrar votação?" avisa quantos votaram (o mínimo de 2 rodadas no ranking foi descartado: fica em 3). Spec: `docs/specs/pacote-v1-2.md` |
 | 19 ✅ | `ajustes-v1-2` | Par | — | **v1.2 gorda, onda 1.** Itens A1 a A3 do pacote `v1.2`: textos da votação (as frases das notas), Elenco com a nota atual e card de presença do Feed separando Jogadores e Goleiros. Sem migration |
-| 20 | `recordistas` | Par | — | **v1.2 gorda, onda 1.** Item D do pacote `v1.2`: seção "Recordistas" no Ranking (Artilharia, Garçom, Paredão, mais vitórias, mais Craques) e selos de Artilheiro, Garçom e Paredão ao lado do jogador. Sem migration |
+| 20 ✅ | `recordistas` | Par | — | **v1.2 gorda, onda 1.** Item D do pacote `v1.2`: seção "Recordistas" no Ranking (Artilharia, Garçom, Paredão, mais vitórias, mais Craques) e selos de Artilheiro, Garçom e Paredão ao lado do jogador. Sem migration |
 
 ### Próximas prioridades (21 nov 2026)
 Entregues até aqui: as fatias 0 a 17, em <https://futstats-app.com.br>. Releases na `main`:
@@ -177,6 +177,9 @@ colocações: **Artilharia, Garçom** (assistências), **Paredão** (goleiro que
 lugares (ranking, escalação, cartas). Os dados já existem (lances da rodada e estatísticas do Perfil); o trabalho é de tela e de
 consulta, sem migration. Perguntas: geral ou também por mês; empate e mínimo de jogos; onde cada selo aparece; relação com
 os acessórios (E2).
+- [x] Entregue na fatia `recordistas` (#20): aba **Recordes** no Ranking com 5 recordes (Artilharia, Garçom, Paredão por jogo,
+  Mais vitórias, Mais Craques; empate compacto, rostos lado a lado) e selos de Artilheiro, Garçom e Paredão na linha do Ranking, na figurinha e
+  no Perfil. Regras em `CONTEXT.md` e [`specs/recordistas.md`](specs/recordistas.md).
 
 #### E. Mais personalização dos Bonecos (e gamificação)
 Dono, 30 nov 2026. Precisa de planejamento antes de virar fatia (mexe no contrato `avatar`, hoje com cor da pele e do cabelo):

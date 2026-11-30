@@ -39,6 +39,25 @@ export const playerStatsSchema = z.object({
   goalkeeper: goalkeeperStatsSchema.nullable(),
 });
 
+/** Recordes do grupo (spec `docs/specs/recordistas.md`), na ordem em que a API devolve. */
+export const recordCategorySchema = z.enum(['GOALS', 'ASSISTS', 'GOALKEEPER', 'WINS', 'MVPS']);
+
+/** Selo de quem lidera Artilharia, Garçom ou Paredão. */
+export const badgeSchema = z.enum(['TOP_SCORER', 'TOP_ASSISTS', 'TOP_GOALKEEPER']);
+
+export const recordEntrySchema = z.object({
+  membershipId: z.string(),
+  rank: z.number().int().positive(),
+  /** Contagem; no GOALKEEPER, gols sofridos por jogo (2 casas). */
+  value: z.number(),
+});
+
+export const recordSchema = z.object({
+  category: recordCategorySchema,
+  /** Posição ≤ 3, na ordem (empate pelo apelido). Vazio quando ninguém pontuou. */
+  entries: z.array(recordEntrySchema),
+});
+
 export const rankingPlayerSchema = z.object({
   membershipId: z.string(),
   nickname: z.string(),
@@ -51,12 +70,18 @@ export const rankingPlayerSchema = z.object({
   /** + subiu, − desceu, 0 igual (com a última rodada encerrada); null sem comparação. */
   trend: z.number().int().nullable(),
   stats: playerStatsSchema,
+  /** Selos de quem lidera um recorde; vazio quando nenhum. */
+  badges: z.array(badgeSchema),
 });
 
 /** GET /groups/:groupId/ranking */
 export const rankingSchema = z.object({
   closedRounds: z.number().int(),
   minRatedGames: z.number().int(),
+  /** Mínimo de jogos no gol para entrar no recorde Paredão. */
+  minGoalkeeperGames: z.number().int(),
+  /** Os 5 recordes, na ordem de `recordCategorySchema`. */
+  records: z.array(recordSchema),
   /** Classificados na ordem do ranking; depois os de poucos jogos (por jogos e apelido). */
   players: z.array(rankingPlayerSchema),
   me: z.object({ membershipId: z.string() }),
@@ -90,6 +115,10 @@ export const playerProfileSchema = rankingPlayerSchema.extend({
 export type Streak = z.infer<typeof streakSchema>;
 export type GoalkeeperStats = z.infer<typeof goalkeeperStatsSchema>;
 export type PlayerStats = z.infer<typeof playerStatsSchema>;
+export type RecordCategory = z.infer<typeof recordCategorySchema>;
+export type Badge = z.infer<typeof badgeSchema>;
+export type RecordEntry = z.infer<typeof recordEntrySchema>;
+export type PlayerRecord = z.infer<typeof recordSchema>;
 export type RankingPlayer = z.infer<typeof rankingPlayerSchema>;
 export type Ranking = z.infer<typeof rankingSchema>;
 export type PlayerRound = z.infer<typeof playerRoundSchema>;
