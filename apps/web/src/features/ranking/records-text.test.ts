@@ -4,10 +4,14 @@ import {
   BADGE_LABELS,
   formatPerGame,
   goalkeeperMinimumText,
-  recordRows,
+  hiddenText,
+  MAX_TIED_FACES,
+  recordGroups,
+  recordGroupUnitText,
   recordUnitText,
   recordValueText,
   RECORD_TITLES,
+  visibleRows,
 } from './records-text';
 import { parseRankingView, RANKING_TAB_LABELS, rankingSearch } from './ranking-text';
 
@@ -60,14 +64,13 @@ describe('aba Recordes na URL (C11)', () => {
 });
 
 describe('rótulos dos recordes (C11)', () => {
-  it('C11: os seis nomes e os três selos', () => {
+  it('C11: os cinco nomes e os três selos', () => {
     expect(Object.values(RECORD_TITLES)).toEqual([
       'Artilharia',
       'Garçom',
       'Paredão',
       'Mais vitórias',
       'Mais Craques',
-      'Mais Pernas de Pau',
     ]);
     expect(BADGE_LABELS).toEqual({
       TOP_SCORER: 'Artilheiro',
@@ -91,7 +94,6 @@ describe('rótulos dos recordes (C11)', () => {
     expect(recordUnitText('WINS', 3, p)).toBe('vitórias');
     expect(recordUnitText('MVPS', 2, p)).toBe('vezes Craque');
     expect(recordUnitText('MVPS', 1, p)).toBe('vez Craque');
-    expect(recordUnitText('FLOPS', 2, p)).toBe('vezes Perna de Pau');
   });
 
   it('C11: o Paredão diz "por jogo" e quantos jogos no gol, das estatísticas do goleiro', () => {
@@ -105,28 +107,37 @@ describe('rótulos dos recordes (C11)', () => {
   });
 });
 
-describe('recordRows (C11, C13)', () => {
-  const players = [player('zé'), player('tião'), player('biel')];
+describe('recordGroups, visibleRows (C11, C13)', () => {
+  const players = ['zé', 'tião', 'biel', 'ana', 'bia', 'caio', 'duda'].map((id) => player(id));
+  const entries = (...list: [string, number][]) =>
+    list.map(([membershipId, rank]) => ({ membershipId, rank, value: 9 }));
 
-  it('C11: empate no 1º põe todos como líderes; o resto é o 2º e o 3º com a posição da API', () => {
+  it('C11: empate no 1º vira um grupo só; 2º e 3º vêm com a posição da API', () => {
     const record: PlayerRecord = {
       category: 'GOALS',
-      entries: [
-        { membershipId: 'zé', rank: 1, value: 9 },
-        { membershipId: 'tião', rank: 1, value: 9 },
-        { membershipId: 'biel', rank: 3, value: 7 },
-      ],
+      entries: entries(['zé', 1], ['tião', 1], ['biel', 3]),
     };
-    const { leaders, rest } = recordRows(record, players);
-    expect(leaders.map((r) => r.player.membershipId)).toEqual(['zé', 'tião']);
-    expect(rest.map((r) => [r.player.membershipId, r.entry.rank])).toEqual([['biel', 3]]);
+    const groups = recordGroups(record, players);
+    expect(groups.map((g) => [g.rank, g.rows.map((r) => r.player.membershipId)])).toEqual([
+      [1, ['zé', 'tião']],
+      [3, ['biel']],
+    ]);
   });
 
-  it('C13: recorde vazio não tem líder nem resto', () => {
-    expect(recordRows({ category: 'ASSISTS', entries: [] }, players)).toEqual({
-      leaders: [],
-      rest: [],
-    });
+  it('C11: 1º, empate no 2º e no 3º: um grupo por posição, na ordem', () => {
+    const record: PlayerRecord = {
+      category: 'WINS',
+      entries: entries(['zé', 1], ['tião', 2], ['biel', 2], ['ana', 4]),
+    };
+    expect(recordGroups(record, players).map((g) => [g.rank, g.rows.length])).toEqual([
+      [1, 1],
+      [2, 2],
+      [4, 1],
+    ]);
+  });
+
+  it('C13: recorde vazio não tem grupo', () => {
+    expect(recordGroups({ category: 'ASSISTS', entries: [] }, players)).toEqual([]);
   });
 
   it('quem não está na lista do ranking some em vez de quebrar a tela', () => {
@@ -134,6 +145,43 @@ describe('recordRows (C11, C13)', () => {
       category: 'WINS',
       entries: [{ membershipId: 'fantasma', rank: 1, value: 2 }],
     };
-    expect(recordRows(record, players).leaders).toEqual([]);
+    expect(recordGroups(record, players)).toEqual([]);
+  });
+
+  it('C11: até 5 rostos; o resto vira "+N" com os nomes por extenso', () => {
+    const record: PlayerRecord = {
+      category: 'WINS',
+      entries: entries(...players.map((p) => [p.membershipId, 1] as [string, number])),
+    };
+    const rows = recordGroups(record, players)[0]!.rows;
+    const { shown, hidden } = visibleRows(rows, 'ninguem');
+    expect(MAX_TIED_FACES).toBe(5);
+    expect(shown.map((r) => r.player.membershipId)).toEqual(['zé', 'tião', 'biel', 'ana', 'bia']);
+    expect(hidden.map((r) => r.player.membershipId)).toEqual(['caio', 'duda']);
+    expect(hiddenText(hidden)).toBe('mais 2: caio, duda');
+  });
+
+  it('C11: 5 empatados ou menos não têm "+N"', () => {
+    const record: PlayerRecord = {
+      category: 'WINS',
+      entries: entries(['zé', 1], ['tião', 1], ['biel', 1], ['ana', 1], ['bia', 1]),
+    };
+    expect(visibleRows(recordGroups(record, players)[0]!.rows, 'zé').hidden).toEqual([]);
+  });
+
+  it('C11: se eu ficaria no "+N", entro no lugar do último rosto', () => {
+    const record: PlayerRecord = {
+      category: 'WINS',
+      entries: entries(...players.map((p) => [p.membershipId, 1] as [string, number])),
+    };
+    const { shown, hidden } = visibleRows(recordGroups(record, players)[0]!.rows, 'duda');
+    expect(shown.map((r) => r.player.membershipId)).toEqual(['zé', 'tião', 'biel', 'ana', 'duda']);
+    expect(hidden.map((r) => r.player.membershipId)).toEqual(['caio', 'bia']);
+  });
+
+  it('C11: o rótulo do empate vale para todos (no Paredão, só "por jogo")', () => {
+    expect(recordGroupUnitText('WINS', 5)).toBe('vitórias');
+    expect(recordGroupUnitText('GOALS', 1)).toBe('gol');
+    expect(recordGroupUnitText('GOALKEEPER', 1.33)).toBe('por jogo');
   });
 });

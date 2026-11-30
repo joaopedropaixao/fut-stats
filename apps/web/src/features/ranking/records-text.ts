@@ -13,7 +13,6 @@ export const RECORD_TITLES: Record<RecordCategory, string> = {
   GOALKEEPER: 'Paredão',
   WINS: 'Mais vitórias',
   MVPS: 'Mais Craques',
-  FLOPS: 'Mais Pernas de Pau',
 };
 
 /** O nome do selo (ícone na linha do ranking, chip com o nome na figurinha e no Perfil). */
@@ -28,7 +27,6 @@ const UNITS: Record<Exclude<RecordCategory, 'GOALKEEPER'>, { one: string; many: 
   ASSISTS: { one: 'assistência', many: 'assistências' },
   WINS: { one: 'vitória', many: 'vitórias' },
   MVPS: { one: 'vez Craque', many: 'vezes Craque' },
-  FLOPS: { one: 'vez Perna de Pau', many: 'vezes Perna de Pau' },
 };
 
 /** "1,33": gols sofridos por jogo, 2 casas e vírgula (o número já vem arredondado da API). */
@@ -63,23 +61,61 @@ export function goalkeeperMinimumText(minGoalkeeperGames: number): string {
   return `Precisa de ${minGoalkeeperGames} ${minGoalkeeperGames === 1 ? 'jogo' : 'jogos'} no gol para entrar no Paredão`;
 }
 
+/** Quantos rostos um empate mostra antes do "+N". */
+export const MAX_TIED_FACES = 5;
+
+/** O rótulo do valor num empate (vale para todos, então sem os jogos de cada goleiro): "gols", "por jogo". */
+export function recordGroupUnitText(category: RecordCategory, value: number): string {
+  return category === 'GOALKEEPER' ? 'por jogo' : UNITS[category][value === 1 ? 'one' : 'many'];
+}
+
 export type RecordRow = { entry: RecordEntry; player: RankingPlayer };
 
+/** Quem divide uma posição: todos têm a mesma `rank` e o mesmo valor, na ordem que a API mandou. */
+export type RecordGroup = { rank: number; rows: RecordRow[] };
+
 /**
- * Os líderes (posição 1, todos do empate) e o resto do pódio (2º e 3º) de um recorde, já com o jogador de cada linha.
- * Quem a API mandou e não está na lista do ranking some (não deve acontecer). Posição e empate vêm prontos da API.
+ * O pódio de um recorde agrupado por posição, na ordem da API (1º, 2º, 3º; no empate, vários na mesma posição).
+ * É só apresentação: posição e empate vêm prontos da API. Quem a API mandou e não está na lista do ranking some (não
+ * deve acontecer).
  */
-export function recordRows(
+export function recordGroups(
   record: PlayerRecord,
   players: readonly RankingPlayer[],
-): { leaders: RecordRow[]; rest: RecordRow[] } {
+): RecordGroup[] {
   const byId = new Map(players.map((p) => [p.membershipId, p]));
-  const rows = record.entries.flatMap((entry) => {
+  const groups: RecordGroup[] = [];
+  for (const entry of record.entries) {
     const player = byId.get(entry.membershipId);
-    return player ? [{ entry, player }] : [];
-  });
-  return {
-    leaders: rows.filter((r) => r.entry.rank === 1),
-    rest: rows.filter((r) => r.entry.rank !== 1),
-  };
+    if (!player) continue;
+    const last = groups.at(-1);
+    if (last && last.rank === entry.rank) last.rows.push({ entry, player });
+    else groups.push({ rank: entry.rank, rows: [{ entry, player }] });
+  }
+  return groups;
+}
+
+/**
+ * Os rostos que um empate mostra (até `max`) e os que viram "+N". Quem está vendo aparece sempre: se ficaria no "+N",
+ * troca com o último rosto à mostra.
+ */
+export function visibleRows(
+  rows: readonly RecordRow[],
+  myId: string,
+  max: number = MAX_TIED_FACES,
+): { shown: RecordRow[]; hidden: RecordRow[] } {
+  const shown = rows.slice(0, max);
+  const hidden = rows.slice(max);
+  const mineIndex = hidden.findIndex((r) => r.player.membershipId === myId);
+  if (mineIndex >= 0 && shown.length > 0) {
+    const swapped = shown[shown.length - 1]!;
+    shown[shown.length - 1] = hidden[mineIndex]!;
+    hidden[mineIndex] = swapped;
+  }
+  return { shown, hidden };
+}
+
+/** "mais 2: Ana, Beto": o "+N" por extenso, para leitor de tela e para o `title`. */
+export function hiddenText(hidden: readonly RecordRow[]): string {
+  return `mais ${hidden.length}: ${hidden.map((r) => r.player.nickname).join(', ')}`;
 }

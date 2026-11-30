@@ -12,10 +12,14 @@ import { PODIUM_TEXT, podiumLabel, podiumTier } from './podium';
 import { RecordIcon } from './record-icons';
 import {
   goalkeeperMinimumText,
-  recordRows,
+  hiddenText,
+  recordGroups,
+  recordGroupUnitText,
   recordUnitText,
   recordValueText,
   RECORD_TITLES,
+  visibleRows,
+  type RecordGroup,
   type RecordRow,
 } from './records-text';
 
@@ -147,16 +151,179 @@ function Runner({
   );
 }
 
+/** O "+N" de um empate maior que o número de rostos: o texto por extenso fica para o leitor de tela e o `title`. */
+function MoreFaces({ hidden, className }: { hidden: readonly RecordRow[]; className?: string }) {
+  return (
+    <span
+      role="img"
+      aria-label={hiddenText(hidden)}
+      title={hiddenText(hidden)}
+      className={cn(
+        'inline-flex size-10 shrink-0 items-center justify-center bg-surface-3 shadow-[inset_0_0_0_2px_var(--color-border-strong)]',
+        className,
+      )}
+    >
+      <PixelText>{`+${hidden.length}`}</PixelText>
+    </span>
+  );
+}
+
+/**
+ * O empate no 1º: um bloco de ouro só, com o número grande uma vez e os rostos lado a lado (até 5, depois "+N"), cada
+ * um com o apelido embaixo. Cada rosto leva à figurinha. Quem está vendo leva o "VOCÊ".
+ */
+function LeaderGroup({
+  group,
+  category,
+  myId,
+}: {
+  group: RecordGroup;
+  category: PlayerRecord['category'];
+  myId: string;
+}) {
+  const { shown, hidden } = visibleRows(group.rows, myId);
+  const value = group.rows[0]!.entry.value;
+  return (
+    <li
+      style={{ '--moment-delay': '120ms' } as CSSProperties}
+      className="animate-row-in flex flex-col gap-3 bg-gold/10 p-3 shadow-[inset_0_0_0_3px_var(--color-gold-shadow)]"
+    >
+      <span className="sr-only">{`1º lugar, ouro, empate entre ${group.rows.length}`}</span>
+      <span className="flex flex-wrap items-end gap-x-2 gap-y-1">
+        <span aria-hidden className="flex items-center gap-2 self-center">
+          <Medal tier="gold" scale={3} />
+        </span>
+        <PixelDigits value={recordValueText(category, value)} scale={5} className="text-gold" />
+        <span className="pb-1 text-sm text-text-muted">
+          {`${recordGroupUnitText(category, value)} · ${group.rows.length} empatados`}
+        </span>
+      </span>
+      <ul className="flex flex-wrap gap-x-1.5 gap-y-2">
+        {shown.map((row, i) => {
+          const mine = row.player.membershipId === myId;
+          return (
+            <li
+              key={row.player.membershipId}
+              style={{ '--moment-delay': `${160 + i * 50}ms` } as CSSProperties}
+              className={cn(
+                'animate-row-in flex max-w-full min-w-0',
+                mine && 'bg-highlight shadow-[inset_0_0_0_2px_var(--color-text)]',
+              )}
+            >
+              <Link
+                to={`/jogadores/${row.player.membershipId}`}
+                state={{ fromRanking: true }}
+                className="flex min-h-11 min-w-11 max-w-full flex-col items-center gap-1 p-1 active:bg-highlight"
+              >
+                <MemberAvatar nickname={row.player.nickname} avatar={row.player.avatar} size={40} />
+                {mine && <YouTag />}
+                <PixelText wrap className="text-center [overflow-wrap:anywhere]">
+                  {row.player.nickname}
+                </PixelText>
+              </Link>
+            </li>
+          );
+        })}
+        {hidden.length > 0 && (
+          <li className="flex items-start p-1">
+            <MoreFaces hidden={hidden} />
+          </li>
+        )}
+      </ul>
+    </li>
+  );
+}
+
+/**
+ * O empate no 2º ou no 3º: uma linha só, com a posição, os rostos (até 5, depois "+N"), os apelidos em texto corrido
+ * e o valor uma vez.
+ */
+function RunnerGroup({
+  group,
+  category,
+  myId,
+}: {
+  group: RecordGroup;
+  category: PlayerRecord['category'];
+  myId: string;
+}) {
+  const { shown, hidden } = visibleRows(group.rows, myId);
+  const value = group.rows[0]!.entry.value;
+  const tier = podiumTier(group.rank);
+  const tone = tier ? PODIUM_TEXT[tier] : 'text-text-muted';
+  const mine = group.rows.some((r) => r.player.membershipId === myId);
+  return (
+    <li
+      className={cn(
+        'flex min-h-18 items-start gap-1.5 px-2.5 py-2 shadow-[inset_0_2px_0_0_var(--color-border)] min-[360px]:gap-2.5 min-[360px]:px-3',
+        mine && 'bg-highlight shadow-[inset_0_0_0_2px_var(--color-text)]',
+      )}
+    >
+      <span className="flex w-7 shrink-0 flex-col items-center gap-1 pt-1">
+        <span className="flex items-start gap-0.5">
+          <PixelDigits
+            value={group.rank}
+            scale={2}
+            label={podiumLabel(group.rank) ?? `${group.rank}º`}
+            className={tone}
+          />
+          <Ordinal scale={1} className={tone} />
+        </span>
+        {tier && <Medal tier={tier} scale={2} />}
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <ul className="flex flex-wrap gap-0.5">
+          {shown.map((row) => (
+            <li key={row.player.membershipId} className="flex">
+              <Link
+                to={`/jogadores/${row.player.membershipId}`}
+                state={{ fromRanking: true }}
+                className="inline-flex size-11 items-center justify-center active:bg-highlight"
+              >
+                <MemberAvatar nickname={row.player.nickname} avatar={row.player.avatar} size={40} />
+              </Link>
+            </li>
+          ))}
+          {hidden.length > 0 && (
+            <li className="flex size-11 items-center justify-center">
+              <MoreFaces hidden={hidden} />
+            </li>
+          )}
+        </ul>
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-text-muted">
+          {shown.map((row) =>
+            row.player.membershipId === myId ? (
+              <span key={row.player.membershipId} className="inline-flex items-center gap-1">
+                {row.player.nickname}
+                <YouTag />
+              </span>
+            ) : (
+              <span key={row.player.membershipId}>{row.player.nickname}</span>
+            ),
+          )}
+          {hidden.length > 0 && <span>{`e ${hiddenText(hidden)}`}</span>}
+        </span>
+        <span className="text-sm text-text-muted">{recordGroupUnitText(category, value)}</span>
+      </span>
+      <PixelDigits
+        value={recordValueText(category, value)}
+        scale={3}
+        className="shrink-0 pt-1 text-text"
+      />
+    </li>
+  );
+}
+
 /**
  * O cartão de um recorde (Artilharia, Garçom, Paredão...): card de grande momento com contorno grosso e sombra dura,
- * entrando em degraus. O líder em ouro em cima; 2º e 3º em linhas menores embaixo. Sem ninguém, "Ninguém ainda".
- * Posição e empate vêm prontos da API.
+ * entrando em degraus. O líder em ouro em cima; 2º e 3º em linhas menores embaixo. Empate vira um bloco ou uma linha
+ * só (rostos lado a lado), nunca um bloco por jogador. Sem ninguém, "Ninguém ainda". Posição e empate vêm da API.
  */
 export function RecordCard({ record, players, myId, minGoalkeeperGames, index }: RecordCardProps) {
   const { category } = record;
   const title = RECORD_TITLES[category];
-  const { leaders, rest } = recordRows(record, players);
-  const empty = leaders.length === 0 && rest.length === 0;
+  const groups = recordGroups(record, players);
+  const empty = groups.length === 0;
   const keeper = category === 'GOALKEEPER';
 
   return (
@@ -181,22 +348,32 @@ export function RecordCard({ record, players, myId, minGoalkeeperGames, index }:
       ) : (
         <>
           <ul className="flex flex-col">
-            {leaders.map((row) => (
-              <Leader
-                key={row.player.membershipId}
-                row={row}
-                category={category}
-                mine={row.player.membershipId === myId}
-              />
-            ))}
-            {rest.map((row) => (
-              <Runner
-                key={row.player.membershipId}
-                row={row}
-                category={category}
-                mine={row.player.membershipId === myId}
-              />
-            ))}
+            {groups.map((group) => {
+              const rows = group.rows;
+              const single = rows.length === 1 ? rows[0]! : null;
+              if (group.rank === 1) {
+                return single ? (
+                  <Leader
+                    key={group.rank}
+                    row={single}
+                    category={category}
+                    mine={single.player.membershipId === myId}
+                  />
+                ) : (
+                  <LeaderGroup key={group.rank} group={group} category={category} myId={myId} />
+                );
+              }
+              return single ? (
+                <Runner
+                  key={group.rank}
+                  row={single}
+                  category={category}
+                  mine={single.player.membershipId === myId}
+                />
+              ) : (
+                <RunnerGroup key={group.rank} group={group} category={category} myId={myId} />
+              );
+            })}
           </ul>
           {keeper && (
             <p className="px-3 py-2.5 text-sm text-text-muted shadow-[inset_0_2px_0_0_var(--color-border)]">
