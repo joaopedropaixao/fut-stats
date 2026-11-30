@@ -35,6 +35,7 @@ import type { GroupMembership } from '../auth/request';
 import { AVATAR_SELECT, fromAvatar, toAvatar } from '../common/avatar';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { RankingService } from '../ranking/ranking.service';
 
 type Tx = Prisma.TransactionClient;
 
@@ -85,7 +86,10 @@ export type JoinResult = { group: GroupResponse; created: boolean };
 
 @Injectable()
 export class GroupsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly ranking: RankingService,
+  ) {}
 
   /** Cria o grupo com quem criou como ADMIN (também jogador, com a nota inicial padrão). */
   async create(userId: string, input: CreateGroupInput): Promise<GroupResponse> {
@@ -168,11 +172,12 @@ export class GroupsService {
       select: ROSTER_SELECT,
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     });
+    const references = await this.ranking.referenceRatings(membership.groupId);
     return members
       .sort(
         (a, b) => Number(b.active) - Number(a.active) || compareNicknames(a.nickname, b.nickname),
       )
-      .map(toRosterMember);
+      .map((row) => toRosterMember(row, references.get(row.id) ?? row.initialRating));
   }
 
   /**
@@ -267,7 +272,9 @@ export class GroupsService {
           ...(input.avatar ? fromAvatar(input.avatar) : {}),
         },
       });
-      return isAdmin ? toRosterMember(updated) : toMember(updated);
+      if (!isAdmin) return toMember(updated);
+      const references = await this.ranking.referenceRatings(membership.groupId, tx);
+      return toRosterMember(updated, references.get(updated.id) ?? updated.initialRating);
     });
   }
 
@@ -412,8 +419,13 @@ function toMember(row: MemberRow): Member {
   };
 }
 
-function toRosterMember(row: RosterRow): RosterMember {
-  return { ...toMember(row), initialRating: row.initialRating, active: row.active };
+function toRosterMember(row: RosterRow, referenceRating: number): RosterMember {
+  return {
+    ...toMember(row),
+    initialRating: row.initialRating,
+    referenceRating,
+    active: row.active,
+  };
 }
 
 /** O grupo visto por quem pediu: o papel, o id, o apelido e o bonequinho dele ali. */
