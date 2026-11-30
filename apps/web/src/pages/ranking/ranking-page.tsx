@@ -1,4 +1,5 @@
 import { POSITION_LABELS } from '@fut-stats/shared';
+import { lazy, Suspense } from 'react';
 import { useSearchParams } from 'react-router';
 import { EmptyState, ErrorState, SkeletonList } from '../../components/ui/states';
 import { PixelText } from '../../components/ui/pixel-text';
@@ -17,13 +18,18 @@ import {
 import { Segmented } from '../../features/ranking/segmented';
 import { YouCard } from '../../features/ranking/you-card';
 
+// A aba Recordes sai do JS inicial da tela: carrega na primeira vez que a pessoa a abre
+const RecordsTab = lazy(() =>
+  import('../../features/ranking/records-tab').then((m) => ({ default: m.RecordsTab })),
+);
+
 const TAB_OPTIONS = RANKING_TABS.map((value) => ({ value, label: RANKING_TAB_LABELS[value] }));
 const POSITION_OPTIONS = FIELD_POSITIONS.map((value) => ({
   value,
   label: POSITION_LABELS[value],
 }));
 
-/** /ranking: quem está jogando mais. O "VOCÊ ESTÁ EM Nº" no topo e, embaixo, Geral, Posição ou Goleiros. */
+/** /ranking: quem está jogando mais. O "VOCÊ ESTÁ EM Nº" no topo e, embaixo, Geral, Posição, Goleiros ou Recordes. */
 export function RankingPage() {
   const { group } = useCurrentGroup();
   if (!group) return null;
@@ -72,7 +78,7 @@ function Ranking({ groupId }: { groupId: string }) {
               options={TAB_OPTIONS}
               value={tab}
               onChange={(next) => go(next, position)}
-              className="flex [&>*]:flex-auto"
+              className="grid grid-cols-2 min-[560px]:grid-cols-4"
             />
             {tab === 'posicao' && (
               <Segmented
@@ -84,7 +90,13 @@ function Ranking({ groupId }: { groupId: string }) {
               />
             )}
           </div>
-          <RankingList ranking={data} tab={tab} position={position} />
+          {tab === 'recordes' ? (
+            <Suspense fallback={<SkeletonList rows={3} label="Carregando os recordes" />}>
+              <RecordsTab ranking={data} />
+            </Suspense>
+          ) : (
+            <RankingList ranking={data} tab={tab} position={position} />
+          )}
         </>
       )}
     </>

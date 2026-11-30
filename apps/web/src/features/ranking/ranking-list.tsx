@@ -6,12 +6,12 @@ import {
   rankingRows,
   RANKING_TAB_LABELS,
   type FieldPosition,
-  type RankingTab,
+  type ListTab,
 } from './ranking-text';
 
 type RankingListProps = {
   ranking: Ranking;
-  tab: RankingTab;
+  tab: ListTab;
   position: FieldPosition;
 };
 
@@ -22,7 +22,7 @@ function Rows({
   myId,
 }: {
   players: RankingPlayer[];
-  tab: RankingTab;
+  tab: ListTab;
   label: string;
   myId: string;
 }) {
