@@ -82,23 +82,14 @@ Cada release leva tag e release no GitHub. Ordem:
    A pelada de 22 nov 2026 foi um sucesso: o pessoal gostou muito e abriu o app o fim de semana todo, até sem notificação.
    Nenhum bug que impedisse de fazer algo; só melhorias (24 nov 2026, abaixo e nos pacotes `v1.2` e `v1.3`).
    **Em aberto do lançamento:**
-   - **Correção manual dos goleiros da rodada 1 (A FAZER, prioridade: antes do próximo jogo; só o orquestrador, com o
-     ok do dono).** Os goleiros de aluguel não tinham o link, então a rodada 1 foi montada com dois jogadores de linha
-     que só tinham se cadastrado (**Leo**, no Branco, e **Jorly**, no Preto) na vaga `GOALKEEPER`; eles **não foram ao
-     jogo nem votaram**. Quem de fato jogou: **Croud** (Branco) e **Ramon** (Preto), que se cadastraram depois da
-     votação, e o pessoal votou em Leo e Jorly como se fossem eles. Objetivo: Leo e Jorly ficam com 0 jogos, 0 notas e
-     nenhuma presença na rodada 1, e Croud e Ramon recebem tudo (Leo→Croud, Jorly→Ramon). Ranking e nota de referência
-     são calculados na leitura: não há nada a recalcular. Passos, numa transação só no Neon `prod`:
-     1. Backup manual antes (workflow "Backup do banco", `workflow_dispatch`); opcional, uma branch cópia da `prod`.
-     2. Consultas só de leitura (a rodada 1 e as contagens por membro: presença, escalação, lances, votos dados,
-        Craque, Perna de Pau, notas, registro) para confirmar ids e que Croud e Ramon ainda não têm nada na rodada.
-     3. Script: apagar a `Attendance` de Leo e Jorly na rodada 1 e criar a confirmada de Croud e Ramon; trocar o
-        `membershipId` do `TeamPlayer` (inclui nota da rodada, contagem, Craque e Perna de Pau), de `Rating.targetId`,
-        de `Vote.mvpId` e `Vote.flopId` e de `MatchEvent` dessa rodada; abortar se as contagens não baterem e só dar
-        `COMMIT` se baterem. O `AuditLog` não muda (guarda os ids antigos só como texto do que aconteceu).
-     4. Conferir no app: Histórico da rodada 1, aba Goleiros do Ranking e o Perfil dos quatro.
-     Depois, registrar o procedimento em `docs/operacao/registro.md` ("trocar o dono de uma escalação"). Os dois
-     inativos que jogaram (ver v1.2) o dono reativa à mão no Elenco para contornar o "Sem presença" até a v1.2.
+   - ✅ **Correções manuais no banco de produção (feitas em 30 nov 2026, pelo orquestrador com o dono).** Na rodada 1,
+     dois jogadores de linha que só tinham se cadastrado ocuparam a vaga de goleiro (os goleiros de aluguel ainda não
+     tinham o link); escalação, notas, votos de Craque/Perna de Pau e presença passaram para os goleiros que de fato
+     jogaram. Na rodada 2, o goleiro escalado não foi (entrou um de fora, sem cadastro): saiu da escalação e das notas, o
+     outro goleiro foi para o time em que jogou de verdade e a votação, encerrada sem querer por um admin com poucos
+     votos, foi **reaberta** até 1 dez 2026, 12:00. Bloco `DO` único com ensaio (`dry_run`), testado antes num banco
+     local; procedimento em `docs/operacao/registro.md` ("Corrigir uma rodada à mão"). O dono avisou o grupo no WhatsApp.
+     Contorno do "Sem presença" (ver v1.2): reativar à mão, no Elenco, os dois inativos que jogaram.
    - **Samsung Internet no modo escuro:** a `<meta name="color-scheme">` da `v1.1.0` é uma tentativa; só o jogador do
      Samsung A26 confirma, abrindo o app com o celular em modo escuro. Sem correção, o contorno é desligar o modo escuro
      do navegador para o site (`docs/lancamento.md`).
@@ -135,6 +126,10 @@ Release pequeno, sem pressa: o que entra aqui só importa depois da pelada de 22
   explicação ajustados na tela. Precisa de desenho (o que aparece no card do Elenco e na edição) e do CONTEXT.md.
 - **Card de presença do Feed: separar Jogadores e Goleiros.** Hoje, quando os goleiros confirmam, os jogadores
   sobrepõem o ícone de goleiro. **A discutir** como fica o desenho (dois grupos no card?) antes de implementar.
+- **Encerrar votação com aviso do que falta** (incidente de 29 nov 2026: um admin encerrou sem querer com poucos votos):
+  a confirmação "Encerrar votação?" (`admin-block.tsx`) passa a dizer "Só X de Y votaram. Encerrar mesmo assim?". Um
+  botão de admin "Reabrir votação" (dentro de um prazo após fechar) fica como **decisão a tomar**: regras de quem pode,
+  por quanto tempo, o que acontece com o pacote já aberto e com o aviso. Hoje se reabre à mão no banco (`registro.md`).
 - **O que sair do restante do feedback** (jogadores e admins): entra aqui antes do release.
 
 **Decidido não fazer na v1.2:** manter inativos no ranking (os dois que jogam "de vez em quando"). Vai e volta
@@ -155,6 +150,11 @@ Duas fatias grandes, cada uma com spec e perguntas ao dono antes de construir. D
     quinta é automática (o despertador de 30 em 30 minutos já existe) ou o admin decide; avisos de push por tipo; como
     fica quem hoje é inativo e jogou; como o admin muda o tipo; se goleiro contratado é um tipo à parte ou segue a flag
     `isHiredGoalkeeper`; migration em `Membership` e contrato `shared`.
+- **Goleiro de última hora (convidado).** Quando o goleiro desconfirma e entra alguém de fora, hoje o time fica sem
+  goleiro no app (ou se improvisa um jogador na vaga, o que foi um erro na rodada 1). Ideia do dono (30 nov 2026): um
+  cadastro rápido de goleiro convidado, feito pelo admin, sem login, que entra na escalação e recebe nota e estatística
+  (um usuário "Goleiro" genérico para esses improvisos). Mexe em `Membership` (membro sem `User`?) e no ranking de
+  goleiros: precisa de spec.
 - **Lançar gols, assistências e placar durante o jogo.** Os admins pediram, para não ter que lembrar de quem foi a
   assistência: com o rodízio ligado, quem está fora esperando a vez anota o gol, quem fez a assistência e mexe no
   placar. Hoje o jogador lança os próprios lances na resenha pós-jogo e o admin lança os de todos. Perguntas: quem pode
