@@ -74,7 +74,7 @@ não vão e não responderam seguem só de ativos).
 - Item 4 sem mudar contrato — o `progress` já traz X e Y.
 
 ## Fora do escopo
-- Manter inativos no ranking (a v1.3 redefine quem aparece).
+- Manter inativos no ranking (o item B da v1.2 redefine quem aparece).
 - Botão "Reabrir votação".
 - Mudar a nota do seletor.
 
