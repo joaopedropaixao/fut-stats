@@ -25,7 +25,7 @@ export function RatingStepper({ label, value, onChange }: RatingStepperProps) {
   const canRaise = ratingSchema.safeParse(higher).success;
   return (
     <div role="group" aria-label={label} className="flex flex-col gap-3">
-      <PixelText>{label}</PixelText>
+      <PixelText wrap>{label}</PixelText>
       <div className="flex items-center justify-between gap-3">
         <StepKey
           icon="minus"

@@ -13,6 +13,7 @@ const member: RosterMember = {
   isHiredGoalkeeper: false,
   avatar: { skin: 'TAN', hair: 'SHORT', hairColor: 'BLACK' },
   initialRating: 7.5,
+  referenceRating: 6.5,
   active: true,
 };
 
@@ -31,5 +32,21 @@ describe('RosterRow (C38)', () => {
     );
     expect(html).toContain('flex h-18 ');
     expect(html).not.toContain('min-h-18');
+  });
+
+  it('C7: a nota da linha é a de referência (uma casa), não a inicial', () => {
+    const noop = () => undefined;
+    const html = renderToString(
+      <RosterRow
+        member={{ ...member, initialRating: 7.5, referenceRating: 6.04 }}
+        mine={false}
+        onEdit={noop}
+        onToggleAdmin={noop}
+        onRemove={noop}
+        onReactivate={noop}
+      />,
+    );
+    expect(html).toContain('aria-label="Nota atual 6,0"');
+    expect(html).not.toContain('Nota inicial');
   });
 });
