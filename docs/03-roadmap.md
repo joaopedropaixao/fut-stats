@@ -51,6 +51,8 @@ abaixo).
 | 16 ✅ | `polimento-v1` | Front | — | **Onda 5, antes do `feed`.** Ajustes que vieram dos testes do dono (15 nov 2026): folga no orçamento do JS inicial (148,2 de 150 kB depois do pacote; o `feed` precisa de espaço), frase de impacto para "só 1 assistência" na carta do Craque (hoje cai em "JOGOU DEMAIS"), moldura bronze/prata/ouro (`cardTier`) na figurinha do ranking |
 | 17 ✅ | `ajustes-feedback` | Front | — | Ajustes do feedback dos admins e do dono (19 nov 2026), release v1.1: loading do Gerar times com aviso de servidor acordando, moldura de madeira do Perna de Pau, meta color-scheme para o Samsung Internet no modo escuro, aviso dos e-mails aceitos no login (docs), tela de servidor iniciando quando a API está dormindo, moldura "Lenda" dourada na carta do Craque (a faixa vira selo) |
 | 18 ✅ | `pacote-v1-2` | Par | — | Pacote de correções da v1.2 (feedback da pelada, 24 e 30 nov 2026): contagem dos times sem rolagem horizontal em 320 px, histórico e presença independem de "ativo" a partir do início do jogo, "Encerrar votação?" avisa quantos votaram (o mínimo de 2 rodadas no ranking foi descartado: fica em 3). Spec: `docs/specs/pacote-v1-2.md` |
+| 19 | `ajustes-v1-2` | Par | — | **v1.2 gorda, onda 1.** Itens A1 a A3 do pacote `v1.2`: textos da votação (as frases das notas), Elenco com a nota atual e card de presença do Feed separando Jogadores e Goleiros. Sem migration |
+| 20 | `recordistas` | Par | — | **v1.2 gorda, onda 1.** Item D do pacote `v1.2`: seção "Recordistas" no Ranking (Artilharia, Garçom, Paredão, mais vitórias, mais Craques) e selos de Artilheiro, Garçom e Paredão ao lado do jogador. Sem migration |
 
 ### Próximas prioridades (21 nov 2026)
 Entregues até aqui: as fatias 0 a 17, em <https://futstats-app.com.br>. Releases na `main`:
@@ -146,10 +148,13 @@ ranking). Modelo novo, **aprofundado em 30 nov 2026**:
   mensal só para entrar na brincadeira). Perguntas: o avulso vê sua nota e suas estatísticas no Perfil? aparece em "Recordistas"
   (D)? entra nas escolhas de Craque e Perna de Pau normalmente?
 - **Inativo** (de verdade): quase nunca vai, **não recebe notificação**, fora do ranking. Os admins o chamam à mão se faltar gente.
-- **Fluxo da confirmação** (exemplo da pelada piloto, domingo 17:30; *melhoria menos importante*): a lista é lançada na segunda;
-  os mensalistas têm prioridade até a quinta; **depois da quinta** os mensalistas ainda confirmam, mas a lista **abre para
-  avulsos e convidados**. Perguntas: a abertura na quinta é automática (o despertador de 30 em 30 minutos já existe) ou o
-  admin decide? Só abre se faltar gente (qual é "gente suficiente"? 14 ou o formato da rodada)? Vale lista de espera?
+- **Fluxo da confirmação** (melhoria menos importante; dono, 30 nov 2026): **configurável pelo admin da pelada**, sem dia da semana
+  fixo (o exemplo da pelada piloto é domingo 17:30, lista lançada na segunda e prioridade dos mensalistas até a quinta, mas cada
+  grupo tem os seus dias). Duas configurações do grupo: **"Prioridade dos Mensalistas até: X"** e **"Abrir para Avulsos e
+  Convidados: X"**. Depois dessa data os mensalistas ainda confirmam, e a lista passa a aceitar avulsos e convidados.
+  Perguntas: X é um dia e hora da semana ou "tantos dias antes da pelada"; a abertura é automática (o despertador de 30 em 30
+  minutos já existe) ou o admin abre à mão; só abre se faltar gente (qual é "gente suficiente"? 14 ou o formato da rodada)?
+  Vale lista de espera?
 - Perguntas gerais: avisos de push por tipo; como fica quem hoje é inativo e jogou; como o admin muda o tipo; goleiro contratado é
   um tipo à parte ou segue a flag `isHiredGoalkeeper`; migration em `Membership` e contrato `shared`.
 
