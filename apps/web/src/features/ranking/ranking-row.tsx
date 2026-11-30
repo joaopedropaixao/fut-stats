@@ -6,15 +6,10 @@ import { PixelText } from '../../components/ui/pixel-text';
 import { cn } from '../../lib/cn';
 import { YouTag } from '../lineup/you-tag';
 import { Medal } from './medal';
+import { RankBadges } from './rank-badges';
 import { PODIUM_TEXT, podiumLabel, podiumTier } from './podium';
 import { MemberAvatar } from '../rounds/member-avatar';
-import {
-  formatAverage,
-  gamesText,
-  goalkeeperLines,
-  shownRank,
-  type RankingTab,
-} from './ranking-text';
+import { formatAverage, gamesText, goalkeeperLines, shownRank, type ListTab } from './ranking-text';
 import { TrendMark } from './trend-mark';
 
 /** Só as primeiras linhas entram em degraus: o resto aparece sem animar. */
@@ -23,7 +18,7 @@ const STEP_MS = 40;
 
 type RankingRowProps = {
   player: RankingPlayer;
-  tab: RankingTab;
+  tab: ListTab;
   index: number;
   mine: boolean;
 };
@@ -92,7 +87,10 @@ export function RankingRow({ player, tab, index, mine }: RankingRowProps) {
                 <YouTag />
               </span>
             )}
-            <PixelText>{player.nickname}</PixelText>
+            <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+              <PixelText>{player.nickname}</PixelText>
+              <RankBadges badges={player.badges} variant="icon" />
+            </span>
             <span className="flex flex-wrap gap-x-1.5 text-sm text-text-muted">
               <span>{POSITION_LABELS[player.primaryPosition]}</span>
               <span>{`· ${gamesText(player.stats.games)}`}</span>

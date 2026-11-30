@@ -104,3 +104,23 @@ describe('PlayerCard (moldura da faixa: C7 a C9)', () => {
     expect(html.slice(strip)).toContain('text-gold');
   });
 });
+
+describe('PlayerCard (selos: C10)', () => {
+  it('C10: quem lidera um recorde ganha o chip com o nome; sem selo, nada', () => {
+    const withBadge = renderToString(
+      <PlayerCard
+        nickname="Leleco"
+        avatar={avatar}
+        position="FORWARD"
+        isAdmin={false}
+        badges={['TOP_SCORER', 'TOP_GOALKEEPER']}
+      />,
+    );
+    expect(withBadge).toContain('Artilheiro');
+    expect(withBadge).toContain('Paredão');
+    const without = renderToString(
+      <PlayerCard nickname="Leleco" avatar={avatar} position="FORWARD" isAdmin={false} />,
+    );
+    expect(without).not.toContain('Artilheiro');
+  });
+});
