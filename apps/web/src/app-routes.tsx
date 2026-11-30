@@ -121,6 +121,13 @@ export const appRoutes: RouteObject[] = [
           }),
         },
         {
+          // Comparação dos ícones do selo Artilheiro
+          path: '/dev/artilheiro',
+          lazy: async () => ({
+            Component: (await import('./pages/dev/artilheiro-options')).ArtilheiroOptionsPage,
+          }),
+        },
+        {
           // Comparação dos ícones do selo Garçom
           path: '/dev/garcom',
           lazy: async () => ({

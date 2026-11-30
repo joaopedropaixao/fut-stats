@@ -21,3 +21,4 @@ cartola no Garçom.
 | `09-c13-ninguem-ainda-360.png` | C13: recorde vazio diz "Ninguém ainda" (resposta da API alterada no Playwright, o seed não tem esse caso) |
 | `10-c12-sem-rodada-encerrada-360.png` | C12: grupo sem rodada encerrada mostra o "Ranking vazio" de hoje, sem a aba (resposta da API alterada no Playwright) |
 | `11-garcom-opcoes-320.png` | Comparação dos ícones do Garçom em 320 px, cada um na linha do Ranking e como chip da figurinha: cartola de mágico (a do app), gravata-borboleta, monóculo com bigode e taça (página de dev `/dev/garcom`) |
+| `12-artilheiro-opcoes-320.png` | Comparação dos ícones do Artilheiro em 320 px, cada um na linha do Ranking e como chip da figurinha: A chuteira (a do app), B chuteira de ouro (com faísca), C chuteira e bola, D chuteira voadora, E bola pegando fogo, de teste (página de dev `/dev/artilheiro`) |
