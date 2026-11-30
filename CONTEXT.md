@@ -713,8 +713,8 @@ formulário da rodada nova usa a sugestão; sem rodada no grupo, cai em "amanhã
   rodada sem nota conta jogo e não entra na média), `streak` (`{ result, count }`: resultados iguais seguidos no fim da
   lista; `null` sem rodada) e `goalkeeper` (`games`, `conceded`, `cleanSheets`, `concededPerGame` em 2 casas, só das
   rodadas com `playedAsGoalkeeper`; sempre presente, zerado se nunca jogou no gol: quem mostra é a API).
-- `minRatedGames(closedRounds, { target = 2 }?)`: `min(2, rodadas encerradas do grupo)`, nunca menos que 1 (era 3 até
-  a v1.2). Assim o ranking existe desde a primeira rodada e, da segunda em diante, um jogo bom não põe ninguém na ponta.
+- `minRatedGames(closedRounds, { target = 3 }?)`: `min(3, rodadas encerradas do grupo)`, nunca menos que 1. Assim o
+  ranking existe desde a primeira rodada e, da terceira em diante, um jogo bom não põe ninguém na ponta.
 - `rankPlayers(players: readonly { id, average, ratedGames }[], { minRatedGames }): Map<string, number | null>`:
   `rankByRating` na `average` de quem tem `ratedGames >= minRatedGames`; os outros ficam `null` (sem posição), mesmo
   com a maior média. Os classificados vêm primeiro no mapa, na ordem do ranking.

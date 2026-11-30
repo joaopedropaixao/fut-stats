@@ -1,7 +1,7 @@
 import { rankByRating } from './rank';
 
 /** Quantas rodadas com nota o jogador precisa para entrar no ranking (resposta do dono à P4). */
-export const DEFAULT_MIN_RATED_GAMES = 2;
+export const DEFAULT_MIN_RATED_GAMES = 3;
 
 export interface MinRatedGamesOptions {
   target?: number;

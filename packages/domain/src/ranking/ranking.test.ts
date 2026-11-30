@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { minRatedGames, rankPlayers, rankTrend } from './ranking';
 
 describe('minRatedGames', () => {
-  it('C1/C3: 1, 2, 3 e 10 rodadas encerradas dão 1, 2, 2, 2', () => {
-    expect([1, 2, 3, 10].map((rounds) => minRatedGames(rounds))).toEqual([1, 2, 2, 2]);
+  it('C5: 1, 2, 3 e 10 rodadas encerradas dão 1, 2, 3, 3', () => {
+    expect([1, 2, 3, 10].map((rounds) => minRatedGames(rounds))).toEqual([1, 2, 3, 3]);
   });
 
   it('C5: com 0 rodadas, 1', () => {
@@ -22,28 +22,6 @@ describe('minRatedGames', () => {
 });
 
 describe('rankPlayers', () => {
-  it('C1: com 2 rodadas encerradas, quem tem nota em 2 tem posição', () => {
-    const ranks = rankPlayers([{ id: 'a', average: 8, ratedGames: 2 }], {
-      minRatedGames: minRatedGames(2),
-    });
-
-    expect(minRatedGames(2)).toBe(2);
-    expect(ranks.get('a')).toBe(1);
-  });
-
-  it('C2: com 3+ rodadas encerradas, quem tem nota em 1 fica sem posição', () => {
-    const ranks = rankPlayers(
-      [
-        { id: 'a', average: 8, ratedGames: 3 },
-        { id: 'one', average: 9.9, ratedGames: 1 },
-      ],
-      { minRatedGames: minRatedGames(3) },
-    );
-
-    expect(ranks.get('a')).toBe(1);
-    expect(ranks.get('one')).toBeNull();
-  });
-
   it('C6: empate divide a posição e pula a seguinte; poucos jogos fica sem posição', () => {
     const ranks = rankPlayers(
       [

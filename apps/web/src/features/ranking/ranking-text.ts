@@ -35,7 +35,7 @@ export function trendLabel(trend: number): string {
   return `${trend > 0 ? 'subiu' : 'desceu'} ${n} ${n === 1 ? 'posição' : 'posições'}`;
 }
 
-/** "Precisa de 2 rodadas com nota para entrar no ranking". */
+/** "Precisa de 3 rodadas com nota para entrar no ranking". */
 export function minimumText(minRatedGames: number): string {
   const unit = minRatedGames === 1 ? 'rodada' : 'rodadas';
   return `Precisa de ${minRatedGames} ${unit} com nota para entrar no ranking`;
