@@ -52,15 +52,15 @@ const CUP = [
 
 const OPTIONS: { name: string; icon: (size: number) => ReactNode }[] = [
   {
-    name: '1 · Cartola de mágico (a do app)',
+    name: 'Cartola de mágico (a do app)',
     icon: (size) => <PixelIcon name="hat" size={size} />,
   },
-  { name: '2 · Gravata-borboleta', icon: (size) => <PixelGrid rows={BOWTIE} size={size} /> },
+  { name: 'Gravata-borboleta', icon: (size) => <PixelGrid rows={BOWTIE} size={size} /> },
   {
-    name: '3 · Monóculo com bigode',
+    name: 'Monóculo com bigode',
     icon: (size) => <PixelGrid rows={MONOCLE_MUSTACHE} size={size} />,
   },
-  { name: '4 · Taça', icon: (size) => <PixelGrid rows={CUP} size={size} /> },
+  { name: 'Taça', icon: (size) => <PixelGrid rows={CUP} size={size} /> },
 ];
 
 const AVATAR = { skin: 'TAN', hair: 'CURLY', hairColor: 'BLACK' } as const;
@@ -78,7 +78,7 @@ export function GarcomOptionsPage() {
           Selo Garçom: ícones
         </PixelText>
       </h1>
-      <ul className="flex flex-col gap-3">
+      <ol className="flex flex-col gap-3">
         {OPTIONS.map((option) => (
           <li
             key={option.name}
@@ -95,7 +95,7 @@ export function GarcomOptionsPage() {
             </span>
           </li>
         ))}
-      </ul>
+      </ol>
     </main>
   );
 }
