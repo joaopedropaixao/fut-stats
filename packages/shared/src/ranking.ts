@@ -84,7 +84,8 @@ export const rankingSchema = z.object({
   records: z.array(recordSchema),
   /** Classificados na ordem do ranking; depois os de poucos jogos (por jogos e apelido). */
   players: z.array(rankingPlayerSchema),
-  me: z.object({ membershipId: z.string() }),
+  /** `inRanking` false = quem vê não está no ranking (avulso com o interruptor do grupo desligado). */
+  me: z.object({ membershipId: z.string(), inRanking: z.boolean() }),
 });
 
 /** Uma rodada encerrada que o jogador jogou, para "ÚLTIMAS RODADAS". */
