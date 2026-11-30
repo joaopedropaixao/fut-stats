@@ -40,7 +40,7 @@ Jogador (ranking, histórico, campo) e admin (montagem dos times, encerrar vota�
 | C4 | rodada CLOSED, jogador escalado que confirmou | o admin desativa o jogador e alguém abre o lineup da rodada | ele continua confirmado (não aparece "Sem presença") | integração (reproduz o bug) |
 | C5 | rodada `IN_PROGRESS`, mesmo caso de C4 | abre o lineup | continua confirmado | integração |
 | C6 | rodada `SCHEDULED`, jogador confirmou e foi desativado | o admin abre a montagem | ele fica fora dos confirmados/não alocados (como hoje) | integração |
-| C7 | tela de times em 320, 360 e 430 px | renderiza "BRANCO 0 DE 7 · 0 DE 7 PRETO" | a página não rola na horizontal; em 360/430 o desenho é o mesmo de antes | Playwright + print |
+| C7 | tela de times em 320, 360 e 430 px | renderiza "BRANCO 0 DE 7 · 0 DE 7 PRETO" | a página não rola na horizontal e o texto não passa da borda útil do card; abaixo de ~372 px a contagem quebra em duas linhas, de 375 px para cima fica numa linha só | Playwright + print |
 | C8 | admin, votação aberta, X < Y votaram | toca "Encerrar votação" | a Sheet diz "Só X de Y votaram. Encerrar mesmo assim?" | Playwright + print |
 | C9 | admin, votação aberta, X = Y (borda) | abre a Sheet | texto simples, sem o "Só" (ex.: "Todos os Y votaram.") | Playwright ou unitário do componente |
 | C10 | jogador (não admin) | abre a votação | não vê o botão nem a Sheet (como hoje) | Playwright |
@@ -66,7 +66,7 @@ não vão e não responderam seguem só de ativos).
 (regra da votação, fora deste item).
 
 ### Tela
-- `lineup-status.tsx`: conserto mínimo de CSS (quebra/`min-w-0`/tamanho), sem mudar o desenho em 360+.
+- `lineup-status.tsx`: conserto mínimo de CSS: `flex-wrap` (a contagem só quebra em duas linhas quando não cabe, ~308 px de texto), sem mudar o desenho em 375 px ou mais.
 - `admin-block.tsx`: só o texto da Sheet "Encerrar votação?" (componentes e tokens existentes).
 
 ### Decisões
@@ -90,11 +90,12 @@ Volta 1 (30 nov 2026), **APROVADO**.
 |---|---|---|
 | C4/C5 | ✅ | `lineups.spec.ts` (`it.each` CLOSED, IN_PROGRESS, POST_MATCH, VOTING); `rounds.spec.ts` (contagem e lista "Vou") |
 | C6 | ✅ | `lineups.spec.ts` (SCHEDULED e TEAMS_PUBLISHED); `rounds.spec.ts` |
-| C7 | ✅ | Playwright: sem rolagem em 320, 360 e 430 px; 360+ igual ao de antes; console limpo |
+| C7 | ✅ | Playwright: sem rolagem em 320, 360, 375 e 430 px; 375+ numa linha como antes; console limpo |
 | C8 | ✅ | Playwright (seed `votacao`): "Só 9 de 16 votaram. Encerrar mesmo assim?"; `admin-block.test.tsx` C8 |
 | C9 | ✅ | `admin-block.test.tsx` C9: "Todos os 12 votaram." |
 | C10 | ✅ | Playwright: jogador não vê o botão nem a Sheet |
 | Item 3 no navegador | ✅ | Seed `encerrada`, titular desativado: Histórico sem "Sem presença" e a rodada segue com "16 VÃO" |
 
-Observação (não falha): em 360 px o "PRETO" encosta na borda interna do card, como antes do pacote. Se o dono
-quiser respiro, basta subir o breakpoint `max-[359px]` de `lineup-status.tsx`.
+Correção pós-QA (30 nov, o dono viu o print de 360 px): o corte `max-[359px]` deixava o 360 px como antes, com o "PRETO" na borda do
+card (a contagem pede ~308 px livres). Trocado por `flex-wrap` sem ponto de corte e espaço mínimo de 8 px: em 360 px quebra em duas
+linhas, de 375 px para cima fica numa linha. Medido sem barra de rolagem, como no celular.

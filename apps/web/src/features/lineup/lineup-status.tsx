@@ -25,14 +25,14 @@ export function LineupStatus({ draft, errors, dirty }: LineupStatusProps) {
 
   return (
     <section aria-label="Escalação" className="flex flex-col gap-3 bg-surface p-4 shadow-card">
-      {/* Em 320 px os dois textos pixel não cabem lado a lado: quebram em duas linhas (sem rolar a página). */}
-      <div className="flex items-center justify-between gap-x-3 gap-y-1 max-[359px]:flex-wrap">
+      {/* Os dois textos pixel pedem ~308 px: abaixo de ~372 px de tela não cabem lado a lado e quebram em duas linhas. */}
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <TeamCount team="WHITE" filled={countStarters(draft, 'WHITE')} total={total} />
         <TeamCount
           team="BLACK"
           filled={countStarters(draft, 'BLACK')}
           total={total}
-          className="max-[359px]:ml-auto"
+          className="ml-auto"
         />
       </div>
       <div aria-hidden className="flex gap-3">
