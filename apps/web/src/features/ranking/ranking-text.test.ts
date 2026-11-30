@@ -46,6 +46,7 @@ function player(
     rank,
     positionRank,
     trend: null,
+    badges: [],
     stats,
   };
 }

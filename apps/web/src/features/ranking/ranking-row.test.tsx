@@ -12,6 +12,7 @@ const player: RankingPlayer = {
   rank: 1,
   positionRank: 1,
   trend: null,
+  badges: [],
   stats: {
     games: 8,
     wins: 4,
