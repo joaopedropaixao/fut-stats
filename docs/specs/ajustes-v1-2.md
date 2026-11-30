@@ -38,8 +38,10 @@ do Feed separa Jogadores e Goleiros, sem o ícone de goleiro coberto pelos rosto
   abaixo, "Nota atual X,X" só leitura; e a frase "A nota atual vem da média das 5 últimas rodadas; esta completa as
   que faltam."
 - **A3, card de presença:** dentro do mesmo botão que leva à rodada, duas fileiras:
-  `JOGADORES n  (o)(o)(o)(o)(o) +N` e `GOLEIROS n  (g)(g)`, rostos sem cobrir o ícone de goleiro. Sem goleiro
+  `JOGADORES n  (o)(o)(o) +N` e `GOLEIROS n  (g)(g)`, rostos sem cobrir o ícone de goleiro. Sem goleiro
   confirmado: `GOLEIROS 0  Nenhum ainda` em cinza. Ninguém confirmou: "Ninguém confirmou ainda", como hoje.
+  Na implementação: 3 rostos por fileira mais o "+N" (com 4 o "+N" quebrava de linha em 320 px) e o "Nenhum
+  ainda" em `text-disabled` (o `text-muted` quase não se distinguia do texto normal).
 
 ### Cenários
 
@@ -74,4 +76,20 @@ API: `GroupsModule` importa `RankingModule` e o `GroupsService` usa `RankingServ
 Sem mudança.
 
 ## QA
-(preencher no fim)
+Volta 1: **APROVADO** (30 nov 2026). API `src/groups` 163/163; web voting/group/rounds 822/822; console sem erros.
+
+| Cenário | Resultado | Evidência |
+|---|---|---|
+| C1 | ✅ | `rating-phrase.test.ts` ("C1: frase da nota"), todas as bordas |
+| C2 | ✅ | Playwright: 6,0 "Jogou normal", 6,5 e 7,0 "Fez o seu", 7,5 "Jogou bem" (texto e `aria-valuetext`) |
+| C3 | ✅ | `apps/api/src/groups/roster-reference.spec.ts` |
+| C4 | ✅ | `roster-reference.spec.ts` (igual ao domain e ao ranking) |
+| C5 | ✅ | `roster-reference.spec.ts` (edição e reativação) |
+| C6 | ✅ | `members.spec.ts` (403 existente) |
+| C7 | ✅ | 21 linhas "Nota atual X,X" batendo com a API; sem rolagem em 320/390/430 |
+| C8 | ✅ | "Nota inicial (ponto de partida)", "Nota atual 7,3" e a frase; 320 e 390 |
+| C9 | ✅ | JOGADORES 14 / GOLEIROS 2; rostos sem cruzamento e "G" visível em 320–1280 |
+| C10 | ✅ | "GOLEIROS 0" + "Nenhum ainda" cinza |
+| C11 | ✅ | "Ninguém confirmou ainda" |
+
+Álbum: [`docs/design/prints/ajustes-v1-2/`](../design/prints/ajustes-v1-2/README.md).
