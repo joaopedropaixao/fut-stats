@@ -705,7 +705,7 @@ formulário da rodada nova usa a sugestão; sem rodada no grupo, cai em "amanhã
 **encerrada** (`CLOSED`: é quando a nota e os prêmios estão gravados). Recorte: todas as do grupo, desde o início
 (temporada entra com o Cartola, v1.1).
 
-**Funções** (`rankByRating`, `playerStats`, `minRatedGames`, `rankPlayers`, `rankTrend`, `referenceRating`; todas puras; nada lança; arredondamento meio para cima, como `roundScore`):
+**Funções** (`rankByRating`, `playerStats`, `minRatedGames`, `rankPlayers`, `rankTrend`, `referenceRating`, mais as de recordes abaixo; todas puras; nada lança; arredondamento meio para cima, como `roundScore`):
 - `rankByRating(players: readonly { id, rating }[]): Map<string, number>`: maior nota é 1º; empate divide a posição e
   pula a seguinte (1, 2, 2, 4), como tabela de campeonato. Decidido pelo dono em 24 out 2026: a lista de presença
   mostra a nota e a posição de cada um.
@@ -747,9 +747,12 @@ ranking** (todas as rodadas) de propósito: o ranking premia a história; o sele
 **Na API** (`apps/api/src/ranking`; contrato em `packages/shared/src/ranking.ts`):
 - `GET /api/groups/:groupId/ranking` (qualquer membro ativo) → `Ranking`: `closedRounds`, `minRatedGames`, `players`
   (classificados por posição e apelido; depois os de poucos jogos, por jogos e apelido) e `me`. Cada jogador com
-  `rank`, `positionRank`, `trend` e `stats` (`goalkeeper` só para quem tem `GOALKEEPER` como principal).
+  `rank`, `positionRank`, `trend`, `badges` (selos de quem lidera um recorde; lista vazia sem selo) e `stats`
+  (`goalkeeper` só para quem tem `GOALKEEPER` como principal). Traz também `records` (os 6, na ordem, cada um com
+  `entries: { membershipId, rank, value }` do pódio) e `minGoalkeeperGames` (o mínimo do Paredão). O cálculo usa as
+  estatísticas do domain de todo membro ativo (inclusive `goalkeeper`, que na resposta só sai para goleiros).
 - `GET /api/groups/:groupId/members/:membershipId/stats` → `PlayerProfile` (o jogador do ranking + posições
-  secundárias, `isHiredGoalkeeper`, `role`, `referenceRating` e as 5 últimas rodadas que jogou). Membership inativa, de
+  secundárias, `isHiredGoalkeeper`, `role`, `referenceRating` e as 5 últimas rodadas que jogou; o `badges` vem junto). Membership inativa, de
   outro grupo ou inexistente: 404.
 - `RankingService.referenceRatings(groupId, db?)` → `Map<membershipId, nota>` de todo membro do grupo. A lista de
   presença (`GET .../rounds/:roundId`), a escalação (`GET .../lineup`: `rating`, `rank`) e o seletor
@@ -758,6 +761,27 @@ ranking** (todas as rodadas) de propósito: o ranking premia a história; o sele
   partida** que completa as rodadas que faltam) e `referenceRating` (a **nota atual**, só leitura, vinda deste mesmo
   mapa). A linha do Elenco mostra a atual; a edição mostra a inicial no stepper e a atual ao lado (ajustes-v1-2, 30 nov 2026).
 - Tudo é calculado na leitura, sem tabela de ranking.
+
+**Recordes e selos** (`packages/domain/src/ranking/records.ts`; spec `docs/specs/recordistas.md`, dono 30 nov 2026):
+- **Período e quem entra:** geral, todas as rodadas `CLOSED` do grupo, como o ranking. `recordEligible({ active, games })`
+  = membro **ativo** com pelo menos **1 rodada encerrada jogada**; é a função única do critério (o item B troca aqui).
+  Inativo fica fora e não empurra a posição de ninguém.
+- **6 categorias, sempre nesta ordem** (`RECORD_CATEGORIES`): `GOALS` Artilharia (gols; gol contra não conta),
+  `ASSISTS` Garçom, `GOALKEEPER` Paredão, `WINS` Mais vitórias, `MVPS` Mais Craques, `FLOPS` Mais Pernas de Pau.
+  Maior é melhor, menos o Paredão. Entra no recorde quem tem valor >= 1.
+- **Paredão:** gols sofridos **por jogo** no gol (`goalkeeper.concededPerGame`; menor é melhor). Só posição principal
+  `GOALKEEPER` e `goalkeeper.games >= minGoalkeeperGames`. O mínimo é `minRatedGames(rodadas encerradas)` =
+  `min(3, rodadas encerradas)`, nunca menos que 1: o goleiro de 1 jogo não lidera depois da 3ª rodada. Jogo no gol é
+  só o de titular na vaga `GOALKEEPER` (como no ranking). Jogador de linha que foi ao gol não entra.
+- **Posição e pódio:** `rankByRating` (empate divide a posição e pula a seguinte: 1, 2, 2, 4). Cada recorde lista
+  **todos com posição <= 3** (`podium`), ordenados por posição e, no empate, pelo apelido (`compareNicknames`). Recorde
+  sem ninguém tem `entries` vazio.
+- **Selo** (`Badge`): quem está em **1º** em Artilharia (`TOP_SCORER`), Garçom (`TOP_ASSISTS`) ou Paredão
+  (`TOP_GOALKEEPER`); empate: todos os 1º levam. Mais vitórias, Craques e Pernas de Pau não dão selo. Recorde vazio
+  não dá selo.
+- **Funções** (puras): `recordEligible(member)`; `records(players: { id, nickname, primaryPosition, stats }[],
+  { minGoalkeeperGames, podium = 3 }) → { category, entries: { id, rank, value }[] }[]` (recebe só os elegíveis;
+  `value` do Paredão em 2 casas); `recordBadges(records) → Map<id, Badge[]>` (quem não tem selo fica fora do mapa).
 
 **Evite:** ordenar ou numerar o ranking no front; empate com posições diferentes; contar rodada que não está
 `CLOSED`; usar a média do ranking no seletor (ou a nota de referência no ranking); mostrar a nota inicial na lista de
