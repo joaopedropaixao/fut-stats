@@ -42,7 +42,7 @@ describe('ranking com tipos de jogador (mensalista e avulso)', () => {
     const group = await createGroup(t, opts);
     const make = async (
       nickname: string,
-      data: Parameters<typeof addMember>[3],
+      data: NonNullable<Parameters<typeof addMember>[3]>,
       team: Team,
       score: number,
       goals: number,

@@ -15,6 +15,7 @@ const member = (id: string, patch: Partial<RosterMember> = {}): RosterMember => 
   initialRating: 6,
   referenceRating: 6,
   active: true,
+  playerType: 'MONTHLY',
   ...patch,
 });
 

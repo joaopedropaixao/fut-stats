@@ -15,6 +15,7 @@ const member: RosterMember = {
   initialRating: 7.5,
   referenceRating: 6.5,
   active: true,
+  playerType: 'MONTHLY',
 };
 
 describe('RosterRow (C38)', () => {
