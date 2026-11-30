@@ -1101,5 +1101,10 @@ ou reserva) **jogou**: é a lista de `playedIds` das notas. Para publicar os tim
 escalou**: todo confirmado está num time e todo escalado está confirmado (`ATTENDANCE_MISMATCH`). Por time: 7 titulares e até 2 reservas.
 Os times da rodada viram `RoundTeams` no domínio (ver "Rodada, placar e scouts").
 Quem marca a presença e até quando: ver "Presença" acima.
+**Presença independe de ativo a partir de `IN_PROGRESS`** (dono, v1.2): na rodada em `IN_PROGRESS`, `POST_MATCH`,
+`VOTING` ou `CLOSED`, quem confirmou é decidido só pela `Attendance` (`confirmed: true`), mesmo que o membro tenha sido
+desativado depois; o histórico da pelada não muda. Em `SCHEDULED` e `TEAMS_PUBLISHED` (montagem; os times ainda podem
+voltar ao rascunho) o desativado continua fora dos confirmados. Vale para o `GET .../lineup`; a votação segue contando
+só ativos em "todos votaram" (regra própria) e os inativos continuam fora do ranking.
 **Evite:** usar `Attendance` sozinha como "jogou" (jogou = está no `TeamPlayer`; mas publicar e começar exigem
 confirmados = escalados, então na prática quem confirmou joga); o mesmo membro nos dois times.

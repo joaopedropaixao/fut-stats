@@ -442,6 +442,77 @@ describe('times da rodada (escalação)', () => {
     });
   });
 
+  describe('presença depois do início do jogo (pacote-v1-2)', () => {
+    /** Escalação gravada direto (como ficou ao iniciar): ids[0..13] titulares; ids[14] e ids[15] sem time. */
+    async function started(status: RoundStatus) {
+      const s = await setup(status);
+      const draft = fullDraft(s.ids);
+      await t.prisma.teamPlayer.createMany({
+        data: (['WHITE', 'BLACK'] as const).flatMap((team) =>
+          draft[team].starters.map((st) => ({
+            roundId: s.round.id,
+            membershipId: st.membershipId,
+            team,
+            position: st.position,
+            isReserve: false,
+          })),
+        ),
+      });
+      // ids[1] (escalado) e ids[14] (confirmado sem time) saem do grupo depois da pelada
+      await t.prisma.membership.updateMany({
+        where: { id: { in: [s.ids[1]!, s.ids[14]!] } },
+        data: { active: false },
+      });
+      return s;
+    }
+
+    it.each<RoundStatus>(['CLOSED', 'IN_PROGRESS', 'POST_MATCH', 'VOTING'])(
+      'C4/C5: com a rodada %s, quem confirmou e foi desativado continua confirmado',
+      async (status) => {
+        const s = await started(status);
+
+        const res = await get(s, s.adminUser.id).expect(200);
+
+        expect(lineupSchema.safeParse(res.body).success).toBe(true);
+        const white = res.body.teams.WHITE.starters as {
+          membershipId: string;
+          confirmed: boolean;
+        }[];
+        expect(white.find((p) => p.membershipId === s.ids[1])?.confirmed).toBe(true);
+        expect(white.every((p) => p.confirmed)).toBe(true);
+        expect(idsOf(res.body.unassigned)).toEqual(expect.arrayContaining([s.ids[14], s.ids[15]]));
+      },
+    );
+
+    it('C6: com a rodada SCHEDULED, o confirmado desativado fica fora dos confirmados', async () => {
+      const s = await setup('SCHEDULED');
+      await t.prisma.membership.updateMany({
+        where: { id: { in: [s.ids[1]!, s.ids[14]!] } },
+        data: { active: false },
+      });
+
+      const res = await get(s, s.adminUser.id).expect(200);
+
+      const unassigned = idsOf(res.body.unassigned);
+      expect(unassigned).toHaveLength(14);
+      expect(unassigned).not.toContain(s.ids[1]);
+      expect(unassigned).not.toContain(s.ids[14]);
+    });
+
+    it('C6: com os times publicados, o confirmado desativado também fica fora', async () => {
+      const s = await published();
+      await t.prisma.membership.update({ where: { id: s.ids[15]! }, data: { active: false } });
+
+      const res = await get(s, s.adminUser.id).expect(200);
+
+      const reserve = res.body.teams.BLACK.reserves as {
+        membershipId: string;
+        confirmed: boolean;
+      }[];
+      expect(reserve.find((p) => p.membershipId === s.ids[15])?.confirmed).toBe(false);
+    });
+  });
+
   describe('permissão e grupo', () => {
     it('C23: jogador comum não salva, publica nem despublica (403) e nada muda', async () => {
       const s = await setup();
