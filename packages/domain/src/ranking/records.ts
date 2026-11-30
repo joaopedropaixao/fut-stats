@@ -4,14 +4,7 @@ import { rankByRating } from './rank';
 import type { PlayerStats } from './stats';
 
 /** Os recordes do grupo, na ordem em que aparecem. */
-export const RECORD_CATEGORIES = [
-  'GOALS',
-  'ASSISTS',
-  'GOALKEEPER',
-  'WINS',
-  'MVPS',
-  'FLOPS',
-] as const;
+export const RECORD_CATEGORIES = ['GOALS', 'ASSISTS', 'GOALKEEPER', 'WINS', 'MVPS'] as const;
 export type RecordCategory = (typeof RECORD_CATEGORIES)[number];
 
 /** Selo de quem lidera Artilharia, Garçom ou Paredão. */
@@ -78,8 +71,6 @@ function valueOf(
       return stats.wins >= 1 ? stats.wins : null;
     case 'MVPS':
       return stats.mvps >= 1 ? stats.mvps : null;
-    case 'FLOPS':
-      return stats.flops >= 1 ? stats.flops : null;
     case 'GOALKEEPER':
       return player.primaryPosition === 'GOALKEEPER' &&
         stats.goalkeeper.games >= minGoalkeeperGames &&
@@ -90,7 +81,7 @@ function valueOf(
 }
 
 /**
- * Os 6 recordes do grupo, sempre na ordem de `RECORD_CATEGORIES`. Recebe só os elegíveis (ver `recordEligible`).
+ * Os 5 recordes do grupo, sempre na ordem de `RECORD_CATEGORIES`. Recebe só os elegíveis (ver `recordEligible`).
  * Maior é melhor, menos o Paredão (gols sofridos por jogo). Posição de tabela de campeonato (`rankByRating`);
  * cada recorde lista todos com posição ≤ `podium`, em ordem de posição e, no empate, de apelido.
  */

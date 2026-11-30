@@ -40,14 +40,7 @@ export const playerStatsSchema = z.object({
 });
 
 /** Recordes do grupo (spec `docs/specs/recordistas.md`), na ordem em que a API devolve. */
-export const recordCategorySchema = z.enum([
-  'GOALS',
-  'ASSISTS',
-  'GOALKEEPER',
-  'WINS',
-  'MVPS',
-  'FLOPS',
-]);
+export const recordCategorySchema = z.enum(['GOALS', 'ASSISTS', 'GOALKEEPER', 'WINS', 'MVPS']);
 
 /** Selo de quem lidera Artilharia, Garçom ou Paredão. */
 export const badgeSchema = z.enum(['TOP_SCORER', 'TOP_ASSISTS', 'TOP_GOALKEEPER']);
@@ -87,7 +80,7 @@ export const rankingSchema = z.object({
   minRatedGames: z.number().int(),
   /** Mínimo de jogos no gol para entrar no recorde Paredão. */
   minGoalkeeperGames: z.number().int(),
-  /** Os 6 recordes, na ordem de `recordCategorySchema`. */
+  /** Os 5 recordes, na ordem de `recordCategorySchema`. */
   records: z.array(recordSchema),
   /** Classificados na ordem do ranking; depois os de poucos jogos (por jogos e apelido). */
   players: z.array(rankingPlayerSchema),

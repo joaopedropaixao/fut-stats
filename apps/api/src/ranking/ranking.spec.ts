@@ -635,7 +635,7 @@ describe('ranking e nota de referência', () => {
       return res.body as Ranking;
     };
 
-    it('recordistas C1: traz as 6 categorias na ordem, com o pódio e o valor de cada uma', async () => {
+    it('recordistas C1: traz as 5 categorias na ordem, com o pódio e o valor de cada uma', async () => {
       const s = await recordsSetup();
 
       const ranking = await rankingOf(s);
@@ -646,7 +646,6 @@ describe('ranking e nota de referência', () => {
         'GOALKEEPER',
         'WINS',
         'MVPS',
-        'FLOPS',
       ]);
       expect(ranking.minGoalkeeperGames).toBe(3);
       expect(entriesAs(ranking, 'GOALS')).toEqual([
@@ -673,11 +672,6 @@ describe('ranking e nota de referência', () => {
         ['Ana', 1, 1],
         ['Beto', 1, 1],
         ['Caio', 1, 1],
-      ]);
-      expect(entriesAs(ranking, 'FLOPS')).toEqual([
-        ['Ana', 1, 1],
-        ['Caio', 1, 1],
-        ['Duda', 1, 1],
       ]);
     });
 
@@ -730,14 +724,14 @@ describe('ranking e nota de referência', () => {
         expect(badgesOf(ranking, nickname)).toEqual([]);
     });
 
-    it('recordistas C3: sem rodada encerrada os 6 recordes vêm vazios e ninguém tem selo', async () => {
+    it('recordistas C3: sem rodada encerrada os 5 recordes vêm vazios e ninguém tem selo', async () => {
       const group = await createGroup(t);
       const ana = await makeMember(group.id, 'Ana');
 
       const res = await get(rankingUrl(group.id), ana.user.id).expect(200);
 
       const ranking = res.body as Ranking;
-      expect(ranking.records).toHaveLength(6);
+      expect(ranking.records).toHaveLength(5);
       expect(ranking.records.every((r) => r.entries.length === 0)).toBe(true);
       expect(ranking.minGoalkeeperGames).toBe(1);
       expect(ranking.players.every((p) => p.badges.length === 0)).toBe(true);
@@ -789,7 +783,7 @@ describe('ranking e nota de referência', () => {
       expect(badgesOf(ranking, 'Caio')).toEqual(['TOP_SCORER']);
     });
 
-    it('recordistas C8: rodada não encerrada não conta (gols, Craque e Perna de Pau dela ficam de fora)', async () => {
+    it('recordistas C8: rodada não encerrada não conta (gols e Craque dela ficam de fora)', async () => {
       const s = await recordsSetup();
 
       const ranking = await rankingOf(s);
@@ -797,7 +791,6 @@ describe('ranking e nota de referência', () => {
       // Caio fez 5 gols na rodada em votação: seguiria na frente se ela contasse
       expect(entriesAs(ranking, 'GOALS')[0]).toEqual(['Ana', 1, 3]);
       expect(entriesAs(ranking, 'MVPS').find(([n]) => n === 'Caio')).toEqual(['Caio', 1, 1]);
-      expect(entriesAs(ranking, 'FLOPS').find(([n]) => n === 'Duda')).toEqual(['Duda', 1, 1]);
       // Gil também jogou no gol na rodada em votação (sofreu 5): continua com 0,75
       expect(entriesAs(ranking, 'GOALKEEPER')[0]).toEqual(['Gil', 1, 0.75]);
     });

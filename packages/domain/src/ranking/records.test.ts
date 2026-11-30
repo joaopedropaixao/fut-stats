@@ -57,7 +57,7 @@ describe('recordEligible', () => {
 });
 
 describe('records', () => {
-  it('C1: traz as 6 categorias na ordem da tabela, com o pódio e o valor', () => {
+  it('C1: traz as 5 categorias na ordem da tabela, com o pódio e o valor', () => {
     const list = records(
       [
         player('a', 'Ana', { goals: 3, assists: 1, mvp: true }),
@@ -68,14 +68,7 @@ describe('records', () => {
       ],
       OPTIONS,
     );
-    expect(list.map((r) => r.category)).toEqual([
-      'GOALS',
-      'ASSISTS',
-      'GOALKEEPER',
-      'WINS',
-      'MVPS',
-      'FLOPS',
-    ]);
+    expect(list.map((r) => r.category)).toEqual(['GOALS', 'ASSISTS', 'GOALKEEPER', 'WINS', 'MVPS']);
     expect(byCategory(list, 'GOALS').entries).toEqual([
       { id: 'a', rank: 1, value: 3 },
       { id: 'b', rank: 2, value: 2 },
@@ -88,7 +81,6 @@ describe('records', () => {
       { id: 'a', rank: 3, value: 1 },
     ]);
     expect(byCategory(list, 'MVPS').entries).toEqual([{ id: 'a', rank: 1, value: 1 }]);
-    expect(byCategory(list, 'FLOPS').entries).toEqual([{ id: 'b', rank: 1, value: 1 }]);
     expect(byCategory(list, 'GOALKEEPER').entries).toEqual([{ id: 'g', rank: 1, value: 1.33 }]);
   });
 
@@ -128,7 +120,7 @@ describe('records', () => {
 
   it('valor zero não entra em nenhum recorde de contagem', () => {
     const list = records([player('a', 'Ana', { result: 'LOSS' })], OPTIONS);
-    for (const category of ['GOALS', 'ASSISTS', 'WINS', 'MVPS', 'FLOPS']) {
+    for (const category of ['GOALS', 'ASSISTS', 'WINS', 'MVPS']) {
       expect(byCategory(list, category).entries).toEqual([]);
     }
   });
@@ -195,9 +187,9 @@ describe('records', () => {
     expect(byCategory(list, 'GOALS').entries.map((e) => e.id)).toEqual(['a']);
   });
 
-  it('sem jogadores: 6 categorias vazias', () => {
+  it('sem jogadores: 5 categorias vazias', () => {
     const list = records([], OPTIONS);
-    expect(list).toHaveLength(6);
+    expect(list).toHaveLength(5);
     expect(list.every((r) => r.entries.length === 0)).toBe(true);
   });
 });
@@ -225,7 +217,7 @@ describe('recordBadges', () => {
     expect(recordBadges(list).size).toBe(0);
   });
 
-  it('Mais vitórias, Craques e Pernas de Pau não dão selo', () => {
+  it('Mais vitórias e Craques não dão selo', () => {
     const list = records(
       [player('a', 'Ana', { mvp: true }), player('b', 'Beto', { flop: true })],
       OPTIONS,
