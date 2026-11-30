@@ -5,7 +5,7 @@
 | **Fatia** | `recordistas` (#20 da Trilha, onda 1 da v1.2) |
 | **Modo** | Par sequencial com um DEV só (primeiro API e contrato, depois a tela, na `feature/recordistas`) |
 | **Parte de** | — (usa o `ranking` da fatia 10) |
-| **Status** | rascunho |
+| **Status** | aprovado em 30 nov 2026 |
 | **Base** | develop @5024c22 |
 | **Depende de** | — |
 | **Toca em** | packages/domain/src/ranking, packages/shared/src/ranking.ts, apps/api/src/ranking, apps/web/src/features/ranking, apps/web/src/pages/ranking, apps/web/src/pages/perfil, CONTEXT.md, docs/03-roadmap.md |
@@ -134,7 +134,7 @@ Sem mudança. Lê `Round`, `TeamPlayer` e `MatchEvent` como o ranking.
 - Recorde por mês ou por temporada; selos nas cartas, escalação, Elenco e Feed; ligação com acessórios (E2).
 
 ## Perguntas respondidas pelo dono
-- (Portão 1)
+- Portão 1 (30 nov 2026): ok à proposta inteira (aba Recordes, 6 recordes com Mais Pernas de Pau, Paredão por jogo com mínimo, selos no Ranking, figurinha e Perfil, inativos fora por função única). Álbum do Portão 2 em 320, 360 e 430 px.
 
 ## QA
 (no fim)
