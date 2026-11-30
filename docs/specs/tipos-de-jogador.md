@@ -57,7 +57,7 @@ do grupo, se avulsos aparecem no ranking (padrão: não aparecem). A prioridade 
 | C8 | avulso, interruptor off | ele chama `GET .../ranking` | `me.inRanking = false` | integração |
 | C9 | avulso, interruptor off | `GET .../members/:id/stats` dele | 200 com estatísticas; `rank`, `positionRank`, `trend` `null`; `badges` `[]` | integração |
 | C10 | admin | `PATCH .../members/:id` `{ playerType: 'CASUAL' }` | 200 `RosterMember` com `playerType: 'CASUAL'`; some do ranking (off) | integração |
-| C11 | jogador comum | `PATCH .../members/:id` `{ playerType }` (outro ou ele mesmo) | 403 `NOT_ADMIN`, nada gravado | integração |
+| C11 | jogador comum | `PATCH .../members/:id` `{ playerType }` no próprio perfil / no de outro | 403 `NOT_ADMIN` / 403 `NOT_OWN_PROFILE` (a ordem de checagem que já existe), nada gravado | integração |
 | C12 | admin | `PATCH .../members/:id` de outro grupo | 404 | integração |
 | C13 | admin | `PATCH /groups/:groupId` `{ casualsInRanking: true }` | 200 `GroupResponse` com `casualsInRanking: true` | integração |
 | C14 | jogador comum / admin de outro grupo | `PATCH /groups/:groupId` | 403 `NOT_ADMIN` / 404 | integração |
