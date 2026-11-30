@@ -137,4 +137,28 @@ Sem mudança. Lê `Round`, `TeamPlayer` e `MatchEvent` como o ranking.
 - Portão 1 (30 nov 2026): ok à proposta inteira (aba Recordes, 6 recordes com Mais Pernas de Pau, Paredão por jogo com mínimo, selos no Ranking, figurinha e Perfil, inativos fora por função única). Álbum do Portão 2 em 320, 360 e 430 px.
 
 ## QA
-(no fim)
+Volta 1 de 1 (30 nov 2026): **APROVADO**. `pnpm lint && pnpm typecheck && pnpm test && pnpm build` verdes; JS inicial 122,3 de
+150 kB (aba Recordes em pedaço `lazy` de 1,42 kB gzip); console sem erros; 320, 360, 430 e 1280 px sem rolagem horizontal nem
+sobreposição; nada tocado em votação, Elenco, Feed, `package.json`, lockfile, schema ou CI.
+
+| Cenário | Resultado | Evidência |
+|---|---|---|
+| C1 6 recordes na ordem, pódio e valor | ✅ | `records.test.ts`, `ranking.spec.ts` "recordistas C1", API no seed |
+| C2 empate no topo, seguinte em 3º, selo dividido | ✅ | unitário + integração; no seed, Garçom com Carlão e Felipinho em 1º |
+| C3 recorde vazio sem selo | ✅ | unitário + integração |
+| C4 mínimo do Paredão | ✅ | unitário + integração (5 rodadas, mínimo 3) |
+| C5 jogador de linha fora do Paredão | ✅ | unitário |
+| C6 inativo fora, o próximo assume | ✅ | integração |
+| C7 sem rodada jogada fica fora | ✅ | unitário |
+| C8 rodada não encerrada não conta | ✅ | integração |
+| C9 outro grupo ou inativo → 404 | ✅ | integração |
+| C10 `badges` no perfil e chip na figurinha | ✅ | integração + Playwright |
+| C11 aba Recordes, 6 cartões, empate, VOCÊ, URL | ✅ | Playwright + unitário web |
+| C12 grupo sem rodada encerrada | ✅ | Playwright (resposta da API alterada) |
+| C13 "Ninguém ainda" | ✅ | Playwright (resposta da API alterada) + unitário |
+| C14 selo-ícone na linha em todas as abas | ✅ | Playwright |
+| C15 320–430 px | ✅ | Playwright, barra de rolagem escondida |
+
+Nota do QA para o dono (não bloqueia): com 3 ou mais empatados no 1º (no seed, 5 em "Mais vitórias"), cada um vira um bloco
+grande de líder e o cartão fica alto. Álbum: [`docs/design/prints/recordistas/`](../design/prints/recordistas/README.md).
+Desvio do desenho: com 4 abas o segmentado fica 2 × 2 abaixo de 560 px (em uma linha estourava em 360 px).
