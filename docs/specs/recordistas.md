@@ -1,0 +1,140 @@
+# `recordistas`
+
+| | |
+|---|---|
+| **Fatia** | `recordistas` (#20 da Trilha, onda 1 da v1.2) |
+| **Modo** | Par sequencial com um DEV só (primeiro API e contrato, depois a tela, na `feature/recordistas`) |
+| **Parte de** | — (usa o `ranking` da fatia 10) |
+| **Status** | rascunho |
+| **Base** | develop @5024c22 |
+| **Depende de** | — |
+| **Toca em** | packages/domain/src/ranking, packages/shared/src/ranking.ts, apps/api/src/ranking, apps/web/src/features/ranking, apps/web/src/pages/ranking, apps/web/src/pages/perfil, CONTEXT.md, docs/03-roadmap.md |
+
+## Produto
+
+### Objetivo
+No Ranking, uma aba **Recordes** com o pódio de cada recorde do grupo (Artilharia, Garçom, Paredão, Mais vitórias,
+Mais Craques, Mais Pernas de Pau) e, ao lado do jogador, os **selos** de Artilheiro, Garçom e Paredão de quem lidera.
+
+### Quem usa
+Qualquer membro ativo do grupo vê os recordes e os selos (só leitura). Sem diferença entre admin e jogador.
+
+### Regras de domínio
+- **Período:** geral, todas as rodadas **encerradas** (`CLOSED`) do grupo, como o ranking.
+- **Quem entra** (uma função só, `recordEligible`, para o item B trocar): membro **ativo** com pelo menos **1 rodada
+  encerrada jogada**. Inativo fica fora (e não empurra a posição de ninguém).
+- **Recordes** (maior é melhor, menos o Paredão):
+
+  | Categoria | Selo | Valor | Entra se |
+  |---|---|---|---|
+  | `GOALS` Artilharia | `TOP_SCORER` Artilheiro | gols (gol contra não conta) | valor ≥ 1 |
+  | `ASSISTS` Garçom | `TOP_ASSISTS` Garçom | assistências | valor ≥ 1 |
+  | `GOALKEEPER` Paredão | `TOP_GOALKEEPER` Paredão | gols sofridos **por jogo** no gol (menor é melhor) | posição principal `GOALKEEPER` e jogos no gol ≥ `minGoalkeeperGames` |
+  | `WINS` Mais vitórias | — | vitórias | valor ≥ 1 |
+  | `MVPS` Mais Craques | — | vezes Craque da rodada | valor ≥ 1 |
+  | `FLOPS` Mais Pernas de Pau | — | vezes Perna de Pau da rodada | valor ≥ 1 |
+
+- **Jogos no gol** seguem o ranking: só rodadas em que foi titular na vaga `GOALKEEPER`; "sofridos" = placar do adversário.
+- **Mínimo do Paredão:** `minGoalkeeperGames = minRatedGames(rodadas encerradas)` = `min(3, rodadas encerradas)`, nunca
+  menos que 1 (o goleiro de 1 jogo não lidera depois da 3ª rodada).
+- **Posição:** como tabela de campeonato (`rankByRating`): empate divide a posição e pula a seguinte (1, 2, 2, 4).
+  Cada recorde lista **todos com posição ≤ 3** (o pódio, com os empates).
+- **Selo:** quem está em **1º** em Artilharia, Garçom ou Paredão (empate: todos os 1º levam). Recorde sem ninguém
+  (ninguém fez gol ainda) não dá selo.
+
+### Cenários
+
+| Id | Dado | Quando | Então | Teste |
+|---|---|---|---|---|
+| C1 | rodadas encerradas com gols, assistências, vitórias, Craques e Pernas de Pau | pede o ranking | `records` traz as 6 categorias, na ordem da tabela, cada uma com o pódio (posição ≤ 3) e o valor | unitário + integração |
+| C2 | dois jogadores com o mesmo número de gols no topo | pede o ranking | os dois em 1º, o seguinte em 3º; os dois levam o selo `TOP_SCORER` | unitário + integração |
+| C3 | ninguém deu assistência | pede o ranking | `ASSISTS` com `entries` vazio e ninguém com `TOP_ASSISTS` | unitário |
+| C4 | goleiro A com 1 jogo e 0 sofridos, goleiro B com 3 jogos e 1,33 por jogo, grupo com 5 rodadas | pede o ranking | Paredão: só B (A abaixo do mínimo); B leva `TOP_GOALKEEPER` | unitário + integração |
+| C5 | jogador de linha que jogou uma vez de goleiro titular | pede o ranking | não entra no Paredão (só posição principal `GOALKEEPER`) | unitário |
+| C6 | o artilheiro do grupo ficou inativo | pede o ranking | não aparece nos recordes; o próximo assume o 1º e o selo | integração |
+| C7 | membro ativo sem nenhuma rodada jogada | pede o ranking | fora de todos os recordes | unitário |
+| C8 | rodada ainda não encerrada com gols | pede o ranking | os gols dela não contam | integração |
+| C9 | usuário de outro grupo (ou inativo) | pede o ranking do grupo | 404, como hoje | integração |
+| C10 | o perfil de um jogador que lidera a Artilharia | abre `/jogadores/:id` (ou o Perfil) | `badges` contém `TOP_SCORER`; a figurinha mostra o selo | integração + Playwright |
+| C11 | membro abre o Ranking | toca na aba **Recordes** | vê os 6 cartões (líder em destaque, 2º e 3º embaixo, empate com a mesma posição); a aba fica na URL (`?aba=recordes`) | Playwright |
+| C12 | grupo sem rodada encerrada | abre o Ranking | o estado vazio de hoje (a aba nem aparece) | Playwright |
+| C13 | recorde vazio | abre a aba Recordes | o cartão diz "Ninguém ainda" | Playwright |
+| C14 | o líder da Artilharia na lista do ranking (qualquer aba) | vê a linha | selo ao lado do apelido | Playwright |
+| C15 | tela de 320 a 430 px, barra de rolagem escondida | abre a aba Recordes e a figurinha | sem rolagem horizontal, nada sobreposto | Playwright |
+
+## Técnico
+
+### Contrato
+Sem rota nova: o `GET /groups/:groupId/ranking` já calcula as estatísticas de todo mundo, e a tela do Ranking já o
+carrega. Acrescenta campos em `packages/shared/src/ranking.ts`:
+
+```ts
+export const recordCategorySchema = z.enum(['GOALS', 'ASSISTS', 'GOALKEEPER', 'WINS', 'MVPS', 'FLOPS']);
+export const badgeSchema = z.enum(['TOP_SCORER', 'TOP_ASSISTS', 'TOP_GOALKEEPER']);
+
+export const recordEntrySchema = z.object({
+  membershipId: z.string(),
+  rank: z.number().int().positive(),
+  /** Contagem; no GOALKEEPER, gols sofridos por jogo (2 casas). */
+  value: z.number(),
+});
+export const recordSchema = z.object({
+  category: recordCategorySchema,
+  /** Posição ≤ 3, na ordem (empate pelo apelido). Vazio quando ninguém pontuou. */
+  entries: z.array(recordEntrySchema),
+});
+
+// rankingPlayerSchema ganha:  badges: z.array(badgeSchema)   (vale para o ranking e para o PlayerProfile)
+// rankingSchema ganha:        records: z.array(recordSchema) (as 6, na ordem acima), minGoalkeeperGames: z.number().int()
+```
+
+| Método | Rota (sob `/api`) | Quem pode | Response | Erros |
+|---|---|---|---|---|
+| `GET` | `/groups/:groupId/ranking` | membro ativo | `Ranking` (+ `records`, `minGoalkeeperGames`, `players[].badges`) | 404 não membro, inativo, outro grupo |
+| `GET` | `/groups/:groupId/members/:membershipId/stats` | membro ativo | `PlayerProfile` (+ `badges`) | 404 como hoje |
+
+### Banco (`schema.prisma`)
+Sem mudança. Lê `Round`, `TeamPlayer` e `MatchEvent` como o ranking.
+
+### Domínio
+`packages/domain/src/ranking/records.ts` (puro, testes primeiro):
+- `recordEligible(member: { active: boolean; games: number }): boolean`: quem entra nos recordes (o item B troca aqui).
+- `records(players: readonly { id; nickname; primaryPosition; stats: PlayerStats }[], { minGoalkeeperGames, podium = 3 })
+  → { category, entries: { id, rank, value }[] }[]` (recebe só os elegíveis; usa `rankByRating`).
+- `recordBadges(records) → Map<id, Badge[]>`: os 1º de GOALS, ASSISTS e GOALKEEPER.
+
+### Tela
+- `/ranking?aba=recordes`: 4ª opção do segmentado (**Geral · Posição · Goleiros · Recordes**), carregada com `lazy`.
+  Uma coluna de cartões, um por recorde, com borda grossa e o tom de festa das telas do Ranking e do Craque:
+
+```
+┌━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ ⚽ ARTILHARIA                ┃
+┃  [rosto]  ZÉ GOTA        14 ┃  ← líder: ouro, rosto grande, número pixel, entra com animação
+┃           gols              ┃
+┃ ─────────────────────────── ┃
+┃ 2º [r] TIÃO              11 ┃
+┃ 2º [r] BIEL              11 ┃  ← empate divide a posição
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+  (Garçom, Paredão "1,33 por jogo · 5 jogos", Mais vitórias, Mais Craques, Mais Pernas de Pau)
+```
+  Linha toca → figurinha (`/jogadores/:id`), como no ranking. "VOCÊ" na própria linha.
+- **Selos** (só Artilheiro, Garçom e Paredão): chip pixel pequeno com ícone. Na **linha do ranking** (todas as abas)
+  só o ícone (com `aria-label`), ao lado do apelido; na **figurinha** (`/jogadores/:id`) e no **Perfil**, o chip com
+  o nome ("ARTILHEIRO"). Fora: Elenco, Feed, votação e cartas (área da outra equipe; ficam para depois).
+- Reusar `Segmented`, `Medal`/`podium`, `MemberAvatar`, `PixelDigits`, `PixelText`, `YouTag`. Seguir `docs/design/DESIGN.md`.
+- Responsivo 320–430 px sem rolagem horizontal (medir com a barra escondida). Conferir o orçamento do JS inicial no build.
+
+### Decisões
+- Campos no `GET ranking` em vez de rota nova — os números já são calculados ali e a tela já busca; zero request a mais.
+- Paredão por jogo, com mínimo `min(3, rodadas encerradas)` — total premiaria quem jogou menos; o mínimo reusa a regra do ranking.
+- Paredão só para posição principal `GOALKEEPER` — os números de goleiro do ranking já são só deles.
+
+## Fora do escopo
+- Recorde por mês ou por temporada; selos nas cartas, escalação, Elenco e Feed; ligação com acessórios (E2).
+
+## Perguntas respondidas pelo dono
+- (Portão 1)
+
+## QA
+(no fim)
