@@ -786,7 +786,7 @@ ranking** (todas as rodadas) de propósito: o ranking premia a história; o sele
 - **Empate na tela** (só apresentação, agrupa por `rank` que vem da API): 2 ou mais na mesma posição viram **um bloco**
   (1º: ouro, o número grande uma vez e os rostos lado a lado com o apelido embaixo; 2º e 3º: uma linha com posição,
   rostos e valor). Até 5 rostos, depois "+N" (com os nomes por extenso no `aria-label`); quem está vendo sempre
-  aparece, no lugar do último rosto. Ícones dos selos (pixel): Artilheiro = chuteira, Garçom = cartola de mágico,
+  aparece, no lugar do último rosto. Ícones dos selos (pixel): Artilheiro = chuteira de ouro (com faísca), Garçom = cartola de mágico,
   Paredão = muro.
 
 **Evite:** ordenar ou numerar o ranking no front; empate com posições diferentes; contar rodada que não está

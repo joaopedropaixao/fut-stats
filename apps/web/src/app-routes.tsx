@@ -121,20 +121,6 @@ export const appRoutes: RouteObject[] = [
           }),
         },
         {
-          // Comparação dos ícones do selo Artilheiro
-          path: '/dev/artilheiro',
-          lazy: async () => ({
-            Component: (await import('./pages/dev/artilheiro-options')).ArtilheiroOptionsPage,
-          }),
-        },
-        {
-          // Comparação dos ícones do selo Garçom
-          path: '/dev/garcom',
-          lazy: async () => ({
-            Component: (await import('./pages/dev/garcom-options')).GarcomOptionsPage,
-          }),
-        },
-        {
           // Erro de renderização de propósito, fora do AppShell
           path: '/dev/erro',
           lazy: async () => ({ Component: (await import('./pages/dev/dev-error')).DevErrorPage }),

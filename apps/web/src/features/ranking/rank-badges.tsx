@@ -16,7 +16,7 @@ type RankBadgesProps = {
 };
 
 /** O selo na linha do ranking: só o ícone, com o nome em `aria-label` e `title`. */
-export function IconBadge({ icon, label }: { icon: ReactNode; label: string }) {
+function IconBadge({ icon, label }: { icon: ReactNode; label: string }) {
   return (
     <span
       role="img"
@@ -30,7 +30,7 @@ export function IconBadge({ icon, label }: { icon: ReactNode; label: string }) {
 }
 
 /** O selo na figurinha e no Perfil: o chip com o ícone e o nome. */
-export function ChipBadge({ icon, label }: { icon: ReactNode; label: string }) {
+function ChipBadge({ icon, label }: { icon: ReactNode; label: string }) {
   return (
     <span className="inline-flex h-8 items-center gap-1.5 bg-[color-mix(in_srgb,currentColor_14%,transparent)] px-2 text-[color:var(--chip-ink,var(--color-gold))] shadow-[inset_0_0_0_2px_currentColor]">
       {icon}

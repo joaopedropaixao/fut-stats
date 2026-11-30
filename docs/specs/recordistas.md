@@ -129,9 +129,9 @@ Sem mudança. Lê `Round`, `TeamPlayer` e `MatchEvent` como o ranking.
   rostos quebram de linha quando não cabem (320 px), o apelido nunca é cortado. Quem está vendo aparece sempre: se
   cairia no "+N", entra no lugar do último rosto. No Paredão empatado o rótulo é só "por jogo" (os jogos no gol
   de cada um ficam na figurinha).
-- **Ícones dos selos** (pixel 12 x 12, `record-icons.tsx`): Artilheiro = **chuteira** (não mais a bola); Garçom =
-  **cartola de mágico** (escolha do dono entre cartola, gravata-borboleta, monóculo com bigode e taça; as outras três
-  ficam só na página de dev `/dev/garcom`); Paredão = muro (inalterado). Valem na linha do Ranking, na figurinha, no
+- **Ícones dos selos** (pixel 12 x 12, `record-icons.tsx`): Artilheiro = **chuteira de ouro** (com uma faísca no alto; escolha do dono entre 5 opções, print 12 do álbum);
+  Garçom = **cartola de mágico** (escolha do dono entre cartola, gravata-borboleta, monóculo com bigode e taça, print 11);
+  Paredão = muro (inalterado). Valem na linha do Ranking, na figurinha, no
   Perfil e no cabeçalho do cartão.
 - **Selos** (só Artilheiro, Garçom e Paredão): chip pixel pequeno com ícone. Na **linha do ranking** (todas as abas)
   só o ícone (com `aria-label`), ao lado do apelido; na **figurinha** (`/jogadores/:id`) e no **Perfil**, o chip com
@@ -153,6 +153,8 @@ Sem mudança. Lê `Round`, `TeamPlayer` e `MatchEvent` como o ranking.
 - Volta de ajustes (30 nov 2026, antes do merge do PR #95): o dono tirou **Mais Pernas de Pau** (não quer expor os
   jogadores; ficam 5 recordes), pediu **empate compacto** (um bloco ou uma linha, rostos lado a lado) e trocou os ícones
   (chuteira no Artilheiro, cartola no Garçom).
+- Ícones (30 nov 2026): o dono escolheu a **chuteira de ouro** (opção B) para o Artilheiro e manteve a **cartola** no
+  Garçom. As páginas de comparação de dev saíram do código; os prints 11 e 12 ficam no álbum como registro.
 
 ## QA
 Volta 1 de 1 (30 nov 2026): **APROVADO**. `pnpm lint && pnpm typecheck && pnpm test && pnpm build` verdes; JS inicial 122,3 de

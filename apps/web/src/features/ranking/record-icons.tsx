@@ -4,11 +4,11 @@ import { Icon } from '../../components/ui/icons';
 
 /** Ícones em pixel art (grade 12 x 12; `#` aceso) dos três recordes que dão selo. A cor vem de `text-*`. */
 const GRIDS = {
-  // Chuteira: cano, cadarço, bico e a trava (as travas embaixo)
+  // Artilheiro: a chuteira de ouro, com a faísca no alto (como a Bola de Ouro) e as travas embaixo
   boot: [
-    '............',
-    '.####.......',
-    '.####.......',
+    '.........#..',
+    '.####...###.',
+    '.####....#..',
     '.####.......',
     '.#####......',
     '.#.#####....',
@@ -63,7 +63,7 @@ function pathOf(rows: readonly string[]): string {
 }
 
 /** Um desenho pixel a partir da grade 12 x 12 (`#` aceso). Decorativo. */
-export function PixelGrid({
+function PixelGrid({
   rows,
   size = 24,
   className,
