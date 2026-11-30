@@ -25,9 +25,15 @@ export function LineupStatus({ draft, errors, dirty }: LineupStatusProps) {
 
   return (
     <section aria-label="Escalação" className="flex flex-col gap-3 bg-surface p-4 shadow-card">
-      <div className="flex items-center justify-between gap-3">
+      {/* Em 320 px os dois textos pixel não cabem lado a lado: quebram em duas linhas (sem rolar a página). */}
+      <div className="flex items-center justify-between gap-x-3 gap-y-1 max-[359px]:flex-wrap">
         <TeamCount team="WHITE" filled={countStarters(draft, 'WHITE')} total={total} />
-        <TeamCount team="BLACK" filled={countStarters(draft, 'BLACK')} total={total} />
+        <TeamCount
+          team="BLACK"
+          filled={countStarters(draft, 'BLACK')}
+          total={total}
+          className="max-[359px]:ml-auto"
+        />
       </div>
       <div aria-hidden className="flex gap-3">
         <Cells team="WHITE" filled={countStarters(draft, 'WHITE')} total={total} />
@@ -60,9 +66,21 @@ export function LineupStatus({ draft, errors, dirty }: LineupStatusProps) {
   );
 }
 
-function TeamCount({ team, filled, total }: { team: TeamKey; filled: number; total: number }) {
+function TeamCount({
+  team,
+  filled,
+  total,
+  className,
+}: {
+  team: TeamKey;
+  filled: number;
+  total: number;
+  className?: string;
+}) {
   return (
-    <span className={cn('flex items-baseline gap-2', team === 'BLACK' && 'flex-row-reverse')}>
+    <span
+      className={cn('flex items-baseline gap-2', team === 'BLACK' && 'flex-row-reverse', className)}
+    >
       <PixelText>{TEAM_LABELS[team]}</PixelText>
       <PixelText className="text-text-muted">{`${filled} de ${total}`}</PixelText>
     </span>
