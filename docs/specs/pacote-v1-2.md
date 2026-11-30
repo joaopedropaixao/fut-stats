@@ -88,4 +88,20 @@ não vão e não responderam seguem só de ativos).
 - Texto do aviso → "Só X de Y votaram. Encerrar mesmo assim?" (30 nov).
 
 ## QA
-<Preenchido no fim.>
+Volta 1 (30 nov 2026), **APROVADO**.
+
+| Cenário | Resultado | Evidência |
+|---|---|---|
+| C1 | ✅ | `ranking.test.ts` (C1, C1/C3); `ranking.spec.ts` C1: `minRatedGames = 2` |
+| C2 | ✅ | `ranking.test.ts` C2; texto "Precisa de 2 rodadas…" em `ranking-text.test.ts` |
+| C3 | ✅ | 1, 2, 3 e 10 rodadas encerradas → 1, 2, 2, 2 |
+| C4/C5 | ✅ | `lineups.spec.ts` (`it.each` CLOSED, IN_PROGRESS, POST_MATCH, VOTING); `rounds.spec.ts` (contagem e lista "Vou") |
+| C6 | ✅ | `lineups.spec.ts` (SCHEDULED e TEAMS_PUBLISHED); `rounds.spec.ts` |
+| C7 | ✅ | Playwright: sem rolagem em 320, 360 e 430 px; 360+ igual ao de antes; console limpo |
+| C8 | ✅ | Playwright (seed `votacao`): "Só 9 de 16 votaram. Encerrar mesmo assim?"; `admin-block.test.tsx` C8 |
+| C9 | ✅ | `admin-block.test.tsx` C9: "Todos os 12 votaram." |
+| C10 | ✅ | Playwright: jogador não vê o botão nem a Sheet |
+| Item 3 no navegador | ✅ | Seed `encerrada`, titular desativado: Histórico sem "Sem presença" e a rodada segue com "16 VÃO" |
+
+Observação (não falha): em 360 px o "PRETO" encosta na borda interna do card, como antes do pacote. Se o dono
+quiser respiro, basta subir o breakpoint `max-[359px]` de `lineup-status.tsx`.
