@@ -53,6 +53,8 @@ abaixo).
 | 18 ✅ | `pacote-v1-2` | Par | — | Pacote de correções da v1.2 (feedback da pelada, 24 e 30 nov 2026): contagem dos times sem rolagem horizontal em 320 px, histórico e presença independem de "ativo" a partir do início do jogo, "Encerrar votação?" avisa quantos votaram (o mínimo de 2 rodadas no ranking foi descartado: fica em 3). Spec: `docs/specs/pacote-v1-2.md` |
 | 19 ✅ | `ajustes-v1-2` | Par | — | **v1.2 gorda, onda 1.** Itens A1 a A3 do pacote `v1.2`: textos da votação (as frases das notas), Elenco com a nota atual e card de presença do Feed separando Jogadores e Goleiros. Sem migration |
 | 20 ✅ | `recordistas` | Par | — | **v1.2 gorda, onda 1.** Item D do pacote `v1.2`: seção "Recordistas" no Ranking (Artilharia, Garçom, Paredão, mais vitórias, mais Craques) e selos de Artilheiro, Garçom e Paredão ao lado do jogador. Sem migration |
+| 21 ✅ | `tipos-de-jogador` | Par | — | **v1.2 gorda, onda 2.** Item B parte 1: tipo do jogador (Mensalista ou Avulso; Inativo segue `active=false`), migration aditiva em `Membership` e `Group`, ranking/Recordes/selos só com mensalistas (e avulsos se o grupo ligar "Avulsos aparecem no ranking"), Elenco em Mensalistas/Avulsos/Inativos. Spec: `docs/specs/tipos-de-jogador.md` |
+| 22 📋 | `confirmacao-por-tipo` | Par | `tipos-de-jogador` | **v1.2 gorda, onda 2.** Item B parte 2: lista de presença com prioridade dos mensalistas até X e abertura para avulsos e convidados em X, configuráveis pelo admin da pelada |
 
 ### Próximas prioridades (21 nov 2026)
 Entregues até aqui: as fatias 0 a 17, em <https://futstats-app.com.br>. Releases na `main`:
@@ -157,6 +159,10 @@ ranking). Modelo novo, **aprofundado em 30 nov 2026**:
   Vale lista de espera?
 - Perguntas gerais: avisos de push por tipo; como fica quem hoje é inativo e jogou; como o admin muda o tipo; goleiro contratado é
   um tipo à parte ou segue a flag `isHiredGoalkeeper`; migration em `Membership` e contrato `shared`.
+- [x] **Parte 1** entregue na fatia `tipos-de-jogador` (#21): tipos Mensalista/Avulso, interruptor do grupo "Avulsos aparecem no
+  ranking" (padrão desligado), membro novo nasce Avulso, Elenco em três seções, aviso do avulso no Ranking. Regras em `CONTEXT.md`
+  e [`specs/tipos-de-jogador.md`](specs/tipos-de-jogador.md).
+- [ ] **Parte 2**: fluxo da confirmação por tipo (fatia #22 `confirmacao-por-tipo`).
 
 #### C. Convidados (goleiro e jogador de última hora) (migration: membro sem conta)
 Dono, 30 nov 2026: quando o goleiro desconfirma e entra alguém de fora, hoje o time fica sem goleiro no app ou se improvisa um

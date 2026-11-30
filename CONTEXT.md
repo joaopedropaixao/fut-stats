@@ -700,6 +700,28 @@ formulário da rodada nova usa a sugestão; sem rodada no grupo, cai em "amanhã
 
 **Evite:** fixar um dia da semana; calcular a sugestão no front.
 
+### Tipo do jogador: `PlayerType` / `rankingEligible` 🚧
+**O que é:** como o jogador participa da pelada (dono, 30 nov 2026; spec `docs/specs/tipos-de-jogador.md`):
+**Mensalista** (`MONTHLY`, paga o mensal) ou **Avulso** (`CASUAL`, joga direto e paga depois), em
+`packages/domain/src/core/player-type.ts` (`PLAYER_TYPES`, `isPlayerType`; textos em `PLAYER_TYPE_LABELS` do shared).
+O **Inativo** continua sendo `Membership.active = false` (quase nunca vai, não recebe push, os admins o chamam à mão); o
+inativo guarda o tipo e volta com ele ao ser reativado. O goleiro contratado (`isHiredGoalkeeper`) tem tipo como
+qualquer um.
+- **Quem nasce com qual tipo:** quem cria o grupo, `GROUP_CREATOR_PLAYER_TYPE` = Mensalista; quem entra pelo convite,
+  `NEW_MEMBER_PLAYER_TYPE` = Avulso (só entra no ranking quando o admin promove). Os membros de antes da migration
+  viraram Mensalista.
+- **`rankingEligible({ active, playerType }, { casualsInRanking })`:** ativo **e** (mensalista **ou** avulso com o grupo
+  permitindo). É a regra de quem entra no ranking (geral, por posição, goleiros, tendência), nos Recordes e nos selos.
+- **Interruptor do grupo** `Group.casualsInRanking` ("Avulsos aparecem no ranking", padrão desligado): só o admin muda,
+  no topo da seção Avulsos do Elenco. Serve para o dono validar a ideia (avulso fora motiva virar mensalista).
+- **O admin muda o tipo** na edição do jogador (Mensalista | Avulso, no bloco "Só o admin") ou no menu ⋯ da linha do
+  Elenco ("Virar avulso"/"Virar mensalista", com Desfazer). Sem `AuditLog` (nenhuma ação de membro é auditada).
+- **O Elenco** separa Mensalistas, Avulsos e Inativos, com a contagem de cada.
+
+**Não faz:** o tipo não muda presença, times, votação, notas, resenha nem push (avulso joga e recebe como hoje). A
+prioridade dos mensalistas na lista de presença é a fatia #22 `confirmacao-por-tipo` (📋).
+**Evite:** usar `active` para dizer "avulso"; filtrar o ranking fora de `rankingEligible`; deixar o jogador mudar o tipo.
+
 ### Ranking pela nota: `rankByRating` 🚧
 **O que é:** o ranking do grupo e a nota que o seletor usa (`packages/domain/src/ranking/`). Só conta rodada
 **encerrada** (`CLOSED`: é quando a nota e os prêmios estão gravados). Recorte: todas as do grupo, desde o início
@@ -742,18 +764,23 @@ ranking** (todas as rodadas) de propósito: o ranking premia a história; o sele
   placar do adversário.
 - **Tendência:** compara o ranking com e sem a última rodada encerrada (cada um com o mínimo que o grupo tinha
   naquela hora). Sem rodada, ou sem posição antes ou depois, é `null`.
-- **Inativos** ficam fora das listas e das posições dos outros (o histórico deles continua nas partidas).
+- **Quem entra:** `rankingEligible` (ver "Tipo do jogador"): só **mensalistas** ativos, e **avulsos** ativos se o grupo
+  ligou `casualsInRanking`. Quem fica fora (inativo, avulso com o interruptor desligado) sai das listas, das posições
+  dos outros e da tendência (o histórico continua nas partidas; o Perfil do avulso mostra as estatísticas, sem posição
+  e sem selo).
 
 **Na API** (`apps/api/src/ranking`; contrato em `packages/shared/src/ranking.ts`):
 - `GET /api/groups/:groupId/ranking` (qualquer membro ativo) → `Ranking`: `closedRounds`, `minRatedGames`, `players`
-  (classificados por posição e apelido; depois os de poucos jogos, por jogos e apelido) e `me`. Cada jogador com
+  (só os `rankingEligible`; classificados por posição e apelido; depois os de poucos jogos, por jogos e apelido) e `me` (`{ membershipId, inRanking }`: `inRanking` `false` = quem vê não entra no ranking, e a tela mostra o aviso do
+  avulso no lugar do card VOCÊ). Cada jogador com
   `rank`, `positionRank`, `trend`, `badges` (selos de quem lidera um recorde; lista vazia sem selo) e `stats`
   (`goalkeeper` só para quem tem `GOALKEEPER` como principal). Traz também `records` (os 6, na ordem, cada um com
   `entries: { membershipId, rank, value }` do pódio) e `minGoalkeeperGames` (o mínimo do Paredão). O cálculo usa as
   estatísticas do domain de todo membro ativo (inclusive `goalkeeper`, que na resposta só sai para goleiros).
 - `GET /api/groups/:groupId/members/:membershipId/stats` → `PlayerProfile` (o jogador do ranking + posições
   secundárias, `isHiredGoalkeeper`, `role`, `referenceRating` e as 5 últimas rodadas que jogou; o `badges` vem junto). Membership inativa, de
-  outro grupo ou inexistente: 404.
+  outro grupo ou inexistente: 404. Avulso fora do ranking: 200 com as estatísticas, `rank`/`positionRank`/`trend` `null`
+  e `badges` vazio.
 - `RankingService.referenceRatings(groupId, db?)` → `Map<membershipId, nota>` de todo membro do grupo. A lista de
   presença (`GET .../rounds/:roundId`), a escalação (`GET .../lineup`: `rating`, `rank`) e o seletor
   (`POST .../lineup/suggestion`: o `rating` dos jogadores do `balanceTeams`) usam esse mapa no lugar da nota inicial;
@@ -763,9 +790,9 @@ ranking** (todas as rodadas) de propósito: o ranking premia a história; o sele
 - Tudo é calculado na leitura, sem tabela de ranking.
 
 **Recordes e selos** (`packages/domain/src/ranking/records.ts`; spec `docs/specs/recordistas.md`, dono 30 nov 2026):
-- **Período e quem entra:** geral, todas as rodadas `CLOSED` do grupo, como o ranking. `recordEligible({ active, games })`
-  = membro **ativo** com pelo menos **1 rodada encerrada jogada**; é a função única do critério (o item B troca aqui).
-  Inativo fica fora e não empurra a posição de ninguém.
+- **Período e quem entra:** geral, todas as rodadas `CLOSED` do grupo, como o ranking.
+  `recordEligible({ active, playerType, games }, { casualsInRanking })` = `rankingEligible` **e** pelo menos **1 rodada
+  encerrada jogada**; é a função única do critério. Quem não é elegível fica fora e não empurra a posição de ninguém.
 - **5 categorias, sempre nesta ordem** (`RECORD_CATEGORIES`): `GOALS` Artilharia (gols; gol contra não conta),
   `ASSISTS` Garçom, `GOALKEEPER` Paredão, `WINS` Mais vitórias, `MVPS` Mais Craques. Maior é melhor, menos o
   Paredão. Entra no recorde quem tem valor >= 1. **Não há recorde de Perna de Pau** (decisão do dono, 30 nov 2026:
@@ -832,7 +859,7 @@ presença; contar gol contra como gol.
 - `GET /api/me` e as respostas de grupo trazem, em cada grupo, o `role` e o `membershipId` do usuário (para a tela
   achar "você" nos times e nas listas).
 - `POST /api/groups` `{ name, nickname, primaryPosition, avatar? }`: cria o grupo com slug único e código de convite;
-  quem cria vira `ADMIN` (também jogador, nota 6). Sem `avatar`, entra o `DEFAULT_AVATAR`. Devolve o grupo com `role`,
+  quem cria vira `ADMIN` (também jogador, nota 6, **Mensalista**). Sem `avatar`, entra o `DEFAULT_AVATAR`. Devolve o grupo com `role`,
   `membershipId`, `nickname` e `avatar` de quem pediu e `memberCount`.
 - `GET /api/groups/:groupId` e `GET /api/groups/:groupId/members` (membro): o grupo; os membros **ativos** por
   apelido em ordem alfabética do português (ignora maiúscula e acento; empate por quem entrou primeiro), sem nota
@@ -840,12 +867,12 @@ presença; contar gol contra como gol.
 - `GET /api/groups/:groupId/members/:membershipId` (membro): um `Member`. Inativo: só o admin vê (para os outros, 404);
   id de outro grupo → 404.
 - `GET /api/groups/:groupId/roster` (**admin**, 403 para jogador): o Elenco, todos os membros (ativos primeiro, em cada
-  bloco por apelido) como `RosterMember` = `Member` + `initialRating` + `referenceRating` + `active`. A nota atual
+  bloco por apelido) como `RosterMember` = `Member` + `initialRating` + `referenceRating` + `active` + `playerType`. A nota atual
   (`referenceRating`, de `RankingService.referenceRatings`, sem cálculo novo) vem também nas respostas do `PATCH` do
   admin (editar e reativar).
 - `PATCH /api/groups/:groupId/members/:membershipId` (o próprio ou admin) `UpdateMemberInput` (só o que muda):
   `nickname`, `avatar`, `primaryPosition` e `secondaryPositions` são do perfil; `initialRating`, `isHiredGoalkeeper`,
-  `role` e `active` só do admin. Responde `RosterMember` (admin) ou `Member` (o próprio, jogador comum). Tudo roda
+  `role`, `active` e `playerType` só do admin (o admin pode mudar o próprio tipo). Responde `RosterMember` (admin) ou `Member` (o próprio, jogador comum). Tudo roda
   numa transação que trava a linha do grupo (`SELECT 1 FROM "Group" WHERE id = $1 FOR UPDATE`) e lê o papel de quem
   pede com a trava (dois admins se rebaixando ao mesmo tempo: um passa, o outro já não é admin). Ordem das checagens:
   alvo no grupo (404) → o próprio ou admin (403 `NOT_OWN_PROFILE`) → campo de admin vindo de jogador (403 `NOT_ADMIN`,
@@ -859,12 +886,14 @@ presença; contar gol contra como gol.
   de verdade (testes, ou quem nunca mais vai jogar ou está desativado há muito tempo) é feito à mão no banco, pelo
   orquestrador, seguindo `docs/operacao/registro.md` (o registro do membro sai antes, por causa do `RESTRICT` de
   `AuditLog.actorId`). O `collections/dev-session.ts` (só banco local) apaga grupos de dev sem rodada na mesma ordem.
+- `PATCH /api/groups/:groupId` (**admin**; jogador 403 `NOT_ADMIN`, outro grupo 404) `{ casualsInRanking }` →
+  `GroupResponse`. Toda `GroupResponse` traz `casualsInRanking`.
 - `GET`/`POST /api/groups/:groupId/invite` (admin): vê o código / gera um novo. O antigo deixa de valer na hora.
 - `GET /api/invites/:code` (**público**): `{ groupName, memberCount }`. Código inexistente ou trocado → 404.
   Caminho com caractere de controle (ex.: `%00`) → 404 em qualquer rota, antes de guard e banco
   (`rejectControlCharsInPath` no `setupApp`). `\0` em qualquer texto do corpo já validado → 400 (`ZodValidationPipe`; campo desconhecido é descartado
   antes).
-- `POST /api/invites/:code/join` `{ nickname, primaryPosition, avatar? }`: entra como `PLAYER`, nota 6 → 201 (sem
+- `POST /api/invites/:code/join` `{ nickname, primaryPosition, avatar? }`: entra como `PLAYER`, nota 6, **Avulso** → 201 (sem
   `avatar`, o `DEFAULT_AVATAR`: clientes antigos seguem valendo). Já é membro ativo → 200 com o grupo, sem duplicar nem
   mudar os dados. Inativo → 409 `{ code: 'MEMBERSHIP_INACTIVE', message }`. Apelido de outro ativo → 409
   `{ code: 'NICKNAME_TAKEN', message }`, nada criado; a checagem e a gravação ficam na mesma transação, com a linha do
@@ -1141,6 +1170,6 @@ Quem marca a presença e até quando: ver "Presença" acima.
 `VOTING` ou `CLOSED`, quem confirmou é decidido só pela `Attendance` (`confirmed: true`), mesmo que o membro tenha sido
 desativado depois; o histórico da pelada não muda. Em `SCHEDULED` e `TEAMS_PUBLISHED` (montagem; os times ainda podem
 voltar ao rascunho) o desativado continua fora dos confirmados. Vale para o `GET .../lineup` e para o resumo e o detalhe da rodada (`confirmedCount` e a lista "Vou"); a votação segue contando
-só ativos em "todos votaram" (regra própria) e os inativos continuam fora do ranking.
+só ativos em "todos votaram" (regra própria) e quem entra no ranking segue `rankingEligible`.
 **Evite:** usar `Attendance` sozinha como "jogou" (jogou = está no `TeamPlayer`; mas publicar e começar exigem
 confirmados = escalados, então na prática quem confirmou joga); o mesmo membro nos dois times.
