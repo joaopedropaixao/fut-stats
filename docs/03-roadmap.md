@@ -50,7 +50,7 @@ abaixo).
 | 15 ✅ | `producao` | Back | — | **Onda 6.** `main` no ar, Sentry, backup do banco e o despertador (webhook chamado de 30 em 30 minutos para a votação fechar no prazo). Depois, a release e **lançar para a pelada** |
 | 16 ✅ | `polimento-v1` | Front | — | **Onda 5, antes do `feed`.** Ajustes que vieram dos testes do dono (15 nov 2026): folga no orçamento do JS inicial (148,2 de 150 kB depois do pacote; o `feed` precisa de espaço), frase de impacto para "só 1 assistência" na carta do Craque (hoje cai em "JOGOU DEMAIS"), moldura bronze/prata/ouro (`cardTier`) na figurinha do ranking |
 | 17 ✅ | `ajustes-feedback` | Front | — | Ajustes do feedback dos admins e do dono (19 nov 2026), release v1.1: loading do Gerar times com aviso de servidor acordando, moldura de madeira do Perna de Pau, meta color-scheme para o Samsung Internet no modo escuro, aviso dos e-mails aceitos no login (docs), tela de servidor iniciando quando a API está dormindo, moldura "Lenda" dourada na carta do Craque (a faixa vira selo) |
-| 18 ✅ | `pacote-v1-2` | Par | — | Pacote de correções da v1.2 (feedback da pelada, 24 e 30 nov 2026): ranking com mínimo de 2 rodadas com nota, contagem dos times sem rolagem horizontal em 320 px, histórico e presença independem de "ativo" a partir do início do jogo, "Encerrar votação?" avisa quantos votaram. Spec: `docs/specs/pacote-v1-2.md` |
+| 18 ✅ | `pacote-v1-2` | Par | — | Pacote de correções da v1.2 (feedback da pelada, 24 e 30 nov 2026): contagem dos times sem rolagem horizontal em 320 px, histórico e presença independem de "ativo" a partir do início do jogo, "Encerrar votação?" avisa quantos votaram (o mínimo de 2 rodadas no ranking foi descartado: fica em 3). Spec: `docs/specs/pacote-v1-2.md` |
 
 ### Próximas prioridades (21 nov 2026)
 Entregues até aqui: as fatias 0 a 17, em <https://futstats-app.com.br>. Releases na `main`:
@@ -109,11 +109,8 @@ Cada release leva tag e release no GitHub. Ordem:
 ### Pacote `v1.2` (próximo release de melhorias, 21 nov 2026)
 Release pequeno, sem pressa: o que entra aqui só importa depois da pelada de 22 nov 2026. Itens decididos:
 
-- [x] **Ranking: mínimo de 2 rodadas com nota para classificar** (decisão do dono, 21 nov 2026; antes eram 3, resposta à P4 de
-  14 nov). É só a constante `DEFAULT_MIN_RATED_GAMES` do domínio (3 → 2), com os testes de `minRatedGames` e a regra do
-  ranking no `CONTEXT.md` atualizados no mesmo PR; o texto "Precisa de N rodadas com nota…" já vem do valor da API, e a
-  Tendência usa o mesmo mínimo. Sem migration. Não muda nada até a 3ª rodada encerrada (o mínimo já era
-  `min(alvo, rodadas encerradas)`: o ranking existe desde a 1ª rodada). Não mexe na nota do seletor (média das 5 últimas).
+- ~~**Ranking: mínimo de 2 rodadas com nota para classificar**~~ **Descartado pelo dono (30 nov 2026): fica em 3 rodadas.** Só mudaria
+  algo a partir da 3ª rodada encerrada (o mínimo já é `min(alvo, rodadas encerradas)`); `DEFAULT_MIN_RATED_GAMES` não foi alterada.
 - [x] **Rolagem horizontal em 320 px** na contagem "BRANCO 0 DE 7 · 0 DE 7 PRETO" (`lineup-status.tsx`): resolvida na
   fatia 18 `pacote-v1-2` (a contagem quebra em duas linhas quando não cabe).
 - [x] **Histórico não pode depender de "ativo"** (bug, feedback de 24 nov 2026; resolvido na fatia 18: a partir de `IN_PROGRESS` a presença vem só da `Attendance`): quem jogou uma rodada e depois foi

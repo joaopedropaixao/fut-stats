@@ -13,7 +13,8 @@
 ## Produto
 
 ### Objetivo
-Quatro ajustes saídos do feedback da primeira pelada com o app: o ranking classifica com 2 rodadas, a contagem
+Três ajustes saídos do feedback da primeira pelada com o app (o item 1, mínimo de 2 rodadas no ranking, foi
+descartado pelo dono em 30 nov): a contagem
 dos times não rola de lado em 320 px, o Histórico não muda quando alguém é desativado e o admin vê quantos votaram
 antes de encerrar a votação.
 
@@ -21,9 +22,8 @@ antes de encerrar a votação.
 Jogador (ranking, histórico, campo) e admin (montagem dos times, encerrar votação).
 
 ### Regras de domínio
-- **Item 1:** `DEFAULT_MIN_RATED_GAMES` passa de 3 para 2. Continua `minRatedGames = max(1, min(2, rodadas
-  encerradas))`; a Tendência usa o mesmo mínimo. Inativos seguem fora do ranking. A nota do seletor (média das 5
-  últimas) não muda ([CONTEXT.md › Regras do ranking](../../CONTEXT.md)).
+- **Item 1 (descartado, 30 nov 2026):** o dono manteve o mínimo de **3 rodadas** com nota (`DEFAULT_MIN_RATED_GAMES = 3`,
+  `minRatedGames = max(1, min(3, rodadas encerradas))`). Nada muda no ranking; inativos seguem fora.
 - **Item 3:** numa rodada em `IN_PROGRESS` ou depois (`POST_MATCH`, `VOTING`, `CLOSED`), quem confirmou presença
   é decidido só pela `Attendance` (`confirmed: true`), nunca por `Membership.active`. Em `SCHEDULED` e
   `TEAMS_PUBLISHED` (montagem; o admin ainda pode despublicar e mexer) o comportamento atual continua: desativado
@@ -37,9 +37,6 @@ Jogador (ranking, histórico, campo) e admin (montagem dos times, encerrar vota�
 
 | Id | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
-| C1 | grupo com 2 rodadas encerradas, jogador com nota em 2 | abre o ranking | ele tem posição; `minRatedGames = 2` | unitário + integração |
-| C2 | grupo com 3+ encerradas, jogador com nota em 1 | abre o ranking | sem posição, "Precisa de 2 rodadas com nota" | unitário |
-| C3 | grupo com 1 rodada encerrada | abre o ranking | `minRatedGames = 1` (sem mudança) | unitário |
 | C4 | rodada CLOSED, jogador escalado que confirmou | o admin desativa o jogador e alguém abre o lineup da rodada | ele continua confirmado (não aparece "Sem presença") | integração (reproduz o bug) |
 | C5 | rodada `IN_PROGRESS`, mesmo caso de C4 | abre o lineup | continua confirmado | integração |
 | C6 | rodada `SCHEDULED`, jogador confirmou e foi desativado | o admin abre a montagem | ele fica fora dos confirmados/não alocados (como hoje) | integração |
@@ -57,8 +54,7 @@ Sem mudança. O item 4 usa `VotingView.progress { voted, total }` que já existe
 Sem mudança. Sem migration.
 
 ### Domínio
-`DEFAULT_MIN_RATED_GAMES = 2` em `packages/domain/src/ranking/ranking.ts`; testes (`ranking.test.ts` e os de
-API/seed/web que dependam de 3) atualizados.
+Sem mudança (item 1 descartado; `DEFAULT_MIN_RATED_GAMES` segue em 3).
 
 ### API
 `apps/api/src/lineups/lineups.service.ts`: `confirmedMembers` passa a receber o status da rodada e só filtra
@@ -83,7 +79,7 @@ não vão e não responderam seguem só de ativos).
 - Mudar a nota do seletor.
 
 ## Perguntas respondidas pelo dono
-- Mínimo do ranking → 2 rodadas (24 nov).
+- Mínimo do ranking → 2 rodadas (24 nov); **revertido para 3 (30 nov)**, depois de explicado que o mínimo só difere a partir da 3ª rodada.
 - Inativos no ranking → continuam fora (30 nov).
 - Texto do aviso → "Só X de Y votaram. Encerrar mesmo assim?" (30 nov).
 
@@ -92,9 +88,6 @@ Volta 1 (30 nov 2026), **APROVADO**.
 
 | Cenário | Resultado | Evidência |
 |---|---|---|
-| C1 | ✅ | `ranking.test.ts` (C1, C1/C3); `ranking.spec.ts` C1: `minRatedGames = 2` |
-| C2 | ✅ | `ranking.test.ts` C2; texto "Precisa de 2 rodadas…" em `ranking-text.test.ts` |
-| C3 | ✅ | 1, 2, 3 e 10 rodadas encerradas → 1, 2, 2, 2 |
 | C4/C5 | ✅ | `lineups.spec.ts` (`it.each` CLOSED, IN_PROGRESS, POST_MATCH, VOTING); `rounds.spec.ts` (contagem e lista "Vou") |
 | C6 | ✅ | `lineups.spec.ts` (SCHEDULED e TEAMS_PUBLISHED); `rounds.spec.ts` |
 | C7 | ✅ | Playwright: sem rolagem em 320, 360 e 430 px; 360+ igual ao de antes; console limpo |
