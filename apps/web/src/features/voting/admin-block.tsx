@@ -8,6 +8,8 @@ import { Sheet } from '../../components/ui/sheet';
 type AdminBlockProps = {
   /** Quem ainda não votou (só o admin recebe). */
   pending: readonly VotingPlayer[] | null;
+  /** Quantos já votaram e quantos jogaram e seguem ativos (o `progress` da API): entra no aviso de encerrar. */
+  progress: { voted: number; total: number };
   /** Pode encerrar (admin e votação aberta). */
   canClose: boolean;
   onClose: () => void;
@@ -19,7 +21,7 @@ type AdminBlockProps = {
  * no grupo (o voto em si nunca aparece), e a tecla amarela "Encerrar votação" (é uma ação), que pede confirmação.
  * O bloco vem separado da ação de quem vota (rótulo ADMIN e um divisor), para as duas teclas amarelas não colarem.
  */
-export function AdminBlock({ pending, canClose, onClose, closing }: AdminBlockProps) {
+export function AdminBlock({ pending, progress, canClose, onClose, closing }: AdminBlockProps) {
   const [confirming, setConfirming] = useState(false);
   return (
     <section aria-label="Para o admin" className="animate-row-in mt-4 flex flex-col gap-4">
@@ -82,9 +84,29 @@ export function AdminBlock({ pending, canClose, onClose, closing }: AdminBlockPr
             </>
           )}
         >
-          <p>Os votos enviados até agora valem, e ninguém mais poderá votar nesta rodada.</p>
+          <CloseSummary voted={progress.voted} total={progress.total} />
         </Sheet>
       )}
     </section>
+  );
+}
+
+/**
+ * O texto da confirmação: com gente sem votar, diz quantos faltam ("Só 5 de 12 votaram. Encerrar mesmo assim?");
+ * com todos já tendo votado, só informa. Em seguida, o que o encerramento faz.
+ */
+export function CloseSummary({ voted, total }: { voted: number; total: number }) {
+  const everyone = voted >= total;
+  return (
+    <>
+      <p className="font-semibold text-text">
+        {everyone
+          ? total > 1
+            ? `Todos os ${total} votaram.`
+            : 'Todos votaram.'
+          : `Só ${voted} de ${total} votaram. Encerrar mesmo assim?`}
+      </p>
+      <p>Os votos enviados até agora valem, e ninguém mais poderá votar nesta rodada.</p>
+    </>
   );
 }

@@ -25,7 +25,7 @@ export function Reserves({ team, reserves, members, pickedId = null, onBox, meId
   if (boxes === 0) return null;
   return (
     <section aria-label={`Reservas do ${TEAM_LABELS[team]}`} className="flex flex-col gap-2">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <PixelText as="h2">{`Reservas do ${TEAM_LABELS[team]}`}</PixelText>
         {onBox && (
           <PixelText className="text-text-muted">{`${reserves.length} de ${RESERVE_BOXES}`}</PixelText>

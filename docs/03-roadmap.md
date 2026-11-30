@@ -50,6 +50,7 @@ abaixo).
 | 15 ✅ | `producao` | Back | — | **Onda 6.** `main` no ar, Sentry, backup do banco e o despertador (webhook chamado de 30 em 30 minutos para a votação fechar no prazo). Depois, a release e **lançar para a pelada** |
 | 16 ✅ | `polimento-v1` | Front | — | **Onda 5, antes do `feed`.** Ajustes que vieram dos testes do dono (15 nov 2026): folga no orçamento do JS inicial (148,2 de 150 kB depois do pacote; o `feed` precisa de espaço), frase de impacto para "só 1 assistência" na carta do Craque (hoje cai em "JOGOU DEMAIS"), moldura bronze/prata/ouro (`cardTier`) na figurinha do ranking |
 | 17 ✅ | `ajustes-feedback` | Front | — | Ajustes do feedback dos admins e do dono (19 nov 2026), release v1.1: loading do Gerar times com aviso de servidor acordando, moldura de madeira do Perna de Pau, meta color-scheme para o Samsung Internet no modo escuro, aviso dos e-mails aceitos no login (docs), tela de servidor iniciando quando a API está dormindo, moldura "Lenda" dourada na carta do Craque (a faixa vira selo) |
+| 18 ✅ | `pacote-v1-2` | Par | — | Pacote de correções da v1.2 (feedback da pelada, 24 e 30 nov 2026): contagem dos times sem rolagem horizontal em 320 px, histórico e presença independem de "ativo" a partir do início do jogo, "Encerrar votação?" avisa quantos votaram (o mínimo de 2 rodadas no ranking foi descartado: fica em 3). Spec: `docs/specs/pacote-v1-2.md` |
 
 ### Próximas prioridades (21 nov 2026)
 Entregues até aqui: as fatias 0 a 17, em <https://futstats-app.com.br>. Releases na `main`:
@@ -97,8 +98,8 @@ Cada release leva tag e release no GitHub. Ordem:
      O dono o moveu para o `dev`. Falta confirmar o host `Datasource` no log do deploy do staging e limpar no `prod` os
      grupos de teste criados por ele (jogador nunca é apagado: desativar, ou o procedimento manual de
      `docs/operacao/registro.md`).
-   - **Rolagem horizontal em 320 px** na contagem "BRANCO 0 DE 7 · 0 DE 7 PRETO" (`lineup-status.tsx`), achada pelo QA da
-     fatia 17 e deixada de fora dela: ajuste pequeno, vai no próximo pacote de correções.
+   - [x] **Rolagem horizontal em 320 px** na contagem "BRANCO 0 DE 7 · 0 DE 7 PRETO" (`lineup-status.tsx`): resolvida na
+     fatia 18 `pacote-v1-2`.
    - **Empate de dois Craques:** o resultado e o pacote foram conferidos só por simulação (o seed não tem rodada com
      empate). Olhar com atenção se acontecer.
 5. Depois do lançamento, em ordem de decisão do dono: os ajustes do feedback das primeiras rodadas; a "API sempre
@@ -108,13 +109,11 @@ Cada release leva tag e release no GitHub. Ordem:
 ### Pacote `v1.2` (próximo release de melhorias, 21 nov 2026)
 Release pequeno, sem pressa: o que entra aqui só importa depois da pelada de 22 nov 2026. Itens decididos:
 
-- **Ranking: mínimo de 2 rodadas com nota para classificar** (decisão do dono, 21 nov 2026; antes eram 3, resposta à P4 de
-  14 nov). É só a constante `DEFAULT_MIN_RATED_GAMES` do domínio (3 → 2), com os testes de `minRatedGames` e a regra do
-  ranking no `CONTEXT.md` atualizados no mesmo PR; o texto "Precisa de N rodadas com nota…" já vem do valor da API, e a
-  Tendência usa o mesmo mínimo. Sem migration. Não muda nada até a 3ª rodada encerrada (o mínimo já era
-  `min(alvo, rodadas encerradas)`: o ranking existe desde a 1ª rodada). Não mexe na nota do seletor (média das 5 últimas).
-- **Rolagem horizontal em 320 px** na contagem "BRANCO 0 DE 7 · 0 DE 7 PRETO" (`lineup-status.tsx`).
-- **Histórico não pode depender de "ativo"** (bug, feedback de 24 nov 2026): quem jogou uma rodada e depois foi
+- ~~**Ranking: mínimo de 2 rodadas com nota para classificar**~~ **Descartado pelo dono (30 nov 2026): fica em 3 rodadas.** Só mudaria
+  algo a partir da 3ª rodada encerrada (o mínimo já é `min(alvo, rodadas encerradas)`); `DEFAULT_MIN_RATED_GAMES` não foi alterada.
+- [x] **Rolagem horizontal em 320 px** na contagem "BRANCO 0 DE 7 · 0 DE 7 PRETO" (`lineup-status.tsx`): resolvida na
+  fatia 18 `pacote-v1-2` (a contagem quebra em duas linhas quando não cabe).
+- [x] **Histórico não pode depender de "ativo"** (bug, feedback de 24 nov 2026; resolvido na fatia 18: a partir de `IN_PROGRESS` a presença vem só da `Attendance`): quem jogou uma rodada e depois foi
   desativado aparece "Sem presença" no campo da partida antiga, porque `confirmedMembers` (`lineups.service.ts`) filtra
   `active: true`. Numa rodada encerrada, a presença vem só da `Attendance` (a escalação continua sendo a história).
   Teste que reproduz: jogador que jogou, foi desativado e continua com a presença na rodada antiga. Contorno até lá: o
@@ -126,7 +125,7 @@ Release pequeno, sem pressa: o que entra aqui só importa depois da pelada de 22
   explicação ajustados na tela. Precisa de desenho (o que aparece no card do Elenco e na edição) e do CONTEXT.md.
 - **Card de presença do Feed: separar Jogadores e Goleiros.** Hoje, quando os goleiros confirmam, os jogadores
   sobrepõem o ícone de goleiro. **A discutir** como fica o desenho (dois grupos no card?) antes de implementar.
-- **Encerrar votação com aviso do que falta** (incidente de 29 nov 2026: um admin encerrou sem querer com poucos votos):
+- [x] **Encerrar votação com aviso do que falta** (feito na fatia 18; incidente de 29 nov 2026: um admin encerrou sem querer com poucos votos):
   a confirmação "Encerrar votação?" (`admin-block.tsx`) passa a dizer "Só X de Y votaram. Encerrar mesmo assim?". Um
   botão de admin "Reabrir votação" (dentro de um prazo após fechar) fica como **decisão a tomar**: regras de quem pode,
   por quanto tempo, o que acontece com o pacote já aberto e com o aviso. Hoje se reabre à mão no banco (`registro.md`).
