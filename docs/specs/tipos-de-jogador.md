@@ -143,4 +143,17 @@ Ensaiar no banco `fut_stats_tipos_de_jogador` com o seed antes; nenhum outro ban
 - f) Elenco em 3 seções, Switch na seção Avulsos → sim. Álbum em 320, 360 e 430 px.
 
 ## QA
-<Preenchido no fim.>
+**Veredito: APROVADO na volta 2** (2 voltas; a volta 1 reprovou só o C25, rótulo "Mensalista" vazando do seletor na
+edição a 320 px, corrigido em `8792f47`; a volta 2 apontou só o texto do README do álbum, corrigido pelo TPL).
+
+| Id | Resultado | Evidência |
+|---|---|---|
+| C1–C2 | ✅ | `packages/domain/src/ranking/records.test.ts` |
+| C3 | ✅ | `apps/api/src/groups/player-types.spec.ts` + migration só com CREATE TYPE / ADD COLUMN, ensaiada no banco da equipe |
+| C4–C9 | ✅ | `apps/api/src/ranking/ranking-player-types.spec.ts` (inclui `inRanking` do Perfil) e conferido pela API |
+| C10–C17 | ✅ | `apps/api/src/groups/player-types.spec.ts` |
+| C18 | ✅ | `apps/api/src/push/notifications.spec.ts` (mensalista e avulso recebem, inativo não) |
+| C19–C24 | ✅ | Playwright (Elenco em 3 seções, menu ⋯ com Desfazer, edição, interruptor, aviso do avulso, Perfil com faixa "Avulso") |
+| C25 | ✅ (volta 2) | 320, 360, 390 e 430 px sem rolagem horizontal (barra escondida), sem sobreposição; console limpo |
+
+Testes: domain 534, shared 15, web 862, api 908. Álbum: [`docs/design/prints/tipos-de-jogador/`](../design/prints/tipos-de-jogador/README.md).
