@@ -189,7 +189,10 @@ model Group {
 /// Um usuário dentro de um grupo: papel e dados de jogador daquele grupo.
 model Membership {
   id                 String          @id @default(cuid())
-  userId             String
+  /// Nulo = convidado (sem conta). O vínculo grava o `userId` aqui mesmo, sem copiar nem fundir linhas.
+  userId             String?
+  /// Código do link de vínculo do convidado (`/vincular/:code`); some quando usado ou ao desativar.
+  claimCode          String?         @unique
   groupId            String
   role               Role            @default(PLAYER)
   nickname           String
@@ -213,7 +216,7 @@ model Membership {
   createdAt          DateTime        @default(now())
   updatedAt          DateTime        @updatedAt
 
-  user            User           @relation(fields: [userId], references: [id])
+  user            User?          @relation(fields: [userId], references: [id], onDelete: Restrict)
   group           Group          @relation(fields: [groupId], references: [id])
   attendances     Attendance[]
   teamPlayers     TeamPlayer[]
