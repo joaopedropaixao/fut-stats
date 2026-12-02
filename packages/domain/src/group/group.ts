@@ -141,3 +141,40 @@ export function nextAvailableSlug(base: string, taken: readonly string[]): strin
 export function validateJoinGroup(existing: { active: boolean } | null): JoinGroupError | null {
   return existing && !existing.active ? 'MEMBERSHIP_INACTIVE' : null;
 }
+
+/** Tudo o que prende uma membership a rodadas jogadas: escalação, votos (dados e recebidos), notas e lances. */
+export interface MembershipHistory {
+  teamPlayers: number;
+  votesCast: number;
+  votesReceived: number;
+  ratingsReceived: number;
+  matchEvents: number;
+}
+
+/** A membership tem alguma rodada jogada no histórico? */
+export function hasMembershipHistory(history: MembershipHistory): boolean {
+  return (
+    history.teamPlayers +
+      history.votesCast +
+      history.votesReceived +
+      history.ratingsReceived +
+      history.matchEvents >
+    0
+  );
+}
+
+/** O que fazer com quem usa o link de vínculo de um convidado. */
+export type GuestClaimOutcome = 'CLAIM' | 'RELEASE_EMPTY_THEN_CLAIM' | 'ALREADY_MEMBER';
+
+/**
+ * Quem usa o link já tem membership neste grupo? Sem ela → assume o convidado. Com ela **sem histórico** e sem
+ * ser admin → ela é desativada e solta a conta, e a conta assume o convidado. Com histórico (ou admin, para o
+ * grupo não ficar sem quem o administre) → `'ALREADY_MEMBER'`: fundir dois históricos é decisão do admin.
+ */
+export function guestClaimOutcome(
+  existing: { role: 'ADMIN' | 'PLAYER'; history: MembershipHistory } | null,
+): GuestClaimOutcome {
+  if (!existing) return 'CLAIM';
+  if (existing.role === 'ADMIN' || hasMembershipHistory(existing.history)) return 'ALREADY_MEMBER';
+  return 'RELEASE_EMPTY_THEN_CLAIM';
+}

@@ -5,6 +5,7 @@ import {
   hasInvalidCharacters,
   splitCharacters,
   GROUP_NAME_MAX_LENGTH,
+  guestClaimOutcome,
   nextAvailableSlug,
   NICKNAME_MAX_LENGTH,
   toSlug,
@@ -231,5 +232,35 @@ describe('splitCharacters', () => {
     expect(splitCharacters('e\u0301')).toHaveLength(1);
     expect(splitCharacters('👨‍👩‍👧👍🏽')).toHaveLength(2);
     expect(splitCharacters('')).toEqual([]);
+  });
+});
+
+describe('guestClaimOutcome', () => {
+  const empty = {
+    teamPlayers: 0,
+    votesCast: 0,
+    votesReceived: 0,
+    ratingsReceived: 0,
+    matchEvents: 0,
+  };
+
+  it('C16: sem membership no grupo, assume o convidado', () => {
+    expect(guestClaimOutcome(null)).toBe('CLAIM');
+  });
+
+  it('C17: membership sem nenhum histórico é solta e a conta assume', () => {
+    expect(guestClaimOutcome({ role: 'PLAYER', history: empty })).toBe('RELEASE_EMPTY_THEN_CLAIM');
+  });
+
+  it('C18: qualquer histórico bloqueia, um de cada vez', () => {
+    for (const key of Object.keys(empty) as (keyof typeof empty)[]) {
+      expect(guestClaimOutcome({ role: 'PLAYER', history: { ...empty, [key]: 1 } })).toBe(
+        'ALREADY_MEMBER',
+      );
+    }
+  });
+
+  it('admin sem histórico também não solta a membership', () => {
+    expect(guestClaimOutcome({ role: 'ADMIN', history: empty })).toBe('ALREADY_MEMBER');
   });
 });
