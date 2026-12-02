@@ -48,8 +48,8 @@ describe('isPlayerAvatar', () => {
   });
 
   it('C1: recusa bonequinho sem barba ou sem camiseta (as cinco escolhas são obrigatórias no domínio)', () => {
-    const { beard: _b, ...noBeard } = BASE;
-    const { shirt: _s, ...noShirt } = BASE;
+    const noBeard = { ...BASE, beard: undefined };
+    const noShirt = { ...BASE, shirt: undefined };
     expect(isPlayerAvatar(noBeard)).toBe(false);
     expect(isPlayerAvatar(noShirt)).toBe(false);
   });
