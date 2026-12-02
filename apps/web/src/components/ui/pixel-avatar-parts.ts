@@ -105,13 +105,27 @@ export function applyBeard(
 
 type PatternId = 'SOLID' | 'VSTRIPES' | 'VSTRIPES3' | 'HOOPS' | 'HOOPS3' | 'BAND' | 'SASH' | 'TRIM';
 
+/** Largura (em pixels) de cada listra em pé. */
+const STRIPE_WIDTH = 2;
+
+/**
+ * Qual listra em pé cai na coluna `x`, contando a partir do centro da grade (largura par): a listra do meio pega as
+ * duas colunas centrais e as outras têm `STRIPE_WIDTH` colunas, espelhadas. Assim as mangas saem simétricas (a
+ * coluna `x` e a `width - 1 - x` têm a mesma cor) e todas as listras têm a mesma largura. Contar pela coluna
+ * absoluta (`x % 2`) deixava um pixel de cor trocada num dos braços.
+ */
+function stripeFromCenter(x: number, width: number): number {
+  const fromCenter = Math.abs(2 * x - (width - 1));
+  return Math.floor((fromCenter + STRIPE_WIDTH) / (2 * STRIPE_WIDTH));
+}
+
 /** Padrão por (x, y) na área da camisa, devolve o índice da cor (0 a 2). `top` é a primeira linha de camisa. */
 const PATTERNS: Record<PatternId, (x: number, y: number, top: number, width: number) => number> = {
   SOLID: () => 0,
-  VSTRIPES: (x) => x % 2,
-  VSTRIPES3: (x) => x % 3,
-  HOOPS: (_x, y) => y % 2,
-  HOOPS3: (_x, y) => y % 3,
+  VSTRIPES: (x, _y, _top, width) => stripeFromCenter(x, width) % 2,
+  VSTRIPES3: (x, _y, _top, width) => stripeFromCenter(x, width) % 3,
+  HOOPS: (_x, y, top) => (y - top) % 2,
+  HOOPS3: (_x, y, top) => (y - top) % 3,
   BAND: (_x, y, top) => (y === top + 2 ? 1 : y === top + 3 ? 2 : 0),
   SASH: (x, y, top, width) =>
     Math.abs(x - (y - top) - Math.floor(width / 2) + 3) <= 0.6 * Math.max(1, Math.round(width / 8))

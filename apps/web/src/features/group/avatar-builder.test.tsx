@@ -27,13 +27,14 @@ describe('AvatarBuilder: barba e camiseta', () => {
     expect(out).not.toMatch(/Flamengo|Corinthians|Palmeiras/);
   });
 
-  it('C12: careca sem barba trava a cor ("Careca não tem cor"); com barba, a cor fica ativa', () => {
+  it('C12: careca sem barba trava a cor só com o cadeado (sem frase); com barba, a cor fica ativa', () => {
     const bald = html({ ...DEFAULT_AVATAR, hair: 'BALD' });
-    expect(bald).toContain('Careca não tem cor');
+    expect(bald).toContain('data-cadeado');
+    expect(bald).not.toContain('Careca não tem cor');
     expect(bald).toContain('aria-disabled="true"');
 
     const baldBeard = html({ ...DEFAULT_AVATAR, hair: 'BALD', beard: 'FULL' });
-    expect(baldBeard).not.toContain('Careca não tem cor');
+    expect(baldBeard).not.toContain('data-cadeado');
     expect(baldBeard).not.toContain('aria-disabled');
   });
 

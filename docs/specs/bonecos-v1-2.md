@@ -73,7 +73,7 @@ se a rota já aceita `avatar` dele). Nenhuma regra de permissão nova.
 | C9 | as 16 camisetas | desenho nos três tamanhos | o padrão (liso, listrado em pé, deitado, faixa, diagonal, gola) cobre só a camisa | unitário web |
 | C10 | boneco com camiseta pessoal | aparece numa tela de time (VS, campo, placar) | veste a camisa do time ("time vence pessoal") | unitário web |
 | C11 | jogador no Perfil → Editar perfil | escolhe barba e camiseta, salva | pré-visualização muda na hora; depois de salvar, Perfil, Ranking e Feed mostram o boneco novo; a escalação mostra a camisa do time | Playwright |
-| C12 | careca | escolhe barba | o controle de cor fica ativo ("Cor do cabelo e da barba"); sem barba, volta "Careca não tem cor" | Playwright |
+| C12 | careca | escolhe barba | o controle de cor fica ativo ("Cor do cabelo e da barba"); sem barba, a fileira de cor trava com o cadeado e as amostras apagadas, sem frase (ajuste do dono, 2 dez) | Playwright |
 | C13 | "Sortear" | toca | sorteia também barba e camiseta | unitário web |
 | C14 | 320 a 430 px | editor, Perfil, Ranking | sem rolagem horizontal (barra de rolagem escondida), console limpo | Playwright |
 

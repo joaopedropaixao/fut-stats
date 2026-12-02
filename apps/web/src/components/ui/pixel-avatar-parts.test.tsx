@@ -208,6 +208,74 @@ describe('C9: as 16 camisetas', () => {
   });
 });
 
+describe('C9: listras uniformes e mangas simétricas (o pixel a mais num braço não volta)', () => {
+  const STANDING = [
+    'BLACK_WHITE_STRIPES',
+    'GRENA_GREEN_WHITE',
+    'BLUE_BLACK_WHITE',
+    'RED_WHITE_STRIPES',
+    'BLUE_WHITE_STRIPES',
+    'GREEN_WHITE_STRIPES',
+  ] as const;
+  const LYING = ['RED_BLACK_HOOPS', 'RED_BLUE_WHITE_HOOPS'] as const;
+  /** Comprimento de cada sequência de valores iguais. */
+  const runs = (values: readonly string[]) =>
+    values.reduce<number[]>((acc, v, i) => {
+      if (i > 0 && v === values[i - 1]) acc[acc.length - 1]! += 1;
+      else acc.push(1);
+      return acc;
+    }, []);
+
+  it.each(GRIDS)(
+    '$name: toda camiseta, menos a faixa diagonal, é espelhada (manga esquerda = direita)',
+    ({ map }) => {
+      for (const hair of AVATAR_HAIRS) {
+        for (const shirt of AVATAR_SHIRTS.filter((s) => s !== 'BLACK_WHITE_SASH')) {
+          for (const row of map(mk({ hair, shirt }))) {
+            expect(row, `${hair} ${shirt}`).toBe([...row].reverse().join(''));
+          }
+        }
+      }
+    },
+  );
+
+  it.each(GRIDS)(
+    '$name: listras em pé com a cor só pela coluna e a mesma largura (2 px)',
+    ({ map }) => {
+      for (const shirt of STANDING) {
+        const rows = map(mk({ shirt }));
+        const byColumn = new Map<number, Set<string>>();
+        rows.forEach((row) =>
+          [...row].forEach((c, x) => {
+            if ('123'.includes(c)) byColumn.set(x, (byColumn.get(x) ?? new Set()).add(c));
+          }),
+        );
+        const columns = [...byColumn.keys()].sort((a, b) => a - b);
+        for (const x of columns) expect(byColumn.get(x)!.size, `${shirt} coluna ${x}`).toBe(1);
+        const lengths = runs(columns.map((x) => [...byColumn.get(x)!][0]!));
+        expect(lengths.length, shirt).toBeGreaterThanOrEqual(3);
+        // as das pontas podem ser cortadas pela borda; as de dentro têm a mesma largura
+        expect(new Set(lengths.slice(1, -1)), `${shirt} ${lengths.join(',')}`).toEqual(
+          new Set([2]),
+        );
+      }
+    },
+  );
+
+  it.each(GRIDS)(
+    '$name: listras deitadas com a cor só pela linha, alternando a cada linha',
+    ({ map }) => {
+      for (const shirt of LYING) {
+        const rows = map(mk({ shirt })).filter((r) => /[123]/.test(r));
+        const colors = rows.map((r) => new Set(r.replace(/[^123]/g, '')));
+        for (const c of colors) expect(c.size, shirt).toBe(1);
+        const lengths = runs(colors.map((c) => [...c][0]!));
+        expect(new Set(lengths), shirt).toEqual(new Set([1]));
+      }
+    },
+  );
+});
+
 describe('C10: a camisa do time vence a pessoal', () => {
   const personal = mk({ shirt: 'RED_BLACK_HOOPS', beard: 'FULL' });
   const neutral = { ...personal, shirt: 'NEUTRAL' } as const;

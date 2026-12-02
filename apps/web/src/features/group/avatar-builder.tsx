@@ -156,7 +156,7 @@ export function AvatarBuilder({ value, onChange, nickname }: AvatarBuilderProps)
         labelOf={(color) => AVATAR_HAIR_COLOR_LABELS[color]}
         onChange={(hairColor) => change({ ...value, hairColor })}
         disabled={noColor}
-        note={noColor ? 'Careca não tem cor' : undefined}
+        locked={noColor}
         render={(color) => <HairSwatch color={color} />}
       />
       <OptionRow
@@ -188,8 +188,8 @@ type OptionRowProps<T extends string> = {
   onChange: (option: T) => void;
   render: (option: T) => ReactNode;
   disabled?: boolean;
-  /** Por que a fileira está travada (texto, não só o apagado). */
-  note?: string;
+  /** Mostra o cadeado ao lado da legenda (a fileira travada, sem frase). */
+  locked?: boolean;
 };
 
 /** Uma fileira de opções 48 x 48 (quebra em duas linhas quando não cabe, nunca rola). Rádio nativo: as setas trocam. */
@@ -201,7 +201,7 @@ function OptionRow<T extends string>({
   onChange,
   render,
   disabled,
-  note,
+  locked,
 }: OptionRowProps<T>) {
   const id = useId();
   return (
@@ -210,10 +210,9 @@ function OptionRow<T extends string>({
         <PixelText wrap id={`${id}-legenda`} className="min-w-0 text-text-muted">
           {legend}
         </PixelText>
-        {note && (
-          <span className="flex items-center gap-1 text-caption text-text-muted">
+        {locked && (
+          <span data-cadeado className="flex items-center text-text-muted">
             <Icon name="lock" size={14} />
-            {note}
           </span>
         )}
       </div>
