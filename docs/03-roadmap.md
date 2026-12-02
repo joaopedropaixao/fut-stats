@@ -133,7 +133,7 @@ das primeiras peladas (24 nov e 30 nov 2026), mais as ideias do dono e dos jogad
   Proposta inicial (a validar com o dono): 0 a 3 "Dia pra esquecer", 3,5 a 5 "Ficou devendo", 5,5 a 6 "Jogou normal",
   6,5 a 7 "Fez o seu", 7,5 a 8 "Jogou bem", 8,5 a 9 "Jogou muito", 9,5 "Monstro", 10 "Lendário". Só texto, sem regra.
 - [x] **A2. Elenco mostra a nota atual** (dono, 24 nov 2026): hoje o Elenco mostra a `initialRating` e todos ficaram com 6 depois
-  da 1ª rodada. Passa a mostrar a **nota de referência** (a mesma do ranking, do seletor e da lista de presença). A
+  da 1ª rodada. Passa a mostrar a **nota de referência** (a mesma do seletor de times e da lista de presença: média das 5 últimas rodadas; o Ranking mostra a média de **todas** as rodadas, então as duas só batem para quem tem até 5 jogos). A
   `initialRating` continua como ponto de partida que completa as rodadas que faltam, editável pelo admin, com nome e
   explicação ajustados na tela. Precisa de desenho (card do Elenco e edição) e do `CONTEXT.md`.
 - [x] **A3. Card de presença do Feed: separar Jogadores e Goleiros.** Hoje, quando os goleiros confirmam, os jogadores sobrepõem o
@@ -188,7 +188,7 @@ os acessórios (E2).
   no Perfil. Regras em `CONTEXT.md` e [`specs/recordistas.md`](specs/recordistas.md).
 
 #### E. Mais personalização dos Bonecos (e gamificação)
-Dono, 30 nov 2026. Precisa de planejamento antes de virar fatia (mexe no contrato `avatar`, hoje com cor da pele e do cabelo):
+Dono, 30 nov 2026. Precisa de planejamento antes de virar fatia (mexe no contrato `avatar`, hoje com cor da pele, estilo e cor do cabelo, **colunas de `Membership`: logo precisa de migration**, e só entra com o `schema.prisma` livre):
 - **E1. Barba/bigode e camiseta de times** (a antiga ideia das "Camisetas no Perfil"): o jogador escolhe no **Perfil** a camiseta
   do seu bonequinho, com as cores clássicas dos times brasileiros. Nas telas em que a cor é a do **time** (VS, montagem, placar:
   Branco x Preto) a camiseta pessoal **não pode aparecer**, senão confunde os times. Perguntas: lista de cores (e se a
@@ -204,15 +204,34 @@ o gol, quem fez a assistência e mexe no placar. Hoje o jogador lança os própr
 todos. Perguntas: quem pode lançar e para quem; quem mexe no placar; como corrigir; como fica o registro de auditoria. Aproveita
 o canal SSE da `jogo-ao-vivo`, para todo mundo ver na hora. Alimenta o **D**.
 
-#### Ordem sugerida e equipes (30 nov 2026)
-Limite de **duas equipes ao mesmo tempo** (o plano de uso do dono é apertado) e **um dono do `schema.prisma` por vez**.
-1. **Onda 1 (já, sem migration, não se tocam):** equipe `ajustes-v1-2` (A1, A2, A3: votação, Elenco e Feed) e equipe `recordistas`
-   (D: Ranking). O desenho de A2, A3 e D passa pelo dono no Portão 1.
-2. **Onda 2 (migration, uma dona do schema):** **B** (tipos de jogador e fluxo de confirmação), com **E1** em paralelo se a
-   camiseta couber no `avatar` sem migration.
-3. **Onda 3:** **C** (convidados, depois do B, porque os dois mexem em `Membership`), **F** (placar ao vivo) e **E2**
-   (acessórios, depois de D e E1).
-4. **A4** (reabrir votação) entra quando o dono decidir as regras. O release é do orquestrador, com o ok do dono.
+#### Estado e próximos passos (2 dez 2026)
+Limite de **duas equipes ao mesmo tempo** (o plano de uso do dono é apertado: já bateu o teto duas vezes) e **um dono do
+`schema.prisma` por vez**. Tudo abaixo está na `develop` (staging); a `main` e a produção seguem na `v1.1.0`.
+
+**Entregue na `develop`:** fatia 18 (#92), onda 1 (#94 `ajustes-v1-2`, #95 `recordistas`) e a parte 1 da onda 2 (#96
+`tipos-de-jogador`, com migration aditiva `20261130230732_tipos_de_jogador`).
+
+**Candidatos à próxima implementação** (o dono escolhe; a ordem abaixo é a recomendação do orquestrador):
+
+| # | Item | Migration | Tamanho | Por que agora / dependências |
+|---|---|---|---|---|
+| 1 | **C. Convidados** ("Adicionar convidado" na montagem dos times, com vínculo posterior ao login) | sim (`Membership` sem conta) | grande | Acaba com os quebra-galhos das rodadas 1 e 2. Depende de B parte 1 (já feita). Dona do schema. |
+| 2 | **A4. Reabrir votação** (admin, por um prazo depois de fechar) | pequena (um valor novo no registro de auditoria) | pequeno | Evita repetir o incidente de 29 nov sem mexer no banco à mão. Falta o dono decidir: quem, por quanto tempo, o que acontece com o pacote e o aviso. |
+| 3 | **B parte 2: confirmação por tipo** (fatia 22) | sim (configuração no grupo) | médio | Prioridade dos mensalistas até X e abertura para avulsos e convidados em X, configuráveis pelo admin. Melhor depois do C, porque o convidado entra no fluxo. |
+| 4 | **F. Gols, assistências e placar ao vivo** | provavelmente não | grande | Os admins pediram; muitas regras de produto (quem lança, quem mexe no placar). Pode rodar junto de uma fatia com migration. |
+| 5 | **E1. Barba/bigode e camiseta de times** | sim (enums do boneco em `Membership`) | médio | Só depois do schema livre; precisa de arte em pixel e de escolhas do dono. |
+| 6 | **E2. Acessórios e gamificação** | sim (conquistas) | grande | Depois de E1 e D (já feito). |
+
+Pares que cabem juntos nas duas vagas: **C + F** (só C mexe no schema), ou **A4 + F**. Não cabem juntos: dois itens com migration
+(C, #22, E1, E2, A4).
+
+**Antes do release da `v1.2` para a `main` (checklist do orquestrador, com o ok do dono):**
+- A migration `tipos_de_jogador` é aditiva: **todos os membros atuais viram Mensalista** e o ranking não muda. Depois do deploy, o
+  dono ajusta no Elenco quem é **Avulso** (quem joga de vez em quando). Quem hoje está Inativo e for reativado sem trocar o tipo
+  **entra no ranking**.
+- Backup manual do banco de produção antes do deploy (workflow "Backup do banco").
+- Conferir o uso do mês nos painéis do Render, do Neon e da Vercel (ver o item "Monitorar os limites" abaixo).
+- PR de sincronização (`main` para `develop`), PR `develop` para `main`, merge com o ok do dono e `gh release create v1.2.0`.
 
 ### Depois do lançamento: ideias aprovadas pelo dono
 Ainda sem spec nem ordem. Entram na trilha depois do feedback das primeiras rodadas.
@@ -226,6 +245,7 @@ Ainda sem spec nem ordem. Entram na trilha depois do feedback das primeiras roda
 | API sempre acordada | Um serviço externo gratuito chama o `/api/health` de produção de 14 em 14 minutos, para o Render não dormir (hoje o primeiro acesso depois de 15 min parado leva ~48 s). Custo: ~720 das 750 h/mês gratuitas do Render, somadas por conta; o staging ficaria sem ping | Dono, 19 nov 2026 |
 | Outros jeitos de entrar | Login por link no e-mail ou por outro provedor além do Google | Dono, 19 nov 2026 |
 | Camisetas no Perfil | Passou para o pacote `v1.2` (item **E1**, junto com barba/bigode e acessórios) | Dono, 21 nov 2026 |
+| Monitorar os limites dos serviços grátis | Passo a passo em `docs/operacao/` para ver o uso do Render (750 h/mês por workspace, e o app cai se acabar), do Neon (100 CU-horas e 1 GB por projeto; `prod` e `dev` dividem a cota) e da Vercel, e um lembrete mensal. Se a produção chegar perto das 750 h, passar só a API de produção para o plano pago do Render | Dono, 1 dez 2026 |
 
 Limite de três equipes ao mesmo tempo, somando Claude e Codex; cada orquestrador cuida das equipes que lançou e
 os avisos entre equipes vão no quadro (`.claude/scripts/quadro.sh`).
