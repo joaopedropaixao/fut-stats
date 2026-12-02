@@ -402,7 +402,7 @@ e quando a votação fecha sozinha.
 - **Placar:** só admin, ao finalizar o jogo (`IN_PROGRESS`) e na Resenha (`POST_MATCH`); congela ao abrir a votação. **Nunca
   é barrado pelos lances**: o admin pode baixá-lo abaixo dos gols já lançados, e a abertura da votação acusa
   `GOALS_MISMATCH` até ele (ou os lances) acertar.
-- **Votação:** fecha sozinha quando todos que jogaram votaram (`ALL_VOTED`, tem prioridade; com `playedIds`
+- **Votação:** fecha sozinha quando todos os votantes esperados votaram (`expectedVoters`: jogou, ativo e com conta; `ALL_VOTED`, tem prioridade; com `voterIds`
   vazio não vale, só o prazo fecha) ou quando o prazo expira (`DEADLINE_PASSED`, a partir do instante
   `openedAt + deadlineHours`). Votar é opcional: sem votos, fecha no
   prazo. Voto de quem não jogou ou repetido não conta. O admin pode encerrar antes: basta a transição para `CLOSED`.
@@ -494,8 +494,11 @@ resultado (Craque, Perna de Pau e a nota de cada um). As regras de cada passo j�
 **Regras da votação (decisões do dono, 14 nov 2026):**
 - **Prazo: 24 horas** (`Group.votingDeadlineHours`), contadas de `Round.votingOpenedAt`; por grupo no banco, sem tela
   para mudar. A migration trocou 48 por 24 nos grupos que existiam.
-- **"Todos votaram" conta só quem ainda está ativo.** Quem jogou e foi desativado continua **recebendo** nota (todo
-  `TeamPlayer` precisa ser avaliado por quem vota), mas não segura a votação aberta.
+- **"Todos votaram" conta só quem ainda está ativo e tem conta.** Quem jogou e foi desativado continua **recebendo**
+  nota (todo `TeamPlayer` precisa ser avaliado por quem vota), mas não segura a votação aberta. O **convidado** (sem
+  conta, ver "Convidado") também é votado e não vota: a função pura `expectedVoters(players: { id, active,
+  hasAccount }[])` devolve os votantes esperados (`VotingState.voterIds`), e é a base do "X de Y votaram"
+  (`progress.total`), do "falta votar" do admin e do `ALL_VOTED`.
 - **Anonimato:** nenhuma rota devolve voto de outra pessoa, nem para o admin. Todos veem a contagem
   ("9 de 16 já votaram"); o **admin** vê também **quem falta votar** (nunca o voto).
 - **Apuração gravada ao fechar:** no mesmo passo que leva a rodada a `CLOSED`, a API grava em cada `TeamPlayer` a nota
@@ -721,6 +724,35 @@ qualquer um.
 **Não faz:** o tipo não muda presença, times, votação, notas, resenha nem push (avulso joga e recebe como hoje). A
 prioridade dos mensalistas na lista de presença é a fatia #22 `confirmacao-por-tipo` (📋).
 **Evite:** usar `active` para dizer "avulso"; filtrar o ranking fora de `rankingEligible`; deixar o jogador mudar o tipo.
+
+### Convidado: `Membership` sem conta (`userId` nulo) 🚧
+**O que é:** o jogador de última hora (goleiro ou linha) que o admin adiciona na montagem dos times, sem login (dono,
+2 dez 2026; spec `docs/specs/convidados.md`). É uma `Membership` com `userId` nulo (`Membership.userId String?`,
+`claimCode String? @unique`); no contrato, `guest: boolean` (`memberSchema`, `attendanceMemberSchema`,
+`votingPlayerSchema`) para o selo CONVIDADO. Nasce **Avulso** (`CASUAL`), ativo, `PLAYER`, boneco padrão,
+`isHiredGoalkeeper = false`; apelido único entre os ativos como todo membro.
+- **Pode:** ser confirmado em qualquer rodada pela presença que já existe (só o admin marca), ser escalado (inclusive
+  no gol), ter nota inicial no equilíbrio, jogar, fazer gol e assistência, **receber** nota, Craque e Perna de Pau,
+  aparecer no resultado, no histórico, no perfil e (como todo Avulso) no ranking só com `casualsInRanking` ligado.
+  Edição (apelido, posições, nota, desativar) vale como a de todo membro.
+- **Não pode:** entrar no app, **votar**, receber push, escrever, reagir ou comentar no Feed. Enquanto é convidado o tipo
+  é fixo em Avulso (`PATCH` mudando `playerType`: 409 `GUEST_TYPE_FIXED`). Não conta no "X de Y votaram", na lista
+  "falta votar" nem no `ALL_VOTED` (`expectedVoters`), e, sem presença marcada, não entra em "não responderam".
+- **Criar:** `POST /groups/:groupId/rounds/:roundId/guests` (admin; `createGuestSchema`: apelido, posição, nota) cria a
+  membership e a presença confirmada numa transação (`lockGroup` + `assertNicknameFree`). Vale com a rodada `SCHEDULED`
+  ou `TEAMS_PUBLISHED` (sem despublicar: ele entra confirmado e disponível para escalar); de `IN_PROGRESS` em diante,
+  409 `ATTENDANCE_CLOSED`, o mesmo da presença fechada.
+- **Vínculo:** o admin gera `POST .../members/:membershipId/claim-link` (`{ code }`; gerar de novo troca o código; 409
+  `NOT_A_GUEST` para quem tem conta, 409 `MEMBERSHIP_INACTIVE` para inativo). Quem abre `/vincular/:code` logado vê a
+  prévia (`GET /guest-claims/:code`: pelada, apelido, posição) e confirma (`POST`): a conta grava o `userId` **na mesma
+  membership** (sem copiar nem fundir; o histórico fica) e o código é apagado (de uso único; desativar o convidado também
+  o apaga). Se a conta já tinha membership no grupo **sem nenhuma rodada jogada** (sem `TeamPlayer`, voto dado ou
+  recebido, nota, lance; `guestClaimOutcome` no domain), ela fica inativa e solta a conta (`userId` nulo) e a conta assume
+  o convidado; com histórico, 409 `ALREADY_MEMBER`. **Admin** também recebe `ALREADY_MEMBER` (decisão do back: soltar a
+  membership dele podia deixar o grupo sem admin). Código inválido ou usado: 404. Depois do vínculo é um Avulso comum.
+**Não faz:** foto, telefone, push/WhatsApp do link, fundir duas contas com histórico (fora do escopo).
+**Evite:** supor `membership.userId` não nulo (auth, push e votação tratam o convidado); contar convidado como votante;
+dar push a quem não tem conta.
 
 ### Ranking pela nota: `rankByRating` 🚧
 **O que é:** o ranking do grupo e a nota que o seletor usa (`packages/domain/src/ranking/`). Só conta rodada

@@ -87,6 +87,9 @@ Schemas em `packages/shared/src/group.ts` (e `round.ts` se a rota de rodada pedi
   409 `GUEST_TYPE_FIXED`; o resto da edição (apelido, posições, nota, desativar) vale como para todo membro.
 - A presença do convidado usa a rota que já existe `PUT /groups/:groupId/rounds/:roundId/attendances/:membershipId`.
   Na visão da rodada, convidado sem presença marcada **não** entra em "não responderam".
+- Decisões do back (2 dez 2026): quem usa o link sendo **admin** do grupo recebe 409 `ALREADY_MEMBER` mesmo sem histórico
+  (soltar a membership dele podia deixar o grupo sem admin). A resposta de `POST /guest-claims/:code` é 200. O 409 de
+  rodada fechada na criação do convidado traz o `code` `ATTENDANCE_CLOSED`.
 - Link no front: `/vincular/:code` (área de entrar; pede login antes, como o convite).
 
 ### Banco (`schema.prisma`)
