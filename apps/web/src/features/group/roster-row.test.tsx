@@ -11,6 +11,7 @@ const member: RosterMember = {
   primaryPosition: 'FORWARD',
   secondaryPositions: [],
   isHiredGoalkeeper: false,
+  guest: false,
   avatar: { skin: 'TAN', hair: 'SHORT', hairColor: 'BLACK', beard: 'NONE', shirt: 'NEUTRAL' },
   initialRating: 7.5,
   referenceRating: 6.5,

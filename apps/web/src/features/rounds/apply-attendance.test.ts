@@ -9,6 +9,7 @@ const member = (id: string, nickname: string): AttendanceMember => ({
   avatar: { skin: 'TAN', hair: 'SHORT', hairColor: 'BLACK', beard: 'NONE', shirt: 'NEUTRAL' },
   primaryPosition: 'MIDFIELDER',
   isHiredGoalkeeper: false,
+  guest: false,
   respondedAt: null,
   rating: 6,
   rank: 1,

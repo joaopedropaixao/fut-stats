@@ -619,6 +619,7 @@ describe('grupos e convite: casos de borda', () => {
         primaryPosition: 'MIDFIELDER',
         secondaryPositions: ['WINGER', 'FORWARD'],
         isHiredGoalkeeper: true,
+        guest: false,
         avatar: DEFAULT_AVATAR,
       });
       expect(JSON.stringify(res.body)).not.toContain(viewer.email);
@@ -633,7 +634,7 @@ describe('grupos e convite: casos de borda', () => {
         ids.push(m.id);
       }
       const viewer = (await t.prisma.membership.findUniqueOrThrow({ where: { id: ids[0] } }))
-        .userId;
+        .userId!;
 
       const first = await request(server())
         .get(`/api/groups/${group.id}/members`)

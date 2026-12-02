@@ -202,6 +202,7 @@ export class RoundsService {
         ...AVATAR_SELECT,
         primaryPosition: true,
         isHiredGoalkeeper: true,
+        userId: true,
         attendances: { where: { roundId }, select: { confirmed: true, updatedAt: true } },
       },
       orderBy: [{ nickname: 'asc' }, { createdAt: 'asc' }],
@@ -215,6 +216,7 @@ export class RoundsService {
     for (const {
       id,
       attendances,
+      userId,
       avatarSkin,
       avatarHair,
       avatarHairColor,
@@ -223,10 +225,14 @@ export class RoundsService {
       ...member
     } of members) {
       const answer = attendances[0]?.confirmed ?? null;
+      const guest = userId === null;
+      // Convidado não responde (não tem conta): sem presença marcada, não entra em "não responderam".
+      if (guest && answer === null) continue;
       if (id === membership.id) myAttendance = answer;
       const item: AttendanceMember = {
         membershipId: id,
         ...member,
+        guest,
         avatar: toAvatar({ avatarSkin, avatarHair, avatarHairColor, avatarBeard, avatarShirt }),
         respondedAt: attendances[0]?.updatedAt.toISOString() ?? null,
         rating: ratings.get(id)!,

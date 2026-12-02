@@ -662,7 +662,7 @@ describe('seed de desenvolvimento', () => {
       for (const round of [rounds[0]!, rounds.at(-1)!]) {
         const response = await request(t.app.getHttpServer())
           .get(`/api/groups/${admin.groupId}/rounds/${round.id}/log`)
-          .set('Cookie', loginAs(t, admin.userId));
+          .set('Cookie', loginAs(t, admin.userId!));
         expect(response.status).toBe(200);
         expect(response.body).toEqual([]);
       }

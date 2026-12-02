@@ -175,6 +175,7 @@ describe('grupos e convite', () => {
         primaryPosition: 'MIDFIELDER',
         secondaryPositions: [],
         isHiredGoalkeeper: false,
+        guest: false,
         avatar: DEFAULT_AVATAR,
       });
       expect(res.body[0]).not.toHaveProperty('initialRating');

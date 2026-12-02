@@ -11,6 +11,7 @@ const member = (id: string, patch: Partial<RosterMember> = {}): RosterMember => 
   primaryPosition: 'DEFENDER',
   secondaryPositions: [],
   isHiredGoalkeeper: false,
+  guest: false,
   avatar: DEFAULT_AVATAR,
   initialRating: 6,
   referenceRating: 6,

@@ -21,6 +21,7 @@ import {
 import {
   JOIN_GROUP_ERROR_LABELS,
   MEMBER_ADMIN_CHANGE_ERROR_LABELS,
+  GUEST_TYPE_FIXED_LABEL,
   NICKNAME_TAKEN_LABEL,
   NOT_OWN_PROFILE_LABEL,
   PLAYER_POSITIONS_ERROR_LABELS,
@@ -55,8 +56,9 @@ const GROUP_WITH_COUNT = {
 } as const;
 
 /** O que o Member (e a resposta do grupo, que traz "quem sou eu") precisa da participação. */
-const MEMBER_SELECT = {
+export const MEMBER_SELECT = {
   id: true,
+  userId: true,
   nickname: true,
   photoUrl: true,
   role: true,
@@ -67,7 +69,7 @@ const MEMBER_SELECT = {
 } as const;
 
 /** Mais o que só o admin vê no Elenco. */
-const ROSTER_SELECT = {
+export const ROSTER_SELECT = {
   ...MEMBER_SELECT,
   initialRating: true,
   active: true,
@@ -254,6 +256,18 @@ export class GroupsService {
         });
       }
 
+      // Convidado (sem conta) é sempre Avulso até o vínculo; repetir o valor de agora não é mudança.
+      if (
+        target.userId === null &&
+        input.playerType !== undefined &&
+        input.playerType !== target.playerType
+      ) {
+        throw new ConflictException({
+          code: 'GUEST_TYPE_FIXED',
+          message: GUEST_TYPE_FIXED_LABEL,
+        });
+      }
+
       // Repetir o valor de agora não é mudança (a tela do admin manda o formulário todo).
       const [selfChange] = validateMemberAdminChange(actor.id, target.id, {
         role: input.role !== target.role ? input.role : undefined,
@@ -306,6 +320,8 @@ export class GroupsService {
           isHiredGoalkeeper: input.isHiredGoalkeeper,
           role: input.role,
           active: input.active,
+          // Desativar apaga o código do link de vínculo (o convidado desativado não volta por ele).
+          ...(input.active === false ? { claimCode: null } : {}),
           playerType: input.playerType,
           ...(input.avatar ? fromAvatar(input.avatar) : {}),
         },
@@ -410,19 +426,19 @@ export class GroupsService {
 }
 
 /** Defesa em profundidade: a rota já exige `@GroupRole('ADMIN')`, mas o service não confia só nela. */
-function assertAdmin(membership: GroupMembership): void {
+export function assertAdmin(membership: GroupMembership): void {
   if (membership.role !== 'ADMIN') throw new ForbiddenException();
 }
 
 /** Trava a linha do grupo até o fim da transação: quem chega depois espera e vê o que o primeiro gravou. */
-async function lockGroup(tx: Tx, groupId: string): Promise<void> {
+export async function lockGroup(tx: Tx, groupId: string): Promise<void> {
   const locked = await tx.$queryRaw<{ locked: number }[]>`
     SELECT 1 AS locked FROM "Group" WHERE id = ${groupId} FOR UPDATE`;
   if (locked.length === 0) throw new NotFoundException();
 }
 
 /** Outro membro **ativo** do grupo já usa o apelido (ignora maiúscula e acento)? → 409 `NICKNAME_TAKEN`. */
-async function assertNicknameFree(
+export async function assertNicknameFree(
   tx: Tx,
   groupId: string,
   nickname: string,
@@ -455,10 +471,11 @@ function toMember(row: MemberRow): Member {
     secondaryPositions: row.secondaryPositions,
     isHiredGoalkeeper: row.isHiredGoalkeeper,
     avatar: toAvatar(row),
+    guest: row.userId === null,
   };
 }
 
-function toRosterMember(row: RosterRow, referenceRating: number): RosterMember {
+export function toRosterMember(row: RosterRow, referenceRating: number): RosterMember {
   return {
     ...toMember(row),
     initialRating: row.initialRating,

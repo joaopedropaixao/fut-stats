@@ -17,6 +17,7 @@ export function player(id: string, nickname: string, score: number | null, rank 
     ownGoals: 0,
     isMvp: false,
     isFlop: false,
+    guest: false,
   };
 }
 

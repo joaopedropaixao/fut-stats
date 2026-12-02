@@ -38,7 +38,7 @@ describe('bonequinho nas telas da rodada', () => {
     const avatars = new Map<string, PlayerAvatar>(memberships.map((m) => [m.id, toAvatar(m)]));
     // um jogador comum: o bonequinho aparece para qualquer membro, não só para o admin
     const player = memberships.find((m) => m.role === 'PLAYER')!;
-    const cookie = loginAs(t, player.userId);
+    const cookie = loginAs(t, player.userId!);
     const base = `/api/groups/${group.id}/rounds/${round.id}`;
     return { avatars, cookie, base };
   }

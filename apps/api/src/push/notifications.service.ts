@@ -112,7 +112,10 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
         actorId,
       }),
     );
-    const userIds = members.filter((m) => recipientIds.has(m.id)).map((m) => m.userId);
+    // Convidado (sem conta) nunca recebe push.
+    const userIds = members.flatMap((m) =>
+      m.userId !== null && recipientIds.has(m.id) ? [m.userId] : [],
+    );
     if (userIds.length === 0) return;
 
     const subscriptions = await this.prisma.pushSubscription.findMany({
