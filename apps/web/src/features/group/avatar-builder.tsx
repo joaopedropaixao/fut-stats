@@ -206,8 +206,8 @@ function OptionRow<T extends string>({
   const id = useId();
   return (
     <div className="flex flex-col gap-2 px-1">
-      <div className="flex items-center justify-between gap-2">
-        <PixelText id={`${id}-legenda`} className="text-text-muted">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+        <PixelText wrap id={`${id}-legenda`} className="min-w-0 text-text-muted">
           {legend}
         </PixelText>
         {note && (
