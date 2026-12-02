@@ -146,4 +146,24 @@ com algumas barbas e camisetas variadas.
 - Portão 2: álbum com catálogo de barbas e camisetas, editor, telas onde vale a pessoal e onde vence a do time; versão testável na tela em 320, 360 e 430 px.
 
 ## QA
-<Preenchido no fim.>
+Uma volta, **VEREDITO: APROVADO** (2 dez 2026). Álbum: `docs/design/prints/bonecos-v1-2/README.md`.
+
+| Cenário | Teste | Resultado | Evidência |
+|---|---|---|---|
+| C1 | unitário | ✅ | `packages/domain/src/group/avatar.test.ts`; `apps/api/src/prisma/domain-enums.spec.ts` |
+| C2 | integração | ✅ | `apps/api/src/groups/avatar-bonecos.spec.ts`; SQL só `CREATE TYPE` + `ADD COLUMN ... NOT NULL DEFAULT` |
+| C3 | integração + tela | ✅ | `avatar-bonecos.spec.ts` (PATCH próprio e do admin; roster, ranking, feed, rodada, `/me`) |
+| C4 | integração | ✅ | `avatar-bonecos.spec.ts` |
+| C5 | integração + ao vivo | ✅ | `avatar-bonecos.spec.ts`; `FLAMENGO`/`BEARD_X` → 400 |
+| C6 | integração | ✅ | `avatar-bonecos.spec.ts` (403/404, nada muda) |
+| C7 | unitário web | ✅ | `apps/web/src/components/ui/pixel-avatar-parts.test.tsx` (mapas e paletas iguais aos de antes) |
+| C8 | unitário web | ✅ | `pixel-avatar-parts.test.tsx` |
+| C9 | unitário web | ✅ | `pixel-avatar-parts.test.tsx` |
+| C10 | unitário web + tela | ✅ | `pixel-avatar-parts.test.tsx`, `features/rounds/member-avatar.test.tsx`; Times/Montagem sem cor pessoal |
+| C11 | Playwright | ✅ | editar, salvar; Perfil, Ranking, Elenco com o boneco novo; escalação com a camisa do time |
+| C12 | Playwright + unitário | ✅ | `features/group/avatar-builder.test.tsx` |
+| C13 | unitário web | ✅ | `apps/web/src/lib/avatar.test.ts` |
+| C14 | Playwright | ✅ | 320, 360, 375, 390, 430 e 1280 px sem rolagem horizontal; console limpo |
+
+Anterior à fatia (registro): na montagem a 320 px, "LUQUINHA" corta no card de reserva e a área de toque de um
+jogador encosta na vaga vazia do campo.
