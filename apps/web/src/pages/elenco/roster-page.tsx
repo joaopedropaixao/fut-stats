@@ -1,19 +1,25 @@
-import { NICKNAME_TAKEN_LABEL, type RosterMember } from '@fut-stats/shared';
+import { NICKNAME_TAKEN_LABEL, type RosterMember, type UpdateMemberInput } from '@fut-stats/shared';
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router';
 import { Button } from '../../components/ui/button';
 import { PixelText } from '../../components/ui/pixel-text';
 import { Sheet } from '../../components/ui/sheet';
+import { Switch } from '../../components/ui/switch';
 import { EmptyState, ErrorState, SkeletonList } from '../../components/ui/states';
 import { useFlashNotice } from '../../features/group/flash';
-import { useChangeRosterMember, useRoster } from '../../features/group/members';
+import {
+  useChangeRosterMember,
+  useGroupSettings,
+  useRoster,
+  useUpdateGroupSettings,
+} from '../../features/group/members';
 import { RosterRow } from '../../features/group/roster-row';
 import { splitRoster } from '../../features/group/roster-state';
 import { useCurrentGroup } from '../../features/group/use-current-group';
 import { ApiError, apiErrorMessage } from '../../lib/api';
 import { RouteButton } from '../../features/rounds/route-button';
 
-/** `/elenco`: o admin vê todos os membros (ativos e inativos) e age pelo menu ⋯ de cada linha. */
+/** `/elenco`: o admin vê todos os membros (mensalistas, avulsos e inativos) e age pelo menu ⋯ de cada linha. */
 export function RosterPage() {
   const { group } = useCurrentGroup();
   if (!group) return null;
@@ -22,9 +28,13 @@ export function RosterPage() {
   return <Roster groupId={group.id} myMembershipId={group.membershipId} />;
 }
 
+type Change = Pick<UpdateMemberInput, 'role' | 'active' | 'playerType'>;
+
 function Roster({ groupId, myMembershipId }: { groupId: string; myMembershipId: string }) {
   const roster = useRoster(groupId);
   const change = useChangeRosterMember(groupId);
+  const settings = useGroupSettings(groupId);
+  const updateSettings = useUpdateGroupSettings(groupId);
   const notice = useFlashNotice();
   const navigate = useNavigate();
   const [removing, setRemoving] = useState<RosterMember | null>(null);
@@ -32,12 +42,7 @@ function Roster({ groupId, myMembershipId }: { groupId: string; myMembershipId: 
   const edit = (member: RosterMember) => void navigate(`/elenco/${member.id}`);
 
   /** Aplica a mudança na hora; o aviso fala o que aconteceu (com Desfazer) ou por que não deu. */
-  async function apply(
-    member: RosterMember,
-    patch: { role?: 'ADMIN' | 'PLAYER'; active?: boolean },
-    title: string,
-    undo?: { role?: 'ADMIN' | 'PLAYER'; active?: boolean },
-  ) {
+  async function apply(member: RosterMember, patch: Change, title: string, undo?: Change) {
     try {
       await change.mutateAsync({ membershipId: member.id, change: patch });
       notice.show({
@@ -70,7 +75,29 @@ function Roster({ groupId, myMembershipId }: { groupId: string; myMembershipId: 
   }
 
   const { data } = roster;
-  const { active, inactive } = data ? splitRoster(data) : { active: [], inactive: [] };
+  const { monthly, casual, inactive } = data
+    ? splitRoster(data)
+    : { monthly: [], casual: [], inactive: [] };
+
+  /** O interruptor do grupo: grava na hora; o erro vira aviso e o botão volta ao que a API guardou. */
+  function toggleCasualsInRanking(next: boolean) {
+    updateSettings.mutate(
+      { casualsInRanking: next },
+      {
+        onSuccess: () =>
+          notice.show({
+            kind: 'success',
+            title: next ? 'Avulsos entram no ranking' : 'Avulsos saem do ranking',
+          }),
+        onError: (error) =>
+          notice.show({
+            kind: 'error',
+            title: 'Não deu certo',
+            message: apiErrorMessage(error, 'Confira a internet e tente de novo.'),
+          }),
+      },
+    );
+  }
 
   const rows = (members: RosterMember[]) => (
     <ul className="flex flex-col bg-surface shadow-card">
@@ -87,6 +114,20 @@ function Roster({ groupId, myMembershipId }: { groupId: string; myMembershipId: 
                 })
               : void apply(member, { role: 'ADMIN' }, `${member.nickname} agora é admin`, {
                   role: 'PLAYER',
+                })
+          }
+          onTogglePlayerType={() =>
+            member.playerType === 'CASUAL'
+              ? void apply(
+                  member,
+                  { playerType: 'MONTHLY' },
+                  `${member.nickname} virou mensalista`,
+                  {
+                    playerType: 'CASUAL',
+                  },
+                )
+              : void apply(member, { playerType: 'CASUAL' }, `${member.nickname} virou avulso`, {
+                  playerType: 'MONTHLY',
                 })
           }
           onRemove={() => setRemoving(member)}
@@ -129,9 +170,24 @@ function Roster({ groupId, myMembershipId }: { groupId: string; myMembershipId: 
         <>
           <section className="flex flex-col gap-2">
             <h2>
-              <PixelText>{`Ativos · ${active.length}`}</PixelText>
+              <PixelText>{`Mensalistas · ${monthly.length}`}</PixelText>
             </h2>
-            {rows(active)}
+            {rows(monthly)}
+          </section>
+          <section className="flex flex-col gap-2">
+            <h2>
+              <PixelText>{`Avulsos · ${casual.length}`}</PixelText>
+            </h2>
+            <div className="bg-surface shadow-card">
+              <Switch
+                label="Aparecem no ranking"
+                checked={settings.data?.casualsInRanking ?? false}
+                loading={settings.isPending || updateSettings.isPending}
+                disabled={!settings.data}
+                onCheckedChange={toggleCasualsInRanking}
+              />
+            </div>
+            {casual.length > 0 && rows(casual)}
           </section>
           {inactive.length > 0 && (
             <section className="flex flex-col gap-2">

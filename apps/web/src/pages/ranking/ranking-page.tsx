@@ -15,7 +15,7 @@ import {
   type FieldPosition,
   type RankingTab,
 } from '../../features/ranking/ranking-text';
-import { Segmented } from '../../features/ranking/segmented';
+import { Segmented } from '../../components/ui/segmented';
 import { YouCard } from '../../features/ranking/you-card';
 
 // A aba Recordes sai do JS inicial da tela: carrega na primeira vez que a pessoa a abre
@@ -69,8 +69,19 @@ function Ranking({ groupId }: { groupId: string }) {
         />
       ) : (
         <>
-          {me && (
-            <YouCard me={me} minRatedGames={data.minRatedGames} closedRounds={data.closedRounds} />
+          {!data.me.inRanking ? (
+            <EmptyState
+              title="Avulso não entra no ranking"
+              message="Vire mensalista para entrar na disputa."
+            />
+          ) : (
+            me && (
+              <YouCard
+                me={me}
+                minRatedGames={data.minRatedGames}
+                closedRounds={data.closedRounds}
+              />
+            )
           )}
           <div className="flex flex-col gap-3">
             <Segmented

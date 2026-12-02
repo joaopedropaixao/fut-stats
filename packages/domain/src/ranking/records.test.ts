@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Position } from '../core';
-import { recordBadges, recordEligible, records, type RecordPlayer } from './records';
+import {
+  rankingEligible,
+  recordBadges,
+  recordEligible,
+  records,
+  type RecordPlayer,
+} from './records';
 import { playerStats, type PlayerRoundRecord } from './stats';
 
 const round = (over: Partial<PlayerRoundRecord> = {}): PlayerRoundRecord => ({
@@ -42,17 +48,49 @@ const OPTIONS = { minGoalkeeperGames: 3 };
 const byCategory = (list: ReturnType<typeof records>, category: string) =>
   list.find((r) => r.category === category)!;
 
+describe('rankingEligible', () => {
+  const off = { casualsInRanking: false };
+  const on = { casualsInRanking: true };
+
+  it('C1: ativo mensalista entra, com o interruptor desligado ou ligado', () => {
+    expect(rankingEligible({ active: true, playerType: 'MONTHLY' }, off)).toBe(true);
+    expect(rankingEligible({ active: true, playerType: 'MONTHLY' }, on)).toBe(true);
+  });
+
+  it('C1: ativo avulso só entra com o interruptor ligado', () => {
+    expect(rankingEligible({ active: true, playerType: 'CASUAL' }, off)).toBe(false);
+    expect(rankingEligible({ active: true, playerType: 'CASUAL' }, on)).toBe(true);
+  });
+
+  it('C1: inativo fica fora, de qualquer tipo, mesmo com o interruptor ligado', () => {
+    expect(rankingEligible({ active: false, playerType: 'MONTHLY' }, on)).toBe(false);
+    expect(rankingEligible({ active: false, playerType: 'CASUAL' }, on)).toBe(false);
+  });
+});
+
 describe('recordEligible', () => {
-  it('ativo com 1 rodada jogada entra', () => {
-    expect(recordEligible({ active: true, games: 1 })).toBe(true);
+  const off = { casualsInRanking: false };
+
+  it('C2: elegível com 1 rodada jogada entra', () => {
+    expect(recordEligible({ active: true, playerType: 'MONTHLY', games: 1 }, off)).toBe(true);
   });
 
-  it('C6: inativo fica fora, mesmo com jogos', () => {
-    expect(recordEligible({ active: false, games: 10 })).toBe(false);
+  it('C2: elegível sem rodada jogada fica fora', () => {
+    expect(recordEligible({ active: true, playerType: 'MONTHLY', games: 0 }, off)).toBe(false);
   });
 
-  it('C7: ativo sem rodada jogada fica fora', () => {
-    expect(recordEligible({ active: true, games: 0 })).toBe(false);
+  it('C2: avulso com o interruptor desligado fica fora, mesmo com 3 jogos', () => {
+    expect(recordEligible({ active: true, playerType: 'CASUAL', games: 3 }, off)).toBe(false);
+  });
+
+  it('C2: avulso com o interruptor ligado e jogos entra', () => {
+    expect(
+      recordEligible({ active: true, playerType: 'CASUAL', games: 3 }, { casualsInRanking: true }),
+    ).toBe(true);
+  });
+
+  it('inativo fica fora, mesmo com jogos', () => {
+    expect(recordEligible({ active: false, playerType: 'MONTHLY', games: 10 }, off)).toBe(false);
   });
 });
 

@@ -87,7 +87,7 @@ function Player({
             mine={data.membershipId === myId}
             heading="h1"
             badges={data.badges}
-            ranking={{ rank: data.rank, average: data.stats.average }}
+            ranking={{ rank: data.rank, average: data.stats.average, inRanking: data.inRanking }}
           />
           <PlayerStats profile={data} />
         </>

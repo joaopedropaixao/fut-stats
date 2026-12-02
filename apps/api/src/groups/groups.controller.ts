@@ -12,6 +12,7 @@ import {
 import {
   createGroupSchema,
   joinGroupSchema,
+  updateGroupSchema,
   updateMemberSchema,
   type CreateGroupInput,
   type GroupResponse,
@@ -21,6 +22,7 @@ import {
   type Member,
   type RosterMember,
   type SessionUser,
+  type UpdateGroupInput,
   type UpdateMemberInput,
 } from '@fut-stats/shared';
 import type { Response } from 'express';
@@ -47,6 +49,16 @@ export class GroupsController {
   @Get(':groupId')
   get(@CurrentMembership() membership: GroupMembership): Promise<GroupResponse> {
     return this.groups.get(membership);
+  }
+
+  /** Só o admin muda o grupo (hoje, o interruptor dos avulsos no ranking); jogador comum → 403 `NOT_ADMIN`. */
+  @GroupMember()
+  @Patch(':groupId')
+  update(
+    @CurrentMembership() membership: GroupMembership,
+    @Body(new ZodValidationPipe(updateGroupSchema)) body: UpdateGroupInput,
+  ): Promise<GroupResponse> {
+    return this.groups.update(membership, body);
   }
 
   @GroupMember()

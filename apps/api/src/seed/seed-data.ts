@@ -8,7 +8,7 @@ import {
   type PlayerAvatar,
   type PostReaction,
 } from '@fut-stats/domain';
-import type { Position, Role } from '../generated/prisma/enums';
+import type { PlayerType, Position, Role } from '../generated/prisma/enums';
 
 /** O login de dev e quem já tem banco local dependem do slug e do convite: não mudar. */
 export const SEED_GROUP = {
@@ -30,6 +30,8 @@ export interface SeedMember {
   secondaryPositions: Position[];
   initialRating: number;
   isHiredGoalkeeper?: boolean;
+  /** Padrão: mensalista. */
+  playerType?: PlayerType;
 }
 
 /**
@@ -45,6 +47,22 @@ export function seedAvatarFor(index: number): PlayerAvatar {
   };
 }
 
+/**
+ * Mensalista que saiu do grupo: inativo, fora de todas as rodadas (o Elenco mostra a seção Inativos). Só o seed
+ * de dev cria; mora fora de `MEMBERS` para não entrar nos sorteios e nas rodadas.
+ */
+export const INACTIVE_MEMBER: SeedMember = {
+  name: 'Wellington Prado',
+  nickname: 'Sumido',
+  primaryPosition: 'MIDFIELDER',
+  secondaryPositions: [],
+  initialRating: 6,
+};
+
+/**
+ * Avulsos do seed (`playerType: 'CASUAL'`): Felipinho joga quase toda semana e tem bons números (mostra o avulso
+ * fora do ranking enquanto o interruptor do grupo está desligado), Igão falta as últimas rodadas e Tavinho joga pouco.
+ */
 export const MEMBERS: readonly SeedMember[] = [
   // Admins (também jogam)
   {
@@ -98,6 +116,7 @@ export const MEMBERS: readonly SeedMember[] = [
     primaryPosition: 'WINGER',
     secondaryPositions: ['FORWARD'],
     initialRating: 8,
+    playerType: 'CASUAL',
   },
   {
     name: 'Gustavo Pereira',
@@ -119,6 +138,7 @@ export const MEMBERS: readonly SeedMember[] = [
     primaryPosition: 'WINGER',
     secondaryPositions: ['DEFENDER'],
     initialRating: 5,
+    playerType: 'CASUAL',
   },
   {
     name: 'Vinícius Prado',
@@ -168,6 +188,7 @@ export const MEMBERS: readonly SeedMember[] = [
     primaryPosition: 'FORWARD',
     secondaryPositions: [],
     initialRating: 5.5,
+    playerType: 'CASUAL',
   },
   {
     name: 'Leandro Carvalho',

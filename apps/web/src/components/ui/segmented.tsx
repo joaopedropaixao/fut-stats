@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { PixelText } from '../../components/ui/pixel-text';
+import { PixelText } from './pixel-text';
 import { cn } from '../../lib/cn';
 
 type Option<T extends string> = { value: T; label: string };

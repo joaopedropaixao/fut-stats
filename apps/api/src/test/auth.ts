@@ -3,6 +3,7 @@ import type {
   AvatarHair,
   AvatarHairColor,
   AvatarSkin,
+  PlayerType,
   Position,
   Role,
 } from '../generated/prisma/enums';
@@ -23,10 +24,17 @@ export async function createUser(t: TestApp, data: { name?: string; email?: stri
 }
 
 /** Cria um grupo no banco, com slug único. */
-export async function createGroup(t: TestApp, data: { name?: string } = {}) {
+export async function createGroup(
+  t: TestApp,
+  data: { name?: string; casualsInRanking?: boolean } = {},
+) {
   seq += 1;
   return t.prisma.group.create({
-    data: { name: data.name ?? `Pelada ${seq}`, slug: `pelada-${seq}` },
+    data: {
+      name: data.name ?? `Pelada ${seq}`,
+      slug: `pelada-${seq}`,
+      casualsInRanking: data.casualsInRanking,
+    },
   });
 }
 
@@ -38,6 +46,7 @@ export async function addMember(
   data: {
     role?: Role;
     active?: boolean;
+    playerType?: PlayerType;
     nickname?: string;
     primaryPosition?: Position;
     secondaryPositions?: Position[];
@@ -54,6 +63,7 @@ export async function addMember(
       groupId,
       role: data.role ?? 'PLAYER',
       active: data.active ?? true,
+      playerType: data.playerType,
       nickname: data.nickname ?? 'Apelido',
       primaryPosition: data.primaryPosition ?? 'MIDFIELDER',
       secondaryPositions: data.secondaryPositions ?? [],

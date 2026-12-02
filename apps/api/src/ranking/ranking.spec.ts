@@ -223,7 +223,7 @@ describe('ranking e nota de referência', () => {
 
       expect(ranking.closedRounds).toBe(4);
       expect(ranking.minRatedGames).toBe(3);
-      expect(ranking.me).toEqual({ membershipId: s.ana.id });
+      expect(ranking.me).toEqual({ membershipId: s.ana.id, inRanking: true });
       const zeca = byNickname(ranking, 'Zeca').stats;
       expect(zeca).toMatchObject({
         games: 4,

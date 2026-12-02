@@ -78,7 +78,13 @@ export function ProfilePage() {
               secondaryPositions={member.data.secondaryPositions}
               isAdmin={isAdmin}
               mine
-              ranking={stats.data && { rank: stats.data.rank, average: stats.data.stats.average }}
+              ranking={
+                stats.data && {
+                  rank: stats.data.rank,
+                  average: stats.data.stats.average,
+                  inRanking: stats.data.inRanking,
+                }
+              }
               badges={stats.data?.badges}
             />
           ) : (

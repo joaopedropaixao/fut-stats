@@ -1,4 +1,6 @@
 import {
+  PLAYER_TYPE_LABELS,
+  playerTypeSchema,
   updateMemberSchema,
   type Member,
   type RosterMember,
@@ -8,6 +10,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import { useBlocker } from 'react-router';
 import { Button } from '../../components/ui/button';
 import { PixelText } from '../../components/ui/pixel-text';
+import { Segmented } from '../../components/ui/segmented';
 import { Sheet } from '../../components/ui/sheet';
 import { Switch } from '../../components/ui/switch';
 import { TextField } from '../../components/ui/text-field';
@@ -45,8 +48,14 @@ function initialValues(member: Member | RosterMember): MemberFormValues {
     initialRating: 'initialRating' in member ? member.initialRating : 6,
     isHiredGoalkeeper: member.isHiredGoalkeeper,
     isAdmin: member.role === 'ADMIN',
+    playerType: 'playerType' in member ? member.playerType : 'MONTHLY',
   };
 }
+
+const PLAYER_TYPE_OPTIONS = playerTypeSchema.options.map((value) => ({
+  value,
+  label: PLAYER_TYPE_LABELS[value],
+}));
 
 /**
  * O formulário de perfil: apelido, bonequinho, posição principal e secundárias (até 2). No Elenco ganha o bloco
@@ -152,6 +161,13 @@ export function MemberForm({ groupId, member, adminFields, isMe, onSaved }: Memb
             <h2 id="so-admin">
               <PixelText>Só o admin</PixelText>
             </h2>
+            <Segmented
+              label="Tipo de jogador"
+              options={PLAYER_TYPE_OPTIONS}
+              value={values.playerType}
+              onChange={(playerType) => patch({ playerType })}
+              className="grid grid-cols-1 min-[360px]:grid-cols-2"
+            />
             <RatingStepper
               label="Nota inicial (ponto de partida)"
               value={values.initialRating}

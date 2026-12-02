@@ -84,7 +84,8 @@ export const rankingSchema = z.object({
   records: z.array(recordSchema),
   /** Classificados na ordem do ranking; depois os de poucos jogos (por jogos e apelido). */
   players: z.array(rankingPlayerSchema),
-  me: z.object({ membershipId: z.string() }),
+  /** `inRanking` false = quem vê não está no ranking (avulso com o interruptor do grupo desligado). */
+  me: z.object({ membershipId: z.string(), inRanking: z.boolean() }),
 });
 
 /** Uma rodada encerrada que o jogador jogou, para "ÚLTIMAS RODADAS". */
@@ -106,6 +107,8 @@ export const playerProfileSchema = rankingPlayerSchema.extend({
   secondaryPositions: z.array(positionSchema),
   isHiredGoalkeeper: z.boolean(),
   role: roleSchema,
+  /** `false` = o jogador não entra no ranking (avulso com o interruptor do grupo desligado): sem posição por isso. */
+  inRanking: z.boolean(),
   /** Nota que o seletor e a lista de presença usam (5 últimas, com a inicial completando). */
   referenceRating: z.number(),
   /** Até 5, da mais recente para a mais antiga. */

@@ -9,7 +9,9 @@ import {
 import {
   compareNicknames,
   DEFAULT_INITIAL_RATING,
+  GROUP_CREATOR_PLAYER_TYPE,
   isNicknameTaken,
+  NEW_MEMBER_PLAYER_TYPE,
   nextAvailableSlug,
   toSlug,
   validateJoinGroup,
@@ -29,6 +31,7 @@ import {
   type JoinGroupInput,
   type Member,
   type RosterMember,
+  type UpdateGroupInput,
   type UpdateMemberInput,
 } from '@fut-stats/shared';
 import type { GroupMembership } from '../auth/request';
@@ -47,6 +50,7 @@ const GROUP_WITH_COUNT = {
   id: true,
   name: true,
   slug: true,
+  casualsInRanking: true,
   _count: { select: { memberships: { where: { active: true } } } },
 } as const;
 
@@ -63,10 +67,21 @@ const MEMBER_SELECT = {
 } as const;
 
 /** Mais o que só o admin vê no Elenco. */
-const ROSTER_SELECT = { ...MEMBER_SELECT, initialRating: true, active: true } as const;
+const ROSTER_SELECT = {
+  ...MEMBER_SELECT,
+  initialRating: true,
+  active: true,
+  playerType: true,
+} as const;
 
 /** Campos do PATCH que só o admin muda. */
-const ADMIN_ONLY_FIELDS = ['initialRating', 'isHiredGoalkeeper', 'role', 'active'] as const;
+const ADMIN_ONLY_FIELDS = [
+  'initialRating',
+  'isHiredGoalkeeper',
+  'role',
+  'active',
+  'playerType',
+] as const;
 
 /** Código do link de convite: 12 caracteres url-safe (72 bits aleatórios). */
 function newInviteCode(): string {
@@ -110,6 +125,7 @@ export class GroupsService {
               create: {
                 userId,
                 role: 'ADMIN',
+                playerType: GROUP_CREATOR_PLAYER_TYPE,
                 nickname: input.nickname,
                 primaryPosition: input.primaryPosition,
                 initialRating: DEFAULT_INITIAL_RATING,
@@ -139,6 +155,26 @@ export class GroupsService {
         select: MEMBER_SELECT,
       }),
     ]);
+    return toGroupResponse(group, me);
+  }
+
+  /** Muda o grupo (só o admin; conferido aqui para o erro trazer `NOT_ADMIN`). */
+  async update(membership: GroupMembership, input: UpdateGroupInput): Promise<GroupResponse> {
+    if (membership.role !== 'ADMIN') {
+      throw new ForbiddenException({
+        code: 'NOT_ADMIN',
+        message: 'Só o admin muda as configurações do grupo',
+      });
+    }
+    const group = await this.prisma.group.update({
+      where: { id: membership.groupId },
+      data: { casualsInRanking: input.casualsInRanking },
+      select: GROUP_WITH_COUNT,
+    });
+    const me = await this.prisma.membership.findUniqueOrThrow({
+      where: { id: membership.id },
+      select: MEMBER_SELECT,
+    });
     return toGroupResponse(group, me);
   }
 
@@ -213,7 +249,8 @@ export class GroupsService {
       if (!isAdmin && ADMIN_ONLY_FIELDS.some((field) => input[field] !== undefined)) {
         throw new ForbiddenException({
           code: 'NOT_ADMIN',
-          message: 'Só o admin muda a nota inicial, o goleiro contratado, o papel e se está ativo',
+          message:
+            'Só o admin muda a nota inicial, o goleiro contratado, o papel, se está ativo e o tipo',
         });
       }
 
@@ -269,6 +306,7 @@ export class GroupsService {
           isHiredGoalkeeper: input.isHiredGoalkeeper,
           role: input.role,
           active: input.active,
+          playerType: input.playerType,
           ...(input.avatar ? fromAvatar(input.avatar) : {}),
         },
       });
@@ -335,6 +373,7 @@ export class GroupsService {
           userId,
           groupId: group.id,
           role: 'PLAYER',
+          playerType: NEW_MEMBER_PLAYER_TYPE,
           nickname: input.nickname,
           primaryPosition: input.primaryPosition,
           initialRating: DEFAULT_INITIAL_RATING,
@@ -425,12 +464,19 @@ function toRosterMember(row: RosterRow, referenceRating: number): RosterMember {
     initialRating: row.initialRating,
     referenceRating,
     active: row.active,
+    playerType: row.playerType,
   };
 }
 
 /** O grupo visto por quem pediu: o papel, o id, o apelido e o bonequinho dele ali. */
 function toGroupResponse(
-  group: { id: string; name: string; slug: string; _count: { memberships: number } },
+  group: {
+    id: string;
+    name: string;
+    slug: string;
+    casualsInRanking: boolean;
+    _count: { memberships: number };
+  },
   me: MemberRow,
 ): GroupResponse {
   return {
@@ -442,5 +488,6 @@ function toGroupResponse(
     nickname: me.nickname,
     avatar: toAvatar(me),
     memberCount: group._count.memberships,
+    casualsInRanking: group.casualsInRanking,
   };
 }

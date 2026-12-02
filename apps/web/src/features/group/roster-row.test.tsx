@@ -15,6 +15,7 @@ const member: RosterMember = {
   initialRating: 7.5,
   referenceRating: 6.5,
   active: true,
+  playerType: 'MONTHLY',
 };
 
 describe('RosterRow (C38)', () => {
@@ -26,6 +27,7 @@ describe('RosterRow (C38)', () => {
         mine={false}
         onEdit={noop}
         onToggleAdmin={noop}
+        onTogglePlayerType={noop}
         onRemove={noop}
         onReactivate={noop}
       />,
@@ -42,6 +44,7 @@ describe('RosterRow (C38)', () => {
         mine={false}
         onEdit={noop}
         onToggleAdmin={noop}
+        onTogglePlayerType={noop}
         onRemove={noop}
         onReactivate={noop}
       />,

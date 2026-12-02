@@ -1,5 +1,5 @@
 import { compareNicknames } from '../group';
-import type { Position } from '../core';
+import type { PlayerType, Position } from '../core';
 import { rankByRating } from './rank';
 import type { PlayerStats } from './stats';
 
@@ -47,12 +47,32 @@ export interface RecordsOptions {
 
 export const DEFAULT_RECORD_PODIUM = 3;
 
+/** O que o grupo decide sobre quem entra no ranking. */
+export interface RankingEligibility {
+  /** Interruptor do grupo: avulsos aparecem no ranking (padrão: não). */
+  casualsInRanking: boolean;
+}
+
 /**
- * Quem entra nos recordes: membro **ativo** com pelo menos 1 rodada encerrada jogada. Função única para o
+ * Quem entra no ranking (geral, por posição, de goleiros, tendência, recordes e selos): membro **ativo** e
+ * (mensalista **ou** avulso com o interruptor do grupo ligado). Quem não entra não empurra a posição de ninguém.
+ */
+export function rankingEligible(
+  member: { active: boolean; playerType: PlayerType },
+  { casualsInRanking }: RankingEligibility,
+): boolean {
+  return member.active && (member.playerType === 'MONTHLY' || casualsInRanking);
+}
+
+/**
+ * Quem entra nos recordes: `rankingEligible` com pelo menos 1 rodada encerrada jogada. Função única para o
  * critério poder mudar num lugar só.
  */
-export function recordEligible(member: { active: boolean; games: number }): boolean {
-  return member.active && member.games >= 1;
+export function recordEligible(
+  member: { active: boolean; playerType: PlayerType; games: number },
+  options: RankingEligibility,
+): boolean {
+  return rankingEligible(member, options) && member.games >= 1;
 }
 
 /** O valor do jogador na categoria, ou `null` se ele não concorre. */

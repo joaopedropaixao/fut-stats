@@ -42,7 +42,7 @@ describe('push: avisos da pelada (NotificationsService)', () => {
   async function member(
     groupId: string,
     devices = 1,
-    data: { active?: boolean; role?: 'ADMIN' } = {},
+    data: { active?: boolean; role?: 'ADMIN'; playerType?: 'MONTHLY' | 'CASUAL' } = {},
   ) {
     const user = await createUser(t);
     const membership = await addMember(t, user.id, groupId, data);
@@ -96,6 +96,23 @@ describe('push: avisos da pelada (NotificationsService)', () => {
       url: `/rodadas/${round.id}?grupo=${group.id}`,
       tag: `ROUND_CREATED:${round.id}`,
     });
+  });
+
+  it('C18: rodada criada vai para o mensalista e para o avulso; o inativo não recebe', async () => {
+    const { group, admin, round } = await setup();
+    const monthly = await member(group.id, 1, { playerType: 'MONTHLY' });
+    const casual = await member(group.id, 1, { playerType: 'CASUAL' });
+    await member(group.id, 1, { active: false, playerType: 'CASUAL' });
+
+    await notify('ROUND_CREATED', {
+      groupId: group.id,
+      roundId: round.id,
+      actorId: admin.membership.id,
+    });
+
+    expect(sender.sent.map((s) => s.endpoint).sort()).toEqual(
+      [...monthly.endpoints, ...casual.endpoints].sort(),
+    );
   });
 
   it('C15: times publicados vão só para os escalados; votação aberta, para quem jogou, com o prazo real', async () => {
