@@ -100,6 +100,7 @@ function AddGuestSheet({
     <Sheet
       title="Adicionar convidado"
       onClose={onClose}
+      focusFirstButton={false}
       actions={(close) => (
         <>
           <Button variant="outline" size={52} label="Voltar" className="flex-1" onClick={close} />

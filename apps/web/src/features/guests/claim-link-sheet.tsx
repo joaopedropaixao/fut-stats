@@ -70,17 +70,7 @@ export function ClaimLinkSheet({
       title={`Convidar ${member.nickname}`}
       onClose={onClose}
       actions={(close) => (
-        <>
-          <Button variant="outline" size={52} label="Voltar" className="flex-1" onClick={close} />
-          <Button
-            size={52}
-            icon="share"
-            label="Compartilhar"
-            className="flex-1"
-            disabled={!link}
-            onClick={() => void share()}
-          />
-        </>
+        <Button variant="outline" size={52} label="Voltar" className="flex-1" onClick={close} />
       )}
     >
       <div className="flex flex-col gap-3">
@@ -123,6 +113,14 @@ export function ClaimLinkSheet({
             />
           </div>
         )}
+        <Button
+          size={52}
+          icon="share"
+          label="Compartilhar"
+          block
+          disabled={!link}
+          onClick={() => void share()}
+        />
         <p
           role="status"
           className={cn('text-caption empty:hidden', notice === 'copy-failed' && 'text-[#fca5a5]')}
