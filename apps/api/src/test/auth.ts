@@ -1,7 +1,9 @@
 import { SessionService, SESSION_COOKIE } from '../auth/session.service';
 import type {
   AvatarHair,
+  AvatarBeard,
   AvatarHairColor,
+  AvatarShirt,
   AvatarSkin,
   PlayerType,
   Position,
@@ -55,6 +57,8 @@ export async function addMember(
     avatarSkin?: AvatarSkin;
     avatarHair?: AvatarHair;
     avatarHairColor?: AvatarHairColor;
+    avatarBeard?: AvatarBeard;
+    avatarShirt?: AvatarShirt;
   } = {},
 ) {
   return t.prisma.membership.create({
@@ -72,6 +76,8 @@ export async function addMember(
       avatarSkin: data.avatarSkin,
       avatarHair: data.avatarHair,
       avatarHairColor: data.avatarHairColor,
+      avatarBeard: data.avatarBeard,
+      avatarShirt: data.avatarShirt,
     },
   });
 }

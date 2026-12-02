@@ -212,13 +212,22 @@ export class RoundsService {
     // Ranking do grupo pela nota de referência (a que o seletor usa), entre os membros ativos
     const ratings = await this.ranking.referenceRatings(membership.groupId);
     const ranks = rankByRating(members.map((m) => ({ id: m.id, rating: ratings.get(m.id)! })));
-    for (const { id, attendances, avatarSkin, avatarHair, avatarHairColor, ...member } of members) {
+    for (const {
+      id,
+      attendances,
+      avatarSkin,
+      avatarHair,
+      avatarHairColor,
+      avatarBeard,
+      avatarShirt,
+      ...member
+    } of members) {
       const answer = attendances[0]?.confirmed ?? null;
       if (id === membership.id) myAttendance = answer;
       const item: AttendanceMember = {
         membershipId: id,
         ...member,
-        avatar: toAvatar({ avatarSkin, avatarHair, avatarHairColor }),
+        avatar: toAvatar({ avatarSkin, avatarHair, avatarHairColor, avatarBeard, avatarShirt }),
         respondedAt: attendances[0]?.updatedAt.toISOString() ?? null,
         rating: ratings.get(id)!,
         rank: ranks.get(id)!,

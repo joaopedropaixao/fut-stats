@@ -3,6 +3,8 @@ import {
   AVATAR_HAIRS,
   AVATAR_SKINS,
   isPlayerAvatar,
+  AVATAR_BEARDS,
+  AVATAR_SHIRTS,
   POST_BODY_MAX_LENGTH,
   roundResults,
   tallyMatchEvents,
@@ -557,7 +559,13 @@ describe('seed de desenvolvimento', () => {
           (await t.prisma.membership.findMany({ where: { group: { slug: SEED_GROUP.slug } } })).map(
             (m) => [
               m.nickname,
-              { skin: m.avatarSkin, hair: m.avatarHair, hairColor: m.avatarHairColor },
+              {
+                skin: m.avatarSkin,
+                hair: m.avatarHair,
+                hairColor: m.avatarHairColor,
+                beard: m.avatarBeard,
+                shirt: m.avatarShirt,
+              },
             ],
           ),
         );
@@ -578,6 +586,10 @@ describe('seed de desenvolvimento', () => {
       expect(new Set(all.map((a) => a.skin))).toEqual(new Set(AVATAR_SKINS));
       expect(new Set(all.map((a) => a.hair))).toEqual(new Set(AVATAR_HAIRS));
       expect(new Set(all.map((a) => a.hairColor))).toEqual(new Set(AVATAR_HAIR_COLORS));
+      expect(new Set(all.map((a) => a.beard))).toEqual(new Set(AVATAR_BEARDS));
+      expect(new Set(all.map((a) => a.shirt))).toEqual(new Set(AVATAR_SHIRTS));
+      // careca de barba (a cor do cabelo vale para a barba)
+      expect(all.some((a) => a.hair === 'BALD' && a.beard !== 'NONE')).toBe(true);
     },
     SEED_TIMEOUT_MS,
   );
