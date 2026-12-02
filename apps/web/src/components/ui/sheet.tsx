@@ -88,7 +88,12 @@ export function Sheet({ title, children, actions, onClose }: SheetProps) {
         <PixelText as="h2" size={24} wrap className="pt-1">
           {title}
         </PixelText>
-        {children && <div className="text-base text-text-muted">{children}</div>}
+        {/* Conteúdo alto (formulário) rola dentro da gaveta; os botões ficam à vista */}
+        {children && (
+          <div className="max-h-[calc(100dvh-220px)] overflow-y-auto overscroll-contain p-1 -m-1 text-base text-text-muted">
+            {children}
+          </div>
+        )}
         <div className="flex gap-3 pt-1">
           {typeof actions === 'function' ? actions(close) : actions}
         </div>

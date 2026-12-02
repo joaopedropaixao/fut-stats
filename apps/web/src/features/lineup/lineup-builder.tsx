@@ -4,6 +4,7 @@ import {
   ROUND_TRANSITION_ERROR_LABELS,
   TEAM_LABELS,
   type Lineup,
+  type RoundDetail,
 } from '@fut-stats/shared';
 import { useMemo, useRef, useState } from 'react';
 import { Avatar } from '../../components/ui/avatar';
@@ -13,6 +14,7 @@ import { Sheet } from '../../components/ui/sheet';
 import { ErrorState } from '../../components/ui/states';
 import { useNotice } from '../../components/ui/use-notice';
 import { apiErrorMessage } from '../../lib/api';
+import { AddGuest } from '../guests/add-guest';
 import { MemberAvatar } from '../rounds/member-avatar';
 import { BalanceCard } from './balance-card';
 import { Bench } from './bench';
@@ -43,10 +45,11 @@ import { usePublishLineup, useSaveLineup, useSuggestLineup } from './queries';
 import { Reserves } from './reserves';
 import { TeamSegmented } from './team-segmented';
 
-type LineupBuilderProps = { groupId: string; roundId: string; lineup: Lineup };
+type LineupBuilderProps = { groupId: string; round: RoundDetail; lineup: Lineup };
 
 /** Montar Branco x Preto: campo 1-2-3-1, reservas, banco com os confirmados, salvar e publicar. */
-export function LineupBuilder({ groupId, roundId, lineup }: LineupBuilderProps) {
+export function LineupBuilder({ groupId, round, lineup }: LineupBuilderProps) {
+  const roundId = round.id;
   const save = useSaveLineup(groupId, roundId);
   const publish = usePublishLineup(groupId, roundId);
   const suggest = useSuggestLineup(groupId, roundId);
@@ -211,6 +214,8 @@ export function LineupBuilder({ groupId, roundId, lineup }: LineupBuilderProps) 
           pickedId={pickedId}
           onPick={(id) => pick(id === pickedId ? null : id, { fromBench: true })}
         />
+
+        <AddGuest groupId={groupId} round={round} />
 
         <div className="flex flex-col gap-3 pt-2">
           <div className="grid grid-cols-2 gap-3">

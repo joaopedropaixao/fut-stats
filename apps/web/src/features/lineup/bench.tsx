@@ -1,6 +1,7 @@
 import { POSITION_LABELS, positionSchema } from '@fut-stats/shared';
 import { PixelText } from '../../components/ui/pixel-text';
 import { cn } from '../../lib/cn';
+import { GuestTag } from '../guests/guest-tag';
 import { MemberAvatar } from '../rounds/member-avatar';
 import type { LineupMember } from './lineup-draft';
 
@@ -46,7 +47,7 @@ export function Bench({ players, pickedId, onPick }: BenchProps) {
                     <button
                       type="button"
                       aria-pressed={selected}
-                      aria-label={`${p.nickname}, ${POSITION_LABELS[p.primaryPosition]}`}
+                      aria-label={`${p.nickname}${p.guest ? ' (convidado)' : ''}, ${POSITION_LABELS[p.primaryPosition]}`}
                       onClick={() => onPick(p.membershipId)}
                       className={cn(
                         'flex h-12 items-center gap-2 pr-3 pl-1',
@@ -63,6 +64,7 @@ export function Bench({ players, pickedId, onPick }: BenchProps) {
                         neutralShirt
                       />
                       <PixelText>{p.nickname}</PixelText>
+                      {p.guest && <GuestTag />}
                     </button>
                   </li>
                 );

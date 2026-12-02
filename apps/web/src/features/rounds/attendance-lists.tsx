@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Icon, type IconName } from '../../components/ui/icons';
 import { PixelText } from '../../components/ui/pixel-text';
 import { MenuItem } from '../../components/ui/row-menu';
+import { GuestTag } from '../guests/guest-tag';
 import { MemberAvatar } from './member-avatar';
 
 type SetAttendance = (membershipId: string, confirmed: boolean, nickname: string) => void;
@@ -65,7 +66,12 @@ function MemberRow({
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <PixelText>{member.nickname}</PixelText>
-        <PixelText className="text-text-muted">{POSITION_LABELS[member.primaryPosition]}</PixelText>
+        <div className="flex min-w-0 items-center gap-2">
+          <PixelText className="min-w-0 truncate text-text-muted">
+            {POSITION_LABELS[member.primaryPosition]}
+          </PixelText>
+          {menu && member.guest && <GuestTag />}
+        </div>
       </div>
       {menu && (
         <button
