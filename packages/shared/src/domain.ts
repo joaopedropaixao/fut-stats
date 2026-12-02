@@ -1,7 +1,10 @@
 import {
+  AVATAR_BEARDS,
   AVATAR_HAIR_COLORS,
   AVATAR_HAIRS,
+  AVATAR_SHIRTS,
   AVATAR_SKINS,
+  DEFAULT_AVATAR,
   isValidRating,
   MATCH_EVENT_TYPES,
   MATCH_RESULTS,
@@ -43,11 +46,14 @@ import { z } from 'zod';
 export const positionSchema = z.enum(POSITIONS);
 export const teamSchema = z.enum(TEAMS);
 
-/** Bonequinho pixel do jogador (pele, cabelo e cor do cabelo). Aqui para auth, round e match importarem sem ciclo. */
+/** Bonequinho pixel do jogador (pele, cabelo, cor do cabelo, barba e camiseta). Aqui para auth, round e match importarem sem ciclo. */
 export const avatarSchema = z.object({
   skin: z.enum(AVATAR_SKINS),
   hair: z.enum(AVATAR_HAIRS),
   hairColor: z.enum(AVATAR_HAIR_COLORS),
+  // Padrão para o cliente antigo (PWA em cache) que manda só pele e cabelo.
+  beard: z.enum(AVATAR_BEARDS).default(DEFAULT_AVATAR.beard),
+  shirt: z.enum(AVATAR_SHIRTS).default(DEFAULT_AVATAR.shirt),
 });
 
 export const ratingSchema = z

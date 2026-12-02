@@ -5,8 +5,10 @@ import {
   validateNickname,
 } from '@fut-stats/domain';
 import type {
+  AvatarBeard,
   AvatarHair,
   AvatarHairColor,
+  AvatarShirt,
   AvatarSkin,
   JoinGroupError,
   MemberAdminChangeError,
@@ -63,6 +65,34 @@ export const AVATAR_HAIR_COLOR_LABELS: Readonly<Record<AvatarHairColor, string>>
   BLOND: 'Loiro',
   RED: 'Ruivo',
   GRAY: 'Grisalho',
+};
+
+export const AVATAR_BEARD_LABELS: Readonly<Record<AvatarBeard, string>> = {
+  NONE: 'Sem barba',
+  MUSTACHE: 'Bigode',
+  GOATEE: 'Cavanhaque',
+  MUSTACHE_GOATEE: 'Bigode e cavanhaque',
+  FULL: 'Barba cheia',
+};
+
+/** Camiseta pessoal: nomeada pela cor e pelo padrão, nunca pelo time. */
+export const AVATAR_SHIRT_LABELS: Readonly<Record<AvatarShirt, string>> = {
+  NEUTRAL: 'Lisa',
+  RED_BLACK_HOOPS: 'Listras deitadas vermelho e preto',
+  BLACK_WHITE_STRIPES: 'Listrada preto e branco',
+  GREEN: 'Verde',
+  WHITE: 'Branca',
+  WHITE_RED_BLACK_BAND: 'Branca com faixa vermelha e preta',
+  BLACK_WHITE_SASH: 'Preta com faixa diagonal branca',
+  GRENA_GREEN_WHITE: 'Listrada grená, verde e branco',
+  BLUE_BLACK_WHITE: 'Listrada azul, preto e branco',
+  RED: 'Vermelha',
+  BLUE: 'Azul',
+  YELLOW_GREEN: 'Amarela com gola verde',
+  RED_WHITE_STRIPES: 'Listrada vermelho e branco',
+  BLUE_WHITE_STRIPES: 'Listrada azul e branco',
+  RED_BLUE_WHITE_HOOPS: 'Tricolor vermelho, azul e branco',
+  GREEN_WHITE_STRIPES: 'Listrada verde e branco',
 };
 
 /** Por que a posição principal e as secundárias não combinam. */
