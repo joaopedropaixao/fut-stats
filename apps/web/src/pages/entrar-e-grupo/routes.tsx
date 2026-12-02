@@ -12,6 +12,12 @@ export const startRoutes: RouteObject[] = [
     errorElement: <RouteError />,
   },
   {
+    path: '/vincular/:code',
+    lazy: async () => ({ Component: (await import('./start-area')).GuestClaimPage }),
+    hydrateFallbackElement: <RouteFallback />,
+    errorElement: <RouteError />,
+  },
+  {
     element: <RequireSession />,
     hydrateFallbackElement: <RouteFallback />,
     errorElement: <RouteError />,

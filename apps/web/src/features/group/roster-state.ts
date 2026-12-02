@@ -18,15 +18,22 @@ export function applyRosterChange(
   );
 }
 
-/** Mensalistas, avulsos (ambos ativos) e inativos (qualquer tipo), na ordem em que a API mandou (cada bloco por apelido). */
+/**
+ * Mensalistas, avulsos e convidados (todos ativos) e inativos (qualquer tipo), na ordem em que a API mandou (cada
+ * bloco por apelido). O convidado ativo sai de Avulsos (é sempre Avulso) e ganha a seção própria.
+ */
 export function splitRoster(roster: readonly RosterMember[]): {
   monthly: RosterMember[];
   casual: RosterMember[];
+  guests: RosterMember[];
   inactive: RosterMember[];
 } {
   return {
     monthly: roster.filter((member) => member.active && member.playerType === 'MONTHLY'),
-    casual: roster.filter((member) => member.active && member.playerType === 'CASUAL'),
+    casual: roster.filter(
+      (member) => member.active && !member.guest && member.playerType === 'CASUAL',
+    ),
+    guests: roster.filter((member) => member.active && member.guest),
     inactive: roster.filter((member) => !member.active),
   };
 }

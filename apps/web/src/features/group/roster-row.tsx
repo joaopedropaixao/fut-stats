@@ -17,6 +17,8 @@ type RosterRowProps = {
   onTogglePlayerType: () => void;
   onRemove: () => void;
   onReactivate: () => void;
+  /** "Convidar para o app" (só no convidado ativo): gera o link de vínculo. */
+  onInvite?: () => void;
 };
 
 /**
@@ -31,8 +33,10 @@ export function RosterRow({
   onTogglePlayerType,
   onRemove,
   onReactivate,
+  onInvite,
 }: RosterRowProps) {
   const admin = member.role === 'ADMIN';
+  const guest = member.guest;
   return (
     <li className="relative flex h-18 items-center gap-2 py-1 pr-2 pl-2.5 shadow-[inset_0_2px_0_0_var(--color-border)] first:shadow-none">
       <MemberAvatar
@@ -54,9 +58,10 @@ export function RosterRow({
           {mine && <YouTag />}
         </div>
         <div className="flex items-center overflow-hidden">
+          {/* Convidado é sempre jogador (Avulso): o selo dele toma o lugar do "Jogador" */}
           <Badge
-            label={admin ? 'Admin' : 'Jogador'}
-            variant={admin ? 'admin' : 'neutral'}
+            label={guest ? 'Convidado' : admin ? 'Admin' : 'Jogador'}
+            variant={admin && !guest ? 'admin' : 'neutral'}
             className="h-6! shrink-0 px-2"
           />
         </div>
@@ -70,6 +75,16 @@ export function RosterRow({
       <RowMenu label={`Mais opções de ${member.nickname}`}>
         {(close) => (
           <>
+            {guest && member.active && onInvite && (
+              <MenuItem
+                icon="share"
+                label="Convidar para o app"
+                onClick={() => {
+                  close();
+                  onInvite();
+                }}
+              />
+            )}
             <MenuItem
               icon="pencil"
               label="Editar jogador"
@@ -78,7 +93,7 @@ export function RosterRow({
                 onEdit();
               }}
             />
-            {member.active && (
+            {member.active && !guest && (
               <MenuItem
                 icon="ranking"
                 label={member.playerType === 'CASUAL' ? 'Virar mensalista' : 'Virar avulso'}
@@ -88,7 +103,7 @@ export function RosterRow({
                 }}
               />
             )}
-            {!mine && member.active && (
+            {!mine && member.active && !guest && (
               <MenuItem
                 icon="profile"
                 label={admin ? 'Tirar admin' : 'Tornar admin'}
@@ -101,7 +116,7 @@ export function RosterRow({
             {!mine && member.active && (
               <MenuItem
                 icon="trash"
-                label="Remover jogador"
+                label={guest ? 'Desativar' : 'Remover jogador'}
                 className="text-[#fca5a5]"
                 onClick={() => {
                   close();

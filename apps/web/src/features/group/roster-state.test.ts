@@ -71,4 +71,17 @@ describe('splitRoster', () => {
     expect(casual).toEqual([]);
     expect(inactive.map((m) => m.id)).toEqual(['y']);
   });
+
+  it('o convidado ativo vai para Convidados e sai de Avulsos; o inativo fica em Inativos', () => {
+    const { monthly, casual, guests, inactive } = splitRoster([
+      member('a'),
+      member('c1', { playerType: 'CASUAL' }),
+      member('g1', { playerType: 'CASUAL', guest: true }),
+      member('g2', { playerType: 'CASUAL', guest: true, active: false }),
+    ]);
+    expect(monthly.map((m) => m.id)).toEqual(['a']);
+    expect(casual.map((m) => m.id)).toEqual(['c1']);
+    expect(guests.map((m) => m.id)).toEqual(['g1']);
+    expect(inactive.map((m) => m.id)).toEqual(['g2']);
+  });
 });
