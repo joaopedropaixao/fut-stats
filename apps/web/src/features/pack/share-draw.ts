@@ -121,8 +121,9 @@ export function drawCardContent(
   }
 
   // O bonequinho grande (16 x 24 na escala 3); com números (o Craque), as etiquetas ficam à esquerda dele
-  const map = bodyLargeMap(player.avatar);
-  const palette = bodyLargePalette(player.avatar, white ? 'white' : 'black');
+  // Carta de jogador: a camiseta pessoal (o time segue escrito na carta)
+  const map = bodyLargeMap(player.avatar, null);
+  const palette = bodyLargePalette(player.avatar, null);
   const hasStats = card.kind === 'craque';
   const bx = hasStats ? W - 12 - 16 * 3 : Math.round((W - 16 * 3) / 2);
   const by = 118;

@@ -2,7 +2,13 @@ import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { PlayerCard } from './player-card';
 
-const avatar = { skin: 'TAN', hair: 'SHORT', hairColor: 'BLACK' } as const;
+const avatar = {
+  skin: 'TAN',
+  hair: 'SHORT',
+  hairColor: 'BLACK',
+  beard: 'NONE',
+  shirt: 'NEUTRAL',
+} as const;
 
 describe('PlayerCard (ouro e amarelo)', () => {
   it('admin líder: o ADMIN é neutro, sem amarelo, e o ouro fica para o líder', () => {

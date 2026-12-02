@@ -1,6 +1,8 @@
 import {
+  AVATAR_BEARD_LABELS,
   AVATAR_HAIR_COLOR_LABELS,
   AVATAR_HAIR_LABELS,
+  AVATAR_SHIRT_LABELS,
   AVATAR_SKIN_LABELS,
   type PlayerAvatar,
 } from '@fut-stats/shared';
@@ -12,7 +14,14 @@ import { PixelBodyLarge } from '../../components/ui/pixel-body-large';
 import { HAIR_SHADE_VAR, HAIR_VAR, SKIN_VAR } from '../../components/ui/pixel-sprite-maps';
 import { PixelText } from '../../components/ui/pixel-text';
 import { Turf } from '../../components/ui/turf';
-import { AVATAR_HAIR_COLORS, AVATAR_HAIRS, AVATAR_SKINS, randomAvatar } from '../../lib/avatar';
+import {
+  AVATAR_BEARDS,
+  AVATAR_HAIR_COLORS,
+  AVATAR_HAIRS,
+  AVATAR_SHIRTS,
+  AVATAR_SKINS,
+  randomAvatar,
+} from '../../lib/avatar';
 import { cn } from '../../lib/cn';
 
 /** O dado pixel do "Sortear" (9 x 9, cinco pontos). */
@@ -69,16 +78,18 @@ type AvatarBuilderProps = {
 };
 
 /**
- * "Monte seu boneco": o bonequinho de corpo inteiro numa nesga de gramado e três fileiras de opções (pele, cabelo,
- * cor do cabelo). Card de grande momento (contorno grosso, sombra dura, entrada em degraus). A opção escolhida
+ * "Monte seu boneco": o bonequinho de corpo inteiro numa nesga de gramado e fileiras de opções (pele, cabelo,
+ * barba, cor do cabelo e da barba, camiseta). Card de grande momento (contorno grosso, sombra dura, entrada em degraus). A opção escolhida
  * ganha contorno grosso e ✓; as fileiras são rádios nativos (as setas trocam). Ao trocar, o boneco dá um
- * pulinho em degraus (sem ele, com "reduzir movimento"). "Careca" não tem cor.
+ * pulinho em degraus (sem ele, com "reduzir movimento"). "Careca" sem barba não tem cor; com barba, a cor vale
+ * para a barba. A camiseta pessoal só aparece onde o boneco não tem time.
  */
 export function AvatarBuilder({ value, onChange, nickname }: AvatarBuilderProps) {
   const id = useId();
   // A cada troca o boneco remonta e dá o pulinho; a primeira exibição fica parada
   const [hops, setHops] = useState(0);
-  const bald = value.hair === 'BALD';
+  // Careca sem barba não tem o que pintar; com barba, a cor do cabelo vale para a barba
+  const noColor = value.hair === 'BALD' && value.beard === 'NONE';
   const shown = nickname.trim();
 
   function change(next: PlayerAvatar) {
@@ -105,8 +116,8 @@ export function AvatarBuilder({ value, onChange, nickname }: AvatarBuilderProps)
       </Turf>
       <p aria-live="polite" className="sr-only">
         {`Seu boneco: ${AVATAR_SKIN_LABELS[value.skin]}, cabelo ${AVATAR_HAIR_LABELS[value.hair].toLowerCase()}${
-          bald ? '' : `, ${AVATAR_HAIR_COLOR_LABELS[value.hairColor].toLowerCase()}`
-        }`}
+          noColor ? '' : `, ${AVATAR_HAIR_COLOR_LABELS[value.hairColor].toLowerCase()}`
+        }, ${AVATAR_BEARD_LABELS[value.beard].toLowerCase()}, camiseta ${AVATAR_SHIRT_LABELS[value.shirt].toLowerCase()}`}
       </p>
 
       <OptionRow
@@ -131,14 +142,30 @@ export function AvatarBuilder({ value, onChange, nickname }: AvatarBuilderProps)
         render={(hair) => <FaceDisc avatar={{ ...value, hair }} team={null} size={40} />}
       />
       <OptionRow
-        legend="Cor do cabelo"
+        legend="Barba"
+        options={AVATAR_BEARDS}
+        value={value.beard}
+        labelOf={(beard) => AVATAR_BEARD_LABELS[beard]}
+        onChange={(beard) => change({ ...value, beard })}
+        render={(beard) => <FaceDisc avatar={{ ...value, beard }} team={null} size={40} />}
+      />
+      <OptionRow
+        legend="Cor do cabelo e da barba"
         options={AVATAR_HAIR_COLORS}
         value={value.hairColor}
         labelOf={(color) => AVATAR_HAIR_COLOR_LABELS[color]}
         onChange={(hairColor) => change({ ...value, hairColor })}
-        disabled={bald}
-        note={bald ? 'Careca não tem cor' : undefined}
+        disabled={noColor}
+        note={noColor ? 'Careca não tem cor' : undefined}
         render={(color) => <HairSwatch color={color} />}
+      />
+      <OptionRow
+        legend="Camiseta"
+        options={AVATAR_SHIRTS}
+        value={value.shirt}
+        labelOf={(shirt) => AVATAR_SHIRT_LABELS[shirt]}
+        onChange={(shirt) => change({ ...value, shirt })}
+        render={(shirt) => <FaceDisc avatar={{ ...value, shirt }} team={null} size={40} />}
       />
 
       <Button

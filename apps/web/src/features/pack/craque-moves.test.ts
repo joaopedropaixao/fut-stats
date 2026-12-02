@@ -8,7 +8,7 @@ const event = (id: string, membershipId: string, type: MatchEventItem['type']): 
   membershipId,
   nickname: 'x',
   photoUrl: null,
-  avatar: { skin: 'LIGHT', hair: 'SHORT', hairColor: 'BROWN' },
+  avatar: { skin: 'LIGHT', hair: 'SHORT', hairColor: 'BROWN', beard: 'NONE', shirt: 'NEUTRAL' },
   playerTeam: 'WHITE',
   team: 'WHITE',
   createdByNickname: 'y',

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { RecordCard } from './record-card';
 
 const base = {
-  avatar: { skin: 'TAN', hair: 'SHORT', hairColor: 'BLACK' },
+  avatar: { skin: 'TAN', hair: 'SHORT', hairColor: 'BLACK', beard: 'NONE', shirt: 'NEUTRAL' },
   primaryPosition: 'FORWARD',
   rank: 1,
   positionRank: 1,

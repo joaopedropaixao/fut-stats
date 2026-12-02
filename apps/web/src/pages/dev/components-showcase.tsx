@@ -8,6 +8,7 @@ import { PixelFace } from '../../components/ui/pixel-face';
 import { PlayerSprite } from '../../components/ui/pixel-sprite';
 import { PixelText } from '../../components/ui/pixel-text';
 import { EmptyState, ErrorState, SkeletonList } from '../../components/ui/states';
+import { DEFAULT_AVATAR } from '../../lib/avatar';
 import { Surface } from '../../components/ui/surface';
 import { Switch } from '../../components/ui/switch';
 import { TabBarPreview } from '../../components/ui/tab-bar';
@@ -18,10 +19,10 @@ import { useBackground } from '../../lib/theme';
 
 /** O elenco da folha, com um bonequinho cada. */
 const SAMPLE = {
-  ronaldinho: { skin: 'BROWN', hair: 'CURLY', hairColor: 'BLACK' },
-  zagueirao: { skin: 'DARK', hair: 'AFRO', hairColor: 'BLACK' },
-  marcao: { skin: 'LIGHT', hair: 'SHORT', hairColor: 'BLOND' },
-  diogo: { skin: 'TAN', hair: 'MOHAWK', hairColor: 'RED' },
+  ronaldinho: { skin: 'BROWN', hair: 'CURLY', hairColor: 'BLACK', beard: 'NONE', shirt: 'NEUTRAL' },
+  zagueirao: { skin: 'DARK', hair: 'AFRO', hairColor: 'BLACK', beard: 'NONE', shirt: 'NEUTRAL' },
+  marcao: { skin: 'LIGHT', hair: 'SHORT', hairColor: 'BLOND', beard: 'NONE', shirt: 'NEUTRAL' },
+  diogo: { skin: 'TAN', hair: 'MOHAWK', hairColor: 'RED', beard: 'NONE', shirt: 'NEUTRAL' },
 } as const satisfies Record<string, PlayerAvatar>;
 
 /**
@@ -209,7 +210,7 @@ export function ComponentsShowcasePage() {
             <div key={hair} className="flex flex-wrap items-end gap-2">
               {AVATAR_SKINS.map((skin, i) => {
                 const hairColor = AVATAR_HAIR_COLORS[i]!;
-                const avatar: PlayerAvatar = { skin, hair, hairColor };
+                const avatar: PlayerAvatar = { ...DEFAULT_AVATAR, skin, hair, hairColor };
                 return (
                   <span key={skin} className="flex items-end gap-1">
                     <Avatar
@@ -231,7 +232,7 @@ export function ComponentsShowcasePage() {
               AVATAR_SKINS.map((skin) => (
                 <PixelFace
                   key={`${hairColor}${skin}`}
-                  avatar={{ skin, hair: 'SHORT', hairColor }}
+                  avatar={{ ...DEFAULT_AVATAR, skin, hair: 'SHORT', hairColor }}
                   scale={2}
                 />
               )),

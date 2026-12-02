@@ -267,6 +267,7 @@ export function LineupBuilder({ groupId, roundId, lineup }: LineupBuilderProps) 
               nickname={picked.nickname}
               avatar={picked.avatar}
               goalkeeper={picked.isHiredGoalkeeper}
+              neutralShirt
             />
           )}
           <span className="flex min-w-0 flex-1 flex-col">

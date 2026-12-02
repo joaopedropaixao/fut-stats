@@ -6,7 +6,7 @@ import { YouCard } from './you-card';
 const me: RankingPlayer = {
   membershipId: 'm1',
   nickname: 'Serginho',
-  avatar: { skin: 'TAN', hair: 'SHORT', hairColor: 'BLACK' },
+  avatar: { skin: 'TAN', hair: 'SHORT', hairColor: 'BLACK', beard: 'NONE', shirt: 'NEUTRAL' },
   primaryPosition: 'GOALKEEPER',
   rank: null,
   positionRank: null,

@@ -35,7 +35,7 @@ function player(id: string, goalkeeperGames?: number): RankingPlayer {
   return {
     membershipId: id,
     nickname: id,
-    avatar: { skin: 'TAN', hair: 'SHORT', hairColor: 'BLACK' },
+    avatar: { skin: 'TAN', hair: 'SHORT', hairColor: 'BLACK', beard: 'NONE', shirt: 'NEUTRAL' },
     primaryPosition: 'FORWARD',
     rank: 1,
     positionRank: 1,

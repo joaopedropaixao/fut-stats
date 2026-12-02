@@ -126,7 +126,7 @@ describe('dois tons de cabelo (C53)', () => {
 
   it('C53: cada cor de cabelo pinta o corpo grande com cores diferentes das outras', () => {
     const paintings = AVATAR_HAIR_COLORS.map((hairColor) => {
-      const avatar = { skin: 'LIGHT', hair: 'SHORT', hairColor } as const;
+      const avatar = { ...DEFAULT_AVATAR, skin: 'LIGHT', hairColor } as const;
       return Object.keys(spritePaths(bodyLargeMap(avatar), bodyLargePalette(avatar, null))).join();
     });
     expect(new Set(paintings).size).toBe(AVATAR_HAIR_COLORS.length);

@@ -22,7 +22,13 @@ describe('validatePlayerFields', () => {
   });
 
   it('leva o bonequinho montado para o corpo do pedido', () => {
-    const avatar = { skin: 'DARK', hair: 'AFRO', hairColor: 'RED' } as const;
+    const avatar = {
+      skin: 'DARK',
+      hair: 'AFRO',
+      hairColor: 'RED',
+      beard: 'NONE',
+      shirt: 'NEUTRAL',
+    } as const;
     expect(validatePlayerFields({ nickname: 'Bia', position: 'WINGER', avatar })).toEqual({
       data: { nickname: 'Bia', primaryPosition: 'WINGER', avatar },
     });
@@ -32,7 +38,13 @@ describe('validatePlayerFields', () => {
 describe('playerFieldsReducer', () => {
   it('começa com o bonequinho padrão e guarda o que a pessoa monta', () => {
     expect(initialPlayerFields.avatar).toEqual(DEFAULT_AVATAR);
-    const avatar = { skin: 'LIGHT', hair: 'LONG', hairColor: 'BLOND' } as const;
+    const avatar = {
+      skin: 'LIGHT',
+      hair: 'LONG',
+      hairColor: 'BLOND',
+      beard: 'NONE',
+      shirt: 'NEUTRAL',
+    } as const;
     expect(
       playerFieldsReducer(initialPlayerFields, { type: 'avatar', value: avatar }).avatar,
     ).toEqual(avatar);

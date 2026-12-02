@@ -88,7 +88,13 @@ describe('cardAriaLabel', () => {
     const mvp = (nickname: string) => ({
       membershipId: nickname,
       nickname,
-      avatar: { skin: 'LIGHT', hair: 'SHORT', hairColor: 'BLACK' } as const,
+      avatar: {
+        skin: 'LIGHT',
+        hair: 'SHORT',
+        hairColor: 'BLACK',
+        beard: 'NONE',
+        shirt: 'NEUTRAL',
+      } as const,
     });
     expect(cardAriaLabel({ ...base, mvps: [mvp('Beto')] })).toMatch(/você venceu, Craque Beto$/);
     expect(cardAriaLabel({ ...base, mvps: [mvp('Beto'), mvp('Caio')] })).toMatch(
