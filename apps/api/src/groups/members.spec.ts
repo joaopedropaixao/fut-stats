@@ -269,6 +269,7 @@ describe('perfil do jogador e elenco', () => {
         primaryPosition: 'FORWARD',
         secondaryPositions: ['WINGER', 'MIDFIELDER'],
         isHiredGoalkeeper: false,
+        guest: false,
         avatar: ROSE,
       });
       // jogador comum não recebe o que é do admin

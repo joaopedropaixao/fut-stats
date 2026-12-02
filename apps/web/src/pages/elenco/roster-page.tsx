@@ -13,6 +13,7 @@ import {
   useRoster,
   useUpdateGroupSettings,
 } from '../../features/group/members';
+import { ClaimLinkSheet } from '../../features/guests/claim-link-sheet';
 import { RosterRow } from '../../features/group/roster-row';
 import { splitRoster } from '../../features/group/roster-state';
 import { useCurrentGroup } from '../../features/group/use-current-group';
@@ -25,12 +26,20 @@ export function RosterPage() {
   if (!group) return null;
   // O jogador comum não tem Elenco: volta ao Perfil (a API já responde 403)
   if (group.role !== 'ADMIN') return <Navigate to="/perfil" replace />;
-  return <Roster groupId={group.id} myMembershipId={group.membershipId} />;
+  return <Roster groupId={group.id} groupName={group.name} myMembershipId={group.membershipId} />;
 }
 
 type Change = Pick<UpdateMemberInput, 'role' | 'active' | 'playerType'>;
 
-function Roster({ groupId, myMembershipId }: { groupId: string; myMembershipId: string }) {
+function Roster({
+  groupId,
+  groupName,
+  myMembershipId,
+}: {
+  groupId: string;
+  groupName: string;
+  myMembershipId: string;
+}) {
   const roster = useRoster(groupId);
   const change = useChangeRosterMember(groupId);
   const settings = useGroupSettings(groupId);
@@ -38,6 +47,7 @@ function Roster({ groupId, myMembershipId }: { groupId: string; myMembershipId: 
   const notice = useFlashNotice();
   const navigate = useNavigate();
   const [removing, setRemoving] = useState<RosterMember | null>(null);
+  const [inviting, setInviting] = useState<RosterMember | null>(null);
 
   const edit = (member: RosterMember) => void navigate(`/elenco/${member.id}`);
 
@@ -75,9 +85,9 @@ function Roster({ groupId, myMembershipId }: { groupId: string; myMembershipId: 
   }
 
   const { data } = roster;
-  const { monthly, casual, inactive } = data
+  const { monthly, casual, guests, inactive } = data
     ? splitRoster(data)
-    : { monthly: [], casual: [], inactive: [] };
+    : { monthly: [], casual: [], guests: [], inactive: [] };
 
   /** O interruptor do grupo: grava na hora; o erro vira aviso e o botão volta ao que a API guardou. */
   function toggleCasualsInRanking(next: boolean) {
@@ -131,6 +141,7 @@ function Roster({ groupId, myMembershipId }: { groupId: string; myMembershipId: 
                 })
           }
           onRemove={() => setRemoving(member)}
+          onInvite={() => setInviting(member)}
           onReactivate={() =>
             void apply(member, { active: true }, `${member.nickname} voltou ao elenco`, {
               active: false,
@@ -189,6 +200,14 @@ function Roster({ groupId, myMembershipId }: { groupId: string; myMembershipId: 
             </div>
             {casual.length > 0 && rows(casual)}
           </section>
+          {guests.length > 0 && (
+            <section className="flex flex-col gap-2">
+              <h2>
+                <PixelText>{`Convidados · ${guests.length}`}</PixelText>
+              </h2>
+              {rows(guests)}
+            </section>
+          )}
           {inactive.length > 0 && (
             <section className="flex flex-col gap-2">
               <h2>
@@ -201,7 +220,7 @@ function Roster({ groupId, myMembershipId }: { groupId: string; myMembershipId: 
       )}
       {removing && (
         <Sheet
-          title={`Remover ${removing.nickname}?`}
+          title={`${removing.guest ? 'Desativar' : 'Remover'} ${removing.nickname}?`}
           onClose={() => setRemoving(null)}
           actions={(close) => (
             <>
@@ -216,7 +235,7 @@ function Roster({ groupId, myMembershipId }: { groupId: string; myMembershipId: 
                 variant="danger"
                 size={52}
                 icon="trash"
-                label="Remover"
+                label={removing.guest ? 'Desativar' : 'Remover'}
                 className="flex-1"
                 onClick={() => {
                   const member = removing;
@@ -229,8 +248,20 @@ function Roster({ groupId, myMembershipId }: { groupId: string; myMembershipId: 
             </>
           )}
         >
-          <p>Ele sai do elenco e perde o acesso. O histórico dele fica. Dá para reativar depois.</p>
+          <p>
+            {removing.guest
+              ? 'Ele sai do elenco e não aparece mais para escalar. O histórico dele fica. Dá para reativar depois.'
+              : 'Ele sai do elenco e perde o acesso. O histórico dele fica. Dá para reativar depois.'}
+          </p>
         </Sheet>
+      )}
+      {inviting && (
+        <ClaimLinkSheet
+          groupId={groupId}
+          groupName={groupName}
+          member={inviting}
+          onClose={() => setInviting(null)}
+        />
       )}
       {notice.node}
     </>

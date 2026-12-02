@@ -8,10 +8,28 @@ export interface VotingState {
   openedAt: Date;
   /** Prazo do grupo (`Group.votingDeadlineHours`). */
   deadlineHours: number;
-  /** Quem jogou (titulares e reservas): quem pode votar. */
-  playedIds: readonly string[];
+  /** Os votantes esperados (`expectedVoters`): jogou, segue ativo e tem conta. */
+  voterIds: readonly string[];
   /** Quem já votou. */
   votedIds: readonly string[];
+}
+
+/** Um jogador da rodada, como `expectedVoters` o enxerga. */
+export interface VoterCandidate {
+  id: string;
+  /** A membership segue ativa no grupo. */
+  active: boolean;
+  /** Tem conta (`userId`); o convidado não tem e nunca vota. */
+  hasAccount: boolean;
+}
+
+/**
+ * Quem a votação espera: quem jogou (passe só quem jogou), segue ativo **e** tem conta. É a base do "X de Y
+ * votaram", do "falta votar" do admin e do `ALL_VOTED`. O convidado (sem conta) e quem foi desativado depois
+ * de jogar não seguram a votação; ambos continuam sendo votados.
+ */
+export function expectedVoters(players: readonly VoterCandidate[]): string[] {
+  return players.filter((p) => p.active && p.hasAccount).map((p) => p.id);
 }
 
 /** Por que a votação fecha sozinha. */
@@ -31,8 +49,8 @@ export function votingDeadline(openedAt: Date, deadlineHours: number): Date {
  */
 export function votingCloseReason(now: Date, voting: VotingState): VotingCloseReason | null {
   const voted = new Set(voting.votedIds);
-  // Sem ninguém que jogou, "todos votaram" seria verdade sem ninguém votar: só o prazo fecha.
-  if (voting.playedIds.length > 0 && voting.playedIds.every((id) => voted.has(id))) {
+  // Sem nenhum votante esperado, "todos votaram" seria verdade sem ninguém votar: só o prazo fecha.
+  if (voting.voterIds.length > 0 && voting.voterIds.every((id) => voted.has(id))) {
     return 'ALL_VOTED';
   }
   if (now.getTime() >= votingDeadline(voting.openedAt, voting.deadlineHours).getTime()) {

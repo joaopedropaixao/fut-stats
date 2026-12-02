@@ -1,6 +1,7 @@
 import { POSITION_LABELS, positionSchema } from '@fut-stats/shared';
 import { PixelText } from '../../components/ui/pixel-text';
 import { cn } from '../../lib/cn';
+import { GuestTag } from '../guests/guest-tag';
 import { MemberAvatar } from '../rounds/member-avatar';
 import type { LineupMember } from './lineup-draft';
 
@@ -46,10 +47,10 @@ export function Bench({ players, pickedId, onPick }: BenchProps) {
                     <button
                       type="button"
                       aria-pressed={selected}
-                      aria-label={`${p.nickname}, ${POSITION_LABELS[p.primaryPosition]}`}
+                      aria-label={`${p.nickname}${p.guest ? ' (convidado)' : ''}, ${POSITION_LABELS[p.primaryPosition]}`}
                       onClick={() => onPick(p.membershipId)}
                       className={cn(
-                        'flex h-12 items-center gap-2 pr-3 pl-1',
+                        'flex min-h-12 items-center gap-2 py-1 pr-3 pl-1',
                         'transition-colors duration-(--duration-fast) ease-out',
                         selected
                           ? 'bg-surface-3 shadow-[inset_0_0_0_3px_var(--color-text)]'
@@ -62,7 +63,11 @@ export function Bench({ players, pickedId, onPick }: BenchProps) {
                         goalkeeper={p.isHiredGoalkeeper}
                         neutralShirt
                       />
-                      <PixelText>{p.nickname}</PixelText>
+                      {/* O selo vai embaixo do nome: lado a lado, o chip passaria da tela em 320 px */}
+                      <span className="flex min-w-0 flex-col items-start gap-0.5">
+                        <PixelText>{p.nickname}</PixelText>
+                        {p.guest && <GuestTag />}
+                      </span>
                     </button>
                   </li>
                 );

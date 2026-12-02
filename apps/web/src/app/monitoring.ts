@@ -31,6 +31,7 @@ const STATIC_SEGMENTS = new Set([
   'entrar',
   'comecar',
   'convite',
+  'vincular',
   'privacidade',
   'rodadas',
   'nova',
@@ -54,6 +55,7 @@ const STATIC_SEGMENTS = new Set([
 /** O nome que o roteador dá ao segmento variável depois de cada parte fixa (`/convite/:code`). */
 const PARAM_AFTER: Record<string, string> = {
   convite: ':code',
+  vincular: ':code',
   rodadas: ':roundId',
   elenco: ':membershipId',
   historico: ':roundId',

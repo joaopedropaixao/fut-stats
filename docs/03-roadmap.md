@@ -55,6 +55,7 @@ abaixo).
 | 20 ✅ | `recordistas` | Par | — | **v1.2 gorda, onda 1.** Item D do pacote `v1.2`: seção "Recordistas" no Ranking (Artilharia, Garçom, Paredão, mais vitórias, mais Craques) e selos de Artilheiro, Garçom e Paredão ao lado do jogador. Sem migration |
 | 21 ✅ | `tipos-de-jogador` | Par | — | **v1.2 gorda, onda 2.** Item B parte 1: tipo do jogador (Mensalista ou Avulso; Inativo segue `active=false`), migration aditiva em `Membership` e `Group`, ranking/Recordes/selos só com mensalistas (e avulsos se o grupo ligar "Avulsos aparecem no ranking"), Elenco em Mensalistas/Avulsos/Inativos. Spec: `docs/specs/tipos-de-jogador.md` |
 | 22 📋 | `confirmacao-por-tipo` | Par | `tipos-de-jogador` | **v1.2 gorda, onda 2.** Item B parte 2: lista de presença com prioridade dos mensalistas até X e abertura para avulsos e convidados em X, configuráveis pelo admin da pelada |
+| 23 ✅ | `convidados` | Par | `tipos-de-jogador` | **v1.2 gorda, onda 3.** Item C: o admin adiciona convidado (membro sem conta, nasce Avulso) na montagem dos times até o jogo começar; ele é escalado, votado e tem estatísticas, mas não vota nem conta no "todos votaram"; link "Convidar para o app" vincula a conta e leva o histórico. Migration aditiva em `Membership` (`userId` opcional, `claimCode`). Spec: `docs/specs/convidados.md` |
 | 24 ✅ | `bonecos-v1-2` | Par | — | **v1.2 gorda, item E1.** Barba/bigode (5) e camiseta (16, cores clássicas dos times brasileiros, sem escudo) no bonequinho, escolhidas no editor do Perfil; camiseta pessoal só onde o boneco não tem time (nas telas Branco x Preto vence a do time). Migration aditiva em `Membership`. Spec: `docs/specs/bonecos-v1-2.md` |
 
 ### Próximas prioridades (21 nov 2026)
@@ -176,6 +177,8 @@ que está **montando os times**, para acabar com os quebra-galhos:
 - Mexe em `Membership` (membro sem `User`; vínculo depois) e no ranking de goleiros. Perguntas: o convidado aparece no ranking
   e nos Recordistas? recebe voto de Craque? como o admin escolhe a quem vincular (apelido? convite com código?); e o que fazer se
   o convidado vira Mensalista ou Avulso (B).
+- [x] **Entregue** na fatia `convidados` (#23): botão "+ Convidado" na montagem dos times, seção Convidados no Elenco e vínculo
+  pelo link `/vincular/<código>`. Regras em `CONTEXT.md` (Convidado) e [`specs/convidados.md`](specs/convidados.md).
 
 #### D. Recordistas: Artilheiro, Garçom, Paredão e companhia
 Dono, 30 nov 2026: **faltou o Artilheiro e o Garçom.** Uma seção nova no Ranking (o nome "Recordistas" é só um exemplo) com as

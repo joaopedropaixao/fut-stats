@@ -11,6 +11,7 @@ const member: RosterMember = {
   primaryPosition: 'FORWARD',
   secondaryPositions: [],
   isHiredGoalkeeper: false,
+  guest: false,
   avatar: { skin: 'TAN', hair: 'SHORT', hairColor: 'BLACK', beard: 'NONE', shirt: 'NEUTRAL' },
   initialRating: 7.5,
   referenceRating: 6.5,
@@ -51,5 +52,24 @@ describe('RosterRow (C38)', () => {
     );
     expect(html).toContain('aria-label="Nota atual 6,0"');
     expect(html).not.toContain('Nota inicial');
+  });
+
+  it('convidado: o selo CONVIDADO toma o lugar de "Jogador" e a linha segue com 72 px', () => {
+    const noop = () => undefined;
+    const html = renderToString(
+      <RosterRow
+        member={{ ...member, guest: true, playerType: 'CASUAL' }}
+        mine={false}
+        onEdit={noop}
+        onToggleAdmin={noop}
+        onTogglePlayerType={noop}
+        onRemove={noop}
+        onReactivate={noop}
+        onInvite={noop}
+      />,
+    );
+    expect(html).toContain('Convidado');
+    expect(html).not.toContain('Jogador<');
+    expect(html).toContain('flex h-18 ');
   });
 });

@@ -57,6 +57,7 @@ const memberSelect = {
   ...AVATAR_SELECT,
   primaryPosition: true,
   isHiredGoalkeeper: true,
+  userId: true,
 } as const;
 
 interface MemberRow extends AvatarColumns {
@@ -65,6 +66,7 @@ interface MemberRow extends AvatarColumns {
   photoUrl: string | null;
   primaryPosition: AttendanceMember['primaryPosition'];
   isHiredGoalkeeper: boolean;
+  userId: string | null;
 }
 
 interface TeamPlayerRow {
@@ -155,6 +157,7 @@ export class LineupsService {
       avatar: toAvatar(m),
       primaryPosition: m.primaryPosition,
       isHiredGoalkeeper: m.isHiredGoalkeeper,
+      guest: m.userId === null,
       respondedAt: respondedAt.get(m.id) ?? null,
       rating: ratings.get(m.id)!,
       rank: ranks.get(m.id)!,

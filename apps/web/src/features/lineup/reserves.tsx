@@ -4,6 +4,7 @@ import { Icon } from '../../components/ui/icons';
 import { PixelText } from '../../components/ui/pixel-text';
 import { cn } from '../../lib/cn';
 import { RESERVE_BOXES, type LineupMember, type TeamKey } from './lineup-draft';
+import { GuestTag } from '../guests/guest-tag';
 import { NoPresence } from './no-presence';
 import { YOU_RING, YouTag } from './you-tag';
 
@@ -51,6 +52,7 @@ export function Reserves({ team, reserves, members, pickedId = null, onBox, meId
               <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
                 <PixelText>{member.nickname}</PixelText>
                 {me && <YouTag />}
+                {member.guest && <GuestTag />}
                 {!member.confirmed && <NoPresence />}
               </span>
             </>

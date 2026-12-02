@@ -12,9 +12,12 @@ export function extractInviteCode(input: string): string | null {
   return /^[\w-]+$/.test(code) ? code : null;
 }
 
-/** Só destinos internos de convite são aceitos (evita redirecionar para fora do app). */
+/**
+ * Só destinos internos de convite (`/convite/<código>`) ou de vínculo de convidado (`/vincular/<código>`) são
+ * aceitos (evita redirecionar para fora do app). Os dois pedem login antes e voltam para a mesma tela.
+ */
 export function isInvitePath(path: string | null | undefined): path is string {
-  return !!path && /^\/convite\/[\w-]+$/.test(path);
+  return !!path && /^\/(convite|vincular)\/[\w-]+$/.test(path);
 }
 
 /**

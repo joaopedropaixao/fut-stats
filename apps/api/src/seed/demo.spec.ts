@@ -321,12 +321,12 @@ describe('pelada de demonstração (seedDemo)', () => {
         include: { user: true },
       });
       expect(memberships).toHaveLength(23);
-      const fictional = memberships.filter((m) => m.user.email.endsWith('@demo.invalid'));
+      const fictional = memberships.filter((m) => m.user!.email.endsWith('@demo.invalid'));
       expect(fictional).toHaveLength(21);
-      for (const m of fictional) expect(m.user.googleId).toBe(`demo-${m.user.email}`);
+      for (const m of fictional) expect(m.user!.googleId).toBe(`demo-${m.user!.email}`);
 
-      const admins = memberships.filter((m) => m.user.googleId.startsWith('pendente:'));
-      expect(admins.map((m) => m.user.email).sort()).toEqual(['ana.paula@x.com', 'bia@y.com']);
+      const admins = memberships.filter((m) => m.user!.googleId.startsWith('pendente:'));
+      expect(admins.map((m) => m.user!.email).sort()).toEqual(['ana.paula@x.com', 'bia@y.com']);
       for (const m of admins) {
         expect(m).toMatchObject({
           role: 'ADMIN',
@@ -335,7 +335,7 @@ describe('pelada de demonstração (seedDemo)', () => {
           active: true,
         });
       }
-      expect(admins.find((m) => m.user.email === 'ana.paula@x.com')).toMatchObject({
+      expect(admins.find((m) => m.user!.email === 'ana.paula@x.com')).toMatchObject({
         nickname: 'Ana',
         user: { name: 'ana.paula' },
       });

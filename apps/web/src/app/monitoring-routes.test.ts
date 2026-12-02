@@ -38,6 +38,7 @@ describe('scrubPath contra as rotas reais do app (app-routes.tsx)', () => {
       '/historico/:roundId',
       '/resenhas/:postId/editar',
       '/convite/:code',
+      '/vincular/:code',
     ]) {
       expect(paths).toContain(expected);
     }
