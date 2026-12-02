@@ -5,7 +5,7 @@
 | **Fatia** | `bonecos-v1-2` (#24 da Trilha; pacote v1.2, item E1) |
 | **Modo** | Par sequencial, um DEV só (primeiro migration, domínio e contrato; depois telas e arte) |
 | **Parte de** | — |
-| **Status** | aprovado em 2026-12-02 (recomendações do TPL; o coordenador não respondeu ao Portão 1, regra do kickoff) |
+| **Status** | aprovado em 2026-12-02 (ok do dono em tudo) |
 | **Base** | develop @2724fcd |
 | **Depende de** | — |
 | **Toca em** | apps/api/prisma/schema.prisma (`Membership`: colunas do boneco), apps/api/src/common/avatar.ts, packages/domain/src/group/avatar.ts, packages/shared/src/domain.ts, packages/shared/src/group.ts (rótulos), apps/web/src/lib/avatar.ts, apps/web/src/components/ui/pixel-*, apps/web/src/features/group/avatar-builder.tsx, telas que desenham o boneco (só a escolha camiseta pessoal × do time), CONTEXT.md, docs/03-roadmap.md |
@@ -139,9 +139,11 @@ com algumas barbas e camisetas variadas.
 - Escudos, logos, números, nome na camisa.
 
 ## Perguntas respondidas pelo dono
-- Portão 1 enviado em 2 dez 2026 sem resposta; valem as recomendações (regra do kickoff):
+- Portão 1 (2 dez 2026): o dono deu ok em tudo, como recomendado:
   (a) 5 barbas e 16 camisetas acima, nomes pela cor e padrão; (b) barba na cor do cabelo; (c) a tabela "Onde a
   camiseta pessoal aparece"; (d) padrão sem barba e camiseta neutra de hoje; (e) por jogador naquela pelada.
+
+- Portão 2: álbum com catálogo de barbas e camisetas, editor, telas onde vale a pessoal e onde vence a do time; versão testável na tela em 320, 360 e 430 px.
 
 ## QA
 <Preenchido no fim.>
