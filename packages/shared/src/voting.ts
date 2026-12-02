@@ -50,6 +50,8 @@ export const votingPlayerSchema = z.object({
   team: teamSchema,
   position: positionSchema,
   isReserve: z.boolean(),
+  /** Convidado (sem conta): é votado, mas não vota nem conta no "X de Y votaram". */
+  guest: z.boolean(),
 });
 
 export const votingViewSchema = z.object({
@@ -66,7 +68,7 @@ export const votingViewSchema = z.object({
   serverTime: z.iso.datetime(),
   /** Do meu time primeiro; em cada time, pela vaga e depois reservas. */
   players: z.array(votingPlayerSchema),
-  /** Só ativos. */
+  /** Só quem jogou, segue ativo e tem conta (`expectedVoters`); o convidado não conta. */
   progress: z.object({ voted: z.number().int(), total: z.number().int() }),
   /** Quem ainda não votou. Só para o admin; `null` para jogador. */
   pending: z.array(votingPlayerSchema).nullable(),

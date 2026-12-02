@@ -87,6 +87,8 @@ export const attendanceMemberSchema = z.object({
   avatar: avatarSchema,
   primaryPosition: positionSchema,
   isHiredGoalkeeper: z.boolean(),
+  /** Convidado (sem conta): selo CONVIDADO nas listas. */
+  guest: z.boolean(),
   /** Quando respondeu pela última vez (nulo = não respondeu). Confirmados vêm na ordem de chegada. */
   respondedAt: z.iso.datetime().nullable(),
   /** Nota do jogador (até a Fase 3, a inicial definida pelo admin). */
