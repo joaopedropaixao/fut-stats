@@ -208,26 +208,36 @@ o gol, quem fez a assistência e mexe no placar. Hoje o jogador lança os própr
 todos. Perguntas: quem pode lançar e para quem; quem mexe no placar; como corrigir; como fica o registro de auditoria. Aproveita
 o canal SSE da `jogo-ao-vivo`, para todo mundo ver na hora. Alimenta o **D**.
 
-#### Estado e próximos passos (2 dez 2026)
+#### Estado e próximos passos (3 dez 2026)
 Limite de **duas equipes ao mesmo tempo** (o plano de uso do dono é apertado: já bateu o teto duas vezes) e **um dono do
 `schema.prisma` por vez**. Tudo abaixo está na `develop` (staging); a `main` e a produção seguem na `v1.1.0`.
 
-**Entregue na `develop`:** fatia 18 (#92), onda 1 (#94 `ajustes-v1-2`, #95 `recordistas`) e a parte 1 da onda 2 (#96
-`tipos-de-jogador`, com migration aditiva `20261130230732_tipos_de_jogador`).
+**Entregue na `develop`:** fatia 18 (#92), onda 1 (#94 `ajustes-v1-2`, #95 `recordistas`), a parte 1 da onda 2 (#96
+`tipos-de-jogador`, migration `20261130230732_tipos_de_jogador`), os bonecos com barba e camiseta (#98 `bonecos-v1-2`, migration
+`20261202213938_avatar_barba_camiseta`) e os convidados (#99 `convidados`, migration `20261202223000_convidados`: `userId` opcional e
+`claimCode`). Três migrations aditivas esperam o release; a dos convidados fica depois da dos bonecos na ordem do histórico.
 
 **Candidatos à próxima implementação** (o dono escolhe; a ordem abaixo é a recomendação do orquestrador):
 
 | # | Item | Migration | Tamanho | Por que agora / dependências |
 |---|---|---|---|---|
-| 1 | **C. Convidados** ("Adicionar convidado" na montagem dos times, com vínculo posterior ao login) | sim (`Membership` sem conta) | grande | Acaba com os quebra-galhos das rodadas 1 e 2. Depende de B parte 1 (já feita). Dona do schema. |
+| 1 ✅ | **C. Convidados** (entregue: `convidados`, #99) ("Adicionar convidado" na montagem dos times, com vínculo posterior ao login) | sim (`Membership` sem conta) | grande | Acaba com os quebra-galhos das rodadas 1 e 2. Depende de B parte 1 (já feita). Dona do schema. |
 | 2 | **A4. Reabrir votação** (admin, por um prazo depois de fechar) | pequena (um valor novo no registro de auditoria) | pequeno | Evita repetir o incidente de 29 nov sem mexer no banco à mão. Falta o dono decidir: quem, por quanto tempo, o que acontece com o pacote e o aviso. |
 | 3 | **B parte 2: confirmação por tipo** (fatia 22) | sim (configuração no grupo) | médio | Prioridade dos mensalistas até X e abertura para avulsos e convidados em X, configuráveis pelo admin. Melhor depois do C, porque o convidado entra no fluxo. |
 | 4 | **F. Gols, assistências e placar ao vivo** | provavelmente não | grande | Os admins pediram; muitas regras de produto (quem lança, quem mexe no placar). Pode rodar junto de uma fatia com migration. |
 | 5 ✅ | **E1. Barba/bigode e camiseta de times** (entregue: `bonecos-v1-2`) | sim (enums do boneco em `Membership`) | médio | Só depois do schema livre; precisa de arte em pixel e de escolhas do dono. |
 | 6 | **E2. Acessórios e gamificação** | sim (conquistas) | grande | Depois de E1 e D (já feito). |
 
-Pares que cabem juntos nas duas vagas: **C + F** (só C mexe no schema), ou **A4 + F**. Não cabem juntos: dois itens com migration
-(C, #22, E1, E2, A4).
+Restam: **A4** (decisão do dono), **#22 confirmação por tipo**, **F placar ao vivo** e **E2 acessórios**. Pares que cabem juntos nas
+duas vagas: **F + um item com migration** (#22, A4 ou E2). Dois itens com migration ao mesmo tempo só com o rebase do
+`schema.prisma` combinado (foi o caso do C com o E1, sem problema).
+
+**Anotações para depois (dono, 2 dez 2026):**
+- **Verificação geral de nomes e apelidos cortados em telas de 320 px.** O QA do #98 viu o apelido "LUQUINHA" cortado no card de
+  reserva da montagem (anterior à fatia). Fazer uma varredura de todas as telas com apelido de até 10 letras, em 320 px, e corrigir
+  de uma vez, em vez de caso a caso.
+- **Convidados:** com os times publicados, o convidado entra confirmado, mas o admin precisa despublicar para escalá-lo (como o app
+  já pede para mexer nos times). O dono aprovou assim por enquanto; ajustar se a usabilidade pedir.
 
 **Antes do release da `v1.2` para a `main` (checklist do orquestrador, com o ok do dono):**
 - A migration `tipos_de_jogador` é aditiva: **todos os membros atuais viram Mensalista** e o ranking não muda. Depois do deploy, o
