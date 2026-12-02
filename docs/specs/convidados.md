@@ -5,7 +5,7 @@
 | **Fatia** | `convidados` (#23 da Trilha, Pacote v1.2, item C) |
 | **Modo** | Par sequencial, um DEV por vez (back: migration, domínio e API; depois front: telas), no mesmo worktree |
 | **Parte de** | — |
-| **Status** | rascunho |
+| **Status** | aprovado em 2026-12-02 (recomendações do TPL: o coordenador encerrou sem responder ao Portão 1 e o kickoff manda seguir a recomendação; o dono pode rever no Portão 2) |
 | **Base** | develop @2724fcd |
 | **Depende de** | `tipos-de-jogador` (#96, na develop) |
 | **Toca em** | apps/api/prisma/schema.prisma (Membership: `userId` opcional, `claimCode`); packages/domain (round/voting); packages/shared (group.ts, round.ts); apps/api groups, rounds, voting, push; apps/web pages/times, pages/elenco, pages/entrar-e-grupo, features/lineup, features/group; CONTEXT.md; docs/03-roadmap.md |
