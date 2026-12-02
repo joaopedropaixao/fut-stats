@@ -27,7 +27,12 @@ describe('memberChanges', () => {
   });
 
   it('o bonequinho só vai se algum dos três mudou', () => {
-    const avatar = { ...DEFAULT_AVATAR, hairColor: 'RED' } as const;
+    const avatar = {
+      ...DEFAULT_AVATAR,
+      hairColor: 'RED',
+      beard: 'NONE',
+      shirt: 'NEUTRAL',
+    } as const;
     expect(memberChanges(initial, { ...initial, avatar }, player)).toEqual({ avatar });
   });
 

@@ -209,8 +209,9 @@ export function PlayerCard({
           </div>
         )}
         <span aria-hidden className="flex">
+          {/* Carta de jogador: a camiseta pessoal (o time segue escrito na carta) */}
           <PixelBodyLarge
-            team={white ? 'white' : 'black'}
+            team={null}
             avatar={player.avatar}
             scale={3}
             className={showFace ? undefined : 'opacity-35 [filter:brightness(0)]'}

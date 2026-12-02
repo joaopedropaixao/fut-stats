@@ -99,7 +99,7 @@ describe('cores do bonequinho', () => {
   it('toda pele e todo cabelo vêm de um token, nunca de hex solto', () => {
     for (const skin of AVATAR_SKINS) {
       for (const hairColor of AVATAR_HAIR_COLORS) {
-        const { s, h, o } = avatarPalette({ skin, hair: 'SHORT', hairColor });
+        const { s, h, o } = avatarPalette({ ...DEFAULT_AVATAR, skin, hairColor });
         for (const color of [s, h, o]) expect(color).toMatch(/^var\(--color-(skin|hair)-/);
       }
     }
@@ -118,7 +118,7 @@ describe('cores do bonequinho', () => {
 });
 
 describe('contorno do cabelo preto na pele mais escura', () => {
-  const dark = { skin: 'DARK', hair: 'SHORT', hairColor: 'BLACK' } as const;
+  const dark = { ...DEFAULT_AVATAR, skin: 'DARK' } as const;
 
   it('só preto sobre a pele mais escura (e com cabelo) ganha o contorno', () => {
     expect(needsRim(dark)).toBe(true);

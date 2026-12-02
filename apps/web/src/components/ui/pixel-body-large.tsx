@@ -10,7 +10,7 @@ import {
 import { spritePaths, type SpriteTeam } from './pixel-sprite-maps';
 
 type PixelBodyLargeProps = {
-  /** Sem time (`null`), a camisa é neutra. */
+  /** Com time, a camisa é a do time. Sem time (`null`), a camiseta pessoal (a neutra, se não escolheu). */
   team: SpriteTeam | null;
   avatar?: PlayerAvatar;
   /** Escala inteira (nunca fração): 2 → 32x48, 4 → 64x96. */
@@ -31,11 +31,11 @@ export function PixelBodyLarge({
   className,
   style,
 }: PixelBodyLargeProps) {
-  const { skin, hair, hairColor } = avatar;
+  const { skin, hair, hairColor, beard, shirt } = avatar;
   const paths = useMemo(() => {
-    const value = { skin, hair, hairColor };
-    return spritePaths(bodyLargeMap(value), bodyLargePalette(value, team));
-  }, [skin, hair, hairColor, team]);
+    const value = { skin, hair, hairColor, beard, shirt };
+    return spritePaths(bodyLargeMap(value, team), bodyLargePalette(value, team));
+  }, [skin, hair, hairColor, beard, shirt, team]);
   return (
     <svg
       aria-hidden

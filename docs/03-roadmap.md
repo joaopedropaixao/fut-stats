@@ -55,6 +55,7 @@ abaixo).
 | 20 ✅ | `recordistas` | Par | — | **v1.2 gorda, onda 1.** Item D do pacote `v1.2`: seção "Recordistas" no Ranking (Artilharia, Garçom, Paredão, mais vitórias, mais Craques) e selos de Artilheiro, Garçom e Paredão ao lado do jogador. Sem migration |
 | 21 ✅ | `tipos-de-jogador` | Par | — | **v1.2 gorda, onda 2.** Item B parte 1: tipo do jogador (Mensalista ou Avulso; Inativo segue `active=false`), migration aditiva em `Membership` e `Group`, ranking/Recordes/selos só com mensalistas (e avulsos se o grupo ligar "Avulsos aparecem no ranking"), Elenco em Mensalistas/Avulsos/Inativos. Spec: `docs/specs/tipos-de-jogador.md` |
 | 22 📋 | `confirmacao-por-tipo` | Par | `tipos-de-jogador` | **v1.2 gorda, onda 2.** Item B parte 2: lista de presença com prioridade dos mensalistas até X e abertura para avulsos e convidados em X, configuráveis pelo admin da pelada |
+| 24 ✅ | `bonecos-v1-2` | Par | — | **v1.2 gorda, item E1.** Barba/bigode (5) e camiseta (16, cores clássicas dos times brasileiros, sem escudo) no bonequinho, escolhidas no editor do Perfil; camiseta pessoal só onde o boneco não tem time (nas telas Branco x Preto vence a do time). Migration aditiva em `Membership`. Spec: `docs/specs/bonecos-v1-2.md` |
 
 ### Próximas prioridades (21 nov 2026)
 Entregues até aqui: as fatias 0 a 17, em <https://futstats-app.com.br>. Releases na `main`:
@@ -189,7 +190,7 @@ os acessórios (E2).
 
 #### E. Mais personalização dos Bonecos (e gamificação)
 Dono, 30 nov 2026. Precisa de planejamento antes de virar fatia (mexe no contrato `avatar`, hoje com cor da pele, estilo e cor do cabelo, **colunas de `Membership`: logo precisa de migration**, e só entra com o `schema.prisma` livre):
-- **E1. Barba/bigode e camiseta de times** (a antiga ideia das "Camisetas no Perfil"): o jogador escolhe no **Perfil** a camiseta
+- [x] **E1. Barba/bigode e camiseta de times** ✅ entregue na fatia `bonecos-v1-2` (#24) (a antiga ideia das "Camisetas no Perfil"): o jogador escolhe no **Perfil** a camiseta
   do seu bonequinho, com as cores clássicas dos times brasileiros. Nas telas em que a cor é a do **time** (VS, montagem, placar:
   Branco x Preto) a camiseta pessoal **não pode aparecer**, senão confunde os times. Perguntas: lista de cores (e se a
   preta e branca precisa de cuidado), onde aparece (Perfil, ranking, cartas, feed), se é por jogador ou por grupo.
@@ -219,7 +220,7 @@ Limite de **duas equipes ao mesmo tempo** (o plano de uso do dono é apertado: j
 | 2 | **A4. Reabrir votação** (admin, por um prazo depois de fechar) | pequena (um valor novo no registro de auditoria) | pequeno | Evita repetir o incidente de 29 nov sem mexer no banco à mão. Falta o dono decidir: quem, por quanto tempo, o que acontece com o pacote e o aviso. |
 | 3 | **B parte 2: confirmação por tipo** (fatia 22) | sim (configuração no grupo) | médio | Prioridade dos mensalistas até X e abertura para avulsos e convidados em X, configuráveis pelo admin. Melhor depois do C, porque o convidado entra no fluxo. |
 | 4 | **F. Gols, assistências e placar ao vivo** | provavelmente não | grande | Os admins pediram; muitas regras de produto (quem lança, quem mexe no placar). Pode rodar junto de uma fatia com migration. |
-| 5 | **E1. Barba/bigode e camiseta de times** | sim (enums do boneco em `Membership`) | médio | Só depois do schema livre; precisa de arte em pixel e de escolhas do dono. |
+| 5 ✅ | **E1. Barba/bigode e camiseta de times** (entregue: `bonecos-v1-2`) | sim (enums do boneco em `Membership`) | médio | Só depois do schema livre; precisa de arte em pixel e de escolhas do dono. |
 | 6 | **E2. Acessórios e gamificação** | sim (conquistas) | grande | Depois de E1 e D (já feito). |
 
 Pares que cabem juntos nas duas vagas: **C + F** (só C mexe no schema), ou **A4 + F**. Não cabem juntos: dois itens com migration

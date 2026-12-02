@@ -915,25 +915,38 @@ se desativar (`SELF_CHANGE`); contar inativo como apelido em uso; mostrar membro
 reaproveitar o código antigo depois de gerar um novo; slug como identificador nas rotas (rotas usam `groupId`).
 
 ### Bonequinho: `PlayerAvatar` 🚧
-**O que é:** o rosto pixel do jogador (`packages/domain/src/group/avatar.ts`): três escolhas, cada uma de uma lista
+**O que é:** o rosto pixel do jogador (`packages/domain/src/group/avatar.ts`): cinco escolhas, cada uma de uma lista
 fechada. Dono, 14 nov 2026: "ao escolher o apelido, o jogador monta o bonequinho, com cor da pele e cabelo; é o rosto
 em todo lugar".
 - Pele (`AVATAR_SKINS`): `LIGHT`, `FAIR`, `TAN`, `BROWN`, `DARK` (do mais claro ao mais escuro).
 - Cabelo (`AVATAR_HAIRS`): `BALD` (careca), `SHORT`, `CURLY`, `AFRO` (black power), `LONG`, `MOHAWK`. Careca ignora a cor.
 - Cor do cabelo (`AVATAR_HAIR_COLORS`): `BLACK`, `BROWN`, `BLOND`, `RED`, `GRAY`.
-- `PlayerAvatar = { skin, hair, hairColor }`; `DEFAULT_AVATAR` = `{ TAN, SHORT, BLACK }` (quem nunca montou o seu, inclusive
+- Barba (`AVATAR_BEARDS`, v1.2): `NONE`, `MUSTACHE` (bigode), `GOATEE` (cavanhaque), `MUSTACHE_GOATEE`, `FULL` (barba
+  cheia). A barba usa a **cor do cabelo** (careca com barba também escolhe a cor). Dono, 2 dez 2026.
+- Camiseta (`AVATAR_SHIRTS`, v1.2): `NEUTRAL` (a lisa de antes) e 15 de cores clássicas dos times brasileiros, só cor
+  e padrão (lisa, listrada, listras deitadas, faixa, diagonal, gola), **sem escudo nem nome de time** na tela (rótulo
+  pela cor e padrão).
+- `PlayerAvatar = { skin, hair, hairColor, beard, shirt }`; `DEFAULT_AVATAR` = `{ TAN, SHORT, BLACK, NONE, NEUTRAL }` (quem nunca montou o seu, inclusive
   quem já existia antes); `isPlayerAvatar(valor: unknown)`: `boolean`, estreita o tipo, recusa valor fora da lista,
   campo faltando ou valor que não é objeto (campo extra é ignorado).
 
-**Faz:** vive na **participação** (`Membership.avatarSkin`/`avatarHair`/`avatarHairColor`, três enums do Prisma iguais
+**Onde a camiseta pessoal vale:** só onde o boneco **não tem time**: editor, figurinha do Perfil, Elenco, Ranking,
+Feed, presença da rodada, Craque no histórico e no resultado da votação, e as cartas do pacote (Craque, Perna de Pau e
+a imagem de compartilhar). Nas telas de **time** (VS, campo, montagem, placar, lances, resultado da partida, passos
+da votação) a camisa do time vence a pessoal; o banco da montagem (sem time ainda) fica com a neutra. A regra é do
+front (`shirtFor`/`withNeutralShirt` em `apps/web/src/lib/avatar.ts`). Acessórios (E2) entram depois como mais uma
+camada do desenho.
+
+**Faz:** vive na **participação** (`Membership.avatarSkin`/`avatarHair`/`avatarHairColor`/`avatarBeard`/`avatarShirt`, enums do Prisma iguais
 às listas; `domain-enums.spec.ts` garante): é o jogador **naquela pelada**, como o apelido. Todo membro tem bonequinho
 (coluna com padrão), então todo contrato devolve `avatar` sempre, sem estado "não montou". Schema `avatarSchema` no
 `shared` (`domain.ts`, para auth/round/match importarem sem ciclo); nomes das opções em `AVATAR_SKIN_LABELS`,
-`AVATAR_HAIR_LABELS` e `AVATAR_HAIR_COLOR_LABELS`. O jogador troca o seu pelo `PATCH` do perfil; o admin troca o de
+`AVATAR_HAIR_LABELS`, `AVATAR_HAIR_COLOR_LABELS`, `AVATAR_BEARD_LABELS` e `AVATAR_SHIRT_LABELS`. No `avatarSchema`,
+`beard` e `shirt` têm padrão (`NONE`/`NEUTRAL`): cliente antigo que manda só pele e cabelo segue valendo. O jogador troca o seu pelo `PATCH` do perfil; o admin troca o de
 qualquer um. Seed: bonequinho fixo por índice do membro (`seedAvatarFor`), sem sorteio.
 
-**Não faz:** não tem foto (`photoUrl` sem uso); não tem opção além das três listas (barba, acessório, uniforme ficam
-fora); não guarda o bonequinho no `User`; não desenha nada (o desenho do rosto e do corpo é do front).
+**Não faz:** não tem foto (`photoUrl` sem uso); não tem acessório (fica para a E2); não tem escudo, logo nem nome de time na
+camiseta; não guarda o bonequinho no `User`; não desenha nada (o desenho do rosto e do corpo é do front).
 
 **Evite:** tratar `avatar` como opcional na resposta; sortear bonequinho no servidor; cor de cabelo obrigatória para
 careca na tela; hex de pele ou cabelo solto na tela (são tokens).

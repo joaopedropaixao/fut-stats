@@ -4,7 +4,8 @@
  */
 
 import type { PlayerAvatar, PostReaction } from '@fut-stats/shared';
-import { DEFAULT_AVATAR, type AvatarHair } from '../../lib/avatar';
+import { DEFAULT_AVATAR, shirtFor, type AvatarHair } from '../../lib/avatar';
+import { applyBeard, applyShirt, personalShirtPalette, type BeardGrid } from './pixel-avatar-parts';
 
 /** Mapa de pixels: uma letra por cor, `.` é vazio. */
 export type SpriteMap = readonly string[];
@@ -84,14 +85,21 @@ export const HAIR_SHADE_VAR = {
   GRAY: 'var(--color-hair-gray-shade)',
 } as const satisfies Record<PlayerAvatar['hairColor'], string>;
 
-/** Preto sobre a pele mais escura some: a borda do cabelo ganha um tom mais claro (1 px). */
+/**
+ * Preto sobre a pele mais escura some: a borda do cabelo (e da barba) ganha um tom mais claro (1 px). Careca só
+ * precisa quando tem barba.
+ */
 export function needsRim(avatar: PlayerAvatar): boolean {
-  return avatar.hair !== 'BALD' && avatar.hairColor === 'BLACK' && avatar.skin === 'DARK';
+  return (
+    (avatar.hair !== 'BALD' || avatar.beard !== 'NONE') &&
+    avatar.hairColor === 'BLACK' &&
+    avatar.skin === 'DARK'
+  );
 }
 
 /**
  * Pele e cabelo do bonequinho (`s`, `h` = cabelo, `H` = sombra do cabelo, `o` = o pixel de cabelo que encosta
- * na pele). Careca ignora a cor do cabelo.
+ * na pele; `B` e `D` são a barba, na cor do cabelo e na sombra dele). Careca ignora a cor do cabelo, menos na barba.
  */
 export function avatarPalette(avatar: PlayerAvatar): Record<string, string> {
   const hair = HAIR_VAR[avatar.hairColor];
@@ -99,6 +107,8 @@ export function avatarPalette(avatar: PlayerAvatar): Record<string, string> {
     s: SKIN_VAR[avatar.skin],
     h: hair,
     H: HAIR_SHADE_VAR[avatar.hairColor],
+    B: hair,
+    D: HAIR_SHADE_VAR[avatar.hairColor],
     o: needsRim(avatar) ? 'var(--color-hair-black-rim)' : hair,
     e: 'var(--color-outline)',
   };
@@ -117,14 +127,13 @@ export function shadeHair(map: SpriteMap): SpriteMap {
   );
 }
 
-/** Marca com `o` o cabelo (`h` ou a sombra `H`) que encosta na pele (acima, abaixo, esquerda ou direita). */
+/** Marca com `o` o cabelo ou a barba (`h`, `H`, `B`, `D`) que encosta na pele (acima, abaixo, esquerda ou direita). */
 export function markHairRim(map: SpriteMap): SpriteMap {
   const at = (x: number, y: number) => map[y]?.[x];
   return map.map((line, y) =>
     [...line]
       .map((c, x) =>
-        (c === 'h' || c === 'H') &&
-        [at(x - 1, y), at(x + 1, y), at(x, y - 1), at(x, y + 1)].includes('s')
+        'hHBD'.includes(c) && [at(x - 1, y), at(x + 1, y), at(x, y - 1), at(x, y + 1)].includes('s')
           ? 'o'
           : c,
       )
@@ -132,18 +141,45 @@ export function markHairRim(map: SpriteMap): SpriteMap {
   );
 }
 
-/** Paleta completa do corpo: pele, cabelo, olho e a camisa do time. */
+/**
+ * Camisa do corpo (a pessoal onde não há time, a do time nas telas de time) e calção e chuteira que combinam.
+ * A neutra e a do time são as de sempre.
+ */
+export function bodyShirtPalette(
+  avatar: PlayerAvatar,
+  team: SpriteTeam | null,
+): Record<string, string> {
+  return personalShirtPalette(shirtFor(avatar, team), true) ?? shirtColors(team);
+}
+
+/** Paleta completa do corpo: pele, cabelo, olho e a camisa (do time, ou a pessoal onde não há time). */
 export function playerPalette(
   avatar: PlayerAvatar,
   team: SpriteTeam | null,
 ): Record<string, string> {
-  return { ...avatarPalette(avatar), ...shirtColors(team) };
+  return { ...avatarPalette(avatar), ...bodyShirtPalette(avatar, team) };
 }
 
-/** Mapa do corpo já com a marcação do contorno (só quando o preto precisa dele). */
-export function playerSpriteMap(avatar: PlayerAvatar): SpriteMap {
-  const map = bodySprite(avatar.hair);
-  return needsRim(avatar) ? markHairRim(map) : map;
+/**
+ * As camadas do boneco, de baixo para cima: corpo (o mapa) → barba → contorno do preto → camiseta → acessório
+ * (a camada vazia: a E2 entra aqui, depois da camiseta, sem mexer nas de baixo). `team` decide a camiseta: com
+ * time, vale a do time e a pessoal fica de fora.
+ */
+export function layerAvatar(
+  body: SpriteMap,
+  avatar: PlayerAvatar,
+  team: SpriteTeam | null,
+  grid: BeardGrid,
+  offsetX = 0,
+): SpriteMap {
+  const bearded = applyBeard(body, avatar.beard, grid, offsetX);
+  const rimmed = needsRim(avatar) ? markHairRim(bearded) : bearded;
+  return applyShirt(rimmed, shirtFor(avatar, team));
+}
+
+/** Mapa do corpo já com barba, camiseta e a marcação do contorno (só quando o preto precisa dele). */
+export function playerSpriteMap(avatar: PlayerAvatar, team: SpriteTeam | null = null): SpriteMap {
+  return layerAvatar(bodySprite(avatar.hair), avatar, team, 'body8');
 }
 
 /** Caminhos SVG por cor: `{ cor: 'M0 0h2v1h-2z...' }`. Letra fora da paleta (e `.`) fica vazia. */

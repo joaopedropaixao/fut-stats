@@ -1,9 +1,9 @@
 import type { PlayerAvatar } from '@fut-stats/shared';
-import type { AvatarHair } from '../../lib/avatar';
+import { shirtFor, type AvatarHair } from '../../lib/avatar';
+import { personalShirtPalette } from './pixel-avatar-parts';
 import {
   avatarPalette,
-  markHairRim,
-  needsRim,
+  layerAvatar,
   shadeHair,
   type SpriteMap,
   type SpriteTeam,
@@ -92,17 +92,22 @@ const FACE_BOTTOM_LONG = [
   'TTTTTTTTTTTT',
 ] as const;
 
-/** O mapa do rosto (12 linhas de 12 colunas) para um estilo de cabelo. */
-export function faceMap(avatar: PlayerAvatar): SpriteMap {
+/** O mapa do rosto (12 linhas de 12 colunas): cabelo, barba e camiseta (a do time vence a pessoal). */
+export function faceMap(avatar: PlayerAvatar, team: SpriteTeam | null = null): SpriteMap {
   const map = shadeHair([
     ...FACE_TOP[avatar.hair],
     ...(avatar.hair === 'LONG' ? FACE_BOTTOM_LONG : FACE_BOTTOM_COMMON),
   ]);
-  return needsRim(avatar) ? markHairRim(map) : map;
+  return layerAvatar(map, avatar, team, 'head12');
 }
 
 /** Paleta do rosto: pele, cabelo, contorno e a camisa do time (ou o tom neutro, sem time). */
 export function facePalette(avatar: PlayerAvatar, team: SpriteTeam | null): Record<string, string> {
   const shirt = team === null ? 'var(--color-surface-3)' : team === 'white' ? '#FFFFFF' : '#2E2E2E';
-  return { ...avatarPalette(avatar), K: 'var(--color-outline)', T: shirt };
+  return {
+    ...avatarPalette(avatar),
+    K: 'var(--color-outline)',
+    T: shirt,
+    ...personalShirtPalette(shirtFor(avatar, team), false),
+  };
 }

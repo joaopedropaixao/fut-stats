@@ -60,6 +60,7 @@ export function Bench({ players, pickedId, onPick }: BenchProps) {
                         nickname={p.nickname}
                         avatar={p.avatar}
                         goalkeeper={p.isHiredGoalkeeper}
+                        neutralShirt
                       />
                       <PixelText>{p.nickname}</PixelText>
                     </button>

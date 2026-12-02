@@ -11,9 +11,9 @@ import {
 } from './pixel-sprite-maps';
 
 type PlayerSpriteProps = {
-  /** Sem time (`null`), a camisa é neutra. */
+  /** Com time, a camisa é a do time. Sem time (`null`), a camiseta pessoal (a neutra, se não escolheu). */
   team: SpriteTeam | null;
-  /** O bonequinho do jogador (pele e cabelo). Sem ele, o padrão. */
+  /** O bonequinho do jogador (pele, cabelo, barba e camiseta). Sem ele, o padrão. */
   avatar?: PlayerAvatar;
   /** Escala inteira (nunca fração): 2 → 16x24, 3 → 24x36. */
   scale?: number;
@@ -29,11 +29,11 @@ export function PlayerSprite({
   className,
   style,
 }: PlayerSpriteProps) {
-  const { skin, hair, hairColor } = avatar;
+  const { skin, hair, hairColor, beard, shirt } = avatar;
   const paths = useMemo(() => {
-    const value = { skin, hair, hairColor };
-    return spritePaths(playerSpriteMap(value), playerPalette(value, team));
-  }, [skin, hair, hairColor, team]);
+    const value = { skin, hair, hairColor, beard, shirt };
+    return spritePaths(playerSpriteMap(value, team), playerPalette(value, team));
+  }, [skin, hair, hairColor, beard, shirt, team]);
   return (
     <svg
       aria-hidden

@@ -6,7 +6,7 @@ import { spritePaths, type SpriteTeam } from './pixel-sprite-maps';
 
 type PixelFaceProps = {
   avatar?: PlayerAvatar;
-  /** O time dá a cor da camisa (ombros); sem time, o tom neutro. */
+  /** O time dá a cor da camisa (ombros) e vence a camiseta pessoal; sem time, vale a pessoal (a neutra, se não escolheu). */
   team?: SpriteTeam | null;
   /** Escala inteira (nunca fração): 2 → 24 px, 3 → 36 px, 4 → 48 px. */
   scale?: number;
@@ -20,11 +20,11 @@ export function PixelFace({
   scale = 3,
   className,
 }: PixelFaceProps) {
-  const { skin, hair, hairColor } = avatar;
+  const { skin, hair, hairColor, beard, shirt } = avatar;
   const paths = useMemo(() => {
-    const value = { skin, hair, hairColor };
-    return spritePaths(faceMap(value), facePalette(value, team));
-  }, [skin, hair, hairColor, team]);
+    const value = { skin, hair, hairColor, beard, shirt };
+    return spritePaths(faceMap(value, team), facePalette(value, team));
+  }, [skin, hair, hairColor, beard, shirt, team]);
   return (
     <svg
       aria-hidden

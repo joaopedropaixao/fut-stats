@@ -24,7 +24,7 @@ import {
 } from '@fut-stats/shared';
 import { AuditService } from '../audit/audit.service';
 import type { GroupMembership } from '../auth/request';
-import { AVATAR_SELECT, toAvatar } from '../common/avatar';
+import { AVATAR_SELECT, toAvatar, type AvatarColumns } from '../common/avatar';
 import type { Prisma } from '../generated/prisma/client';
 import type { Role } from '../generated/prisma/enums';
 import { PrismaService } from '../prisma/prisma.service';
@@ -41,13 +41,10 @@ const authorSelect = {
   ...AVATAR_SELECT,
 } as const;
 
-type AuthorRow = {
+type AuthorRow = AvatarColumns & {
   id: string;
   nickname: string;
   role: Role;
-  avatarSkin: Parameters<typeof toAvatar>[0]['avatarSkin'];
-  avatarHair: Parameters<typeof toAvatar>[0]['avatarHair'];
-  avatarHairColor: Parameters<typeof toAvatar>[0]['avatarHairColor'];
 };
 
 /** O autor aparece mesmo inativo: nada aqui filtra por `active`. */

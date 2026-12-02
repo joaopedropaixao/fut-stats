@@ -17,7 +17,6 @@ import {
   validateRoundTransition,
   type PastRound,
   type Player,
-  type PlayerAvatar,
   type RoundState,
   type RoundStatus,
   type RoundTeams,
@@ -40,7 +39,7 @@ import {
 import { AuditService } from '../audit/audit.service';
 import { RoundEventsService } from '../events/round-events.service';
 import type { GroupMembership } from '../auth/request';
-import { AVATAR_SELECT, toAvatar } from '../common/avatar';
+import { AVATAR_SELECT, toAvatar, type AvatarColumns } from '../common/avatar';
 import type { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { RankingService } from '../ranking/ranking.service';
@@ -60,13 +59,10 @@ const memberSelect = {
   isHiredGoalkeeper: true,
 } as const;
 
-interface MemberRow {
+interface MemberRow extends AvatarColumns {
   id: string;
   nickname: string;
   photoUrl: string | null;
-  avatarSkin: PlayerAvatar['skin'];
-  avatarHair: PlayerAvatar['hair'];
-  avatarHairColor: PlayerAvatar['hairColor'];
   primaryPosition: AttendanceMember['primaryPosition'];
   isHiredGoalkeeper: boolean;
 }

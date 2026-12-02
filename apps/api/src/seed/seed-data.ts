@@ -1,8 +1,10 @@
 // Dados fictícios do seed de desenvolvimento: o grupo, os membros e o roteiro das rodadas.
 // A lógica que transforma isto em linhas do banco (validando tudo pelo domínio) fica em `seed.ts`.
 import {
+  AVATAR_BEARDS,
   AVATAR_HAIR_COLORS,
   AVATAR_HAIRS,
+  AVATAR_SHIRTS,
   AVATAR_SKINS,
   type MatchScore,
   type PlayerAvatar,
@@ -37,13 +39,16 @@ export interface SeedMember {
 /**
  * Bonequinho do membro número `index` do seed: fixo e variado, sem sorteio. Pele e cabelo andam em ciclos de 5 e 6
  * (só repetem a dupla a cada 30 membros) e a cor do cabelo anda de 2 em 2, então nenhum dos 21 membros repete
- * o bonequinho e toda opção das três listas aparece.
+ * o bonequinho e toda opção das três listas aparece. Barba (ciclo de 5) e camiseta (de 5 em 5 sobre as 16) também
+ * variam: tem careca de barba, e as 16 camisetas aparecem entre os 22 membros.
  */
 export function seedAvatarFor(index: number): PlayerAvatar {
   return {
     skin: AVATAR_SKINS[index % AVATAR_SKINS.length]!,
     hair: AVATAR_HAIRS[index % AVATAR_HAIRS.length]!,
     hairColor: AVATAR_HAIR_COLORS[(index * 2 + 1) % AVATAR_HAIR_COLORS.length]!,
+    beard: AVATAR_BEARDS[index % AVATAR_BEARDS.length]!,
+    shirt: AVATAR_SHIRTS[(index * 5) % AVATAR_SHIRTS.length]!,
   };
 }
 

@@ -1,7 +1,9 @@
 import {
+  AVATAR_BEARDS,
   AVATAR_HAIR_COLORS,
   AVATAR_HAIRS,
   AUDIT_ACTIONS,
+  AVATAR_SHIRTS,
   AVATAR_SKINS,
   MATCH_EVENT_TYPES,
   POSITIONS,
@@ -12,8 +14,10 @@ import {
   ROUND_STATUSES,
   TEAMS,
   VOTING_END_REASONS,
+  type AvatarBeard,
   type AvatarHair,
   type AvatarHairColor,
+  type AvatarShirt,
   type AvatarSkin,
   type MatchEventType,
   type Position,
@@ -25,8 +29,10 @@ import {
   type VotingEndReason,
 } from '@fut-stats/domain';
 import {
+  AvatarBeard as DbAvatarBeard,
   AvatarHair as DbAvatarHair,
   AvatarHairColor as DbAvatarHairColor,
+  AvatarShirt as DbAvatarShirt,
   AvatarSkin as DbAvatarSkin,
   MatchEventType as DbMatchEventType,
   Position as DbPosition,
@@ -50,6 +56,8 @@ const roundStatusTypesMatch: Equals<DbRoundStatus, RoundStatus> = true;
 const avatarSkinTypesMatch: Equals<DbAvatarSkin, AvatarSkin> = true;
 const avatarHairTypesMatch: Equals<DbAvatarHair, AvatarHair> = true;
 const avatarHairColorTypesMatch: Equals<DbAvatarHairColor, AvatarHairColor> = true;
+const avatarBeardTypesMatch: Equals<DbAvatarBeard, AvatarBeard> = true;
+const avatarShirtTypesMatch: Equals<DbAvatarShirt, AvatarShirt> = true;
 const matchEventTypesMatch: Equals<DbMatchEventType, MatchEventType> = true;
 const postReactionTypesMatch: Equals<DbPostReactionType, PostReaction> = true;
 const votingEndReasonTypesMatch: Equals<DbVotingEndReason, VotingEndReason> = true;
@@ -113,6 +121,16 @@ describe('enums do banco x domain', () => {
   it('AvatarHairColor tem os mesmos valores, na mesma ordem', () => {
     expect(avatarHairColorTypesMatch).toBe(true);
     expect(Object.values(DbAvatarHairColor)).toEqual([...AVATAR_HAIR_COLORS]);
+  });
+
+  it('AvatarBeard tem os mesmos valores, na mesma ordem', () => {
+    expect(avatarBeardTypesMatch).toBe(true);
+    expect(Object.values(DbAvatarBeard)).toEqual([...AVATAR_BEARDS]);
+  });
+
+  it('AvatarShirt tem os mesmos valores, na mesma ordem', () => {
+    expect(avatarShirtTypesMatch).toBe(true);
+    expect(Object.values(DbAvatarShirt)).toEqual([...AVATAR_SHIRTS]);
   });
 
   it('PostReactionType tem os mesmos valores, na mesma ordem', () => {

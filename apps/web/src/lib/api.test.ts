@@ -23,7 +23,7 @@ const me = {
       role: 'ADMIN',
       membershipId: 'm1',
       nickname: 'Beto',
-      avatar: { skin: 'TAN', hair: 'SHORT', hairColor: 'BLACK' },
+      avatar: { skin: 'TAN', hair: 'SHORT', hairColor: 'BLACK', beard: 'NONE', shirt: 'NEUTRAL' },
     },
   ],
 };

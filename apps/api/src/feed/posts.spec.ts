@@ -727,7 +727,7 @@ describe('feed: resenhas, reações e comentários', () => {
     expect(res.body.items[0].author).toEqual({
       membershipId: c.ana.membershipId,
       nickname: 'Ana',
-      avatar: { skin: 'DARK', hair: 'AFRO', hairColor: 'RED' },
+      avatar: { skin: 'DARK', hair: 'AFRO', hairColor: 'RED', beard: 'NONE', shirt: 'NEUTRAL' },
       role: 'ADMIN',
     });
     const thread = await comments(c, c.caio, post.id).expect(200);

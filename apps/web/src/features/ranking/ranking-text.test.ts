@@ -41,7 +41,7 @@ function player(
   return {
     membershipId: id,
     nickname: id,
-    avatar: { skin: 'TAN', hair: 'SHORT', hairColor: 'BLACK' },
+    avatar: { skin: 'TAN', hair: 'SHORT', hairColor: 'BLACK', beard: 'NONE', shirt: 'NEUTRAL' },
     primaryPosition,
     rank,
     positionRank,

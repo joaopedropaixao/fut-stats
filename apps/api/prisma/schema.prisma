@@ -115,6 +115,35 @@ enum AvatarHairColor {
   GRAY
 }
 
+/// Barba do bonequinho (usa a cor do cabelo). Igual a `AvatarBeard` do domain.
+enum AvatarBeard {
+  NONE
+  MUSTACHE
+  GOATEE
+  MUSTACHE_GOATEE
+  FULL
+}
+
+/// Camiseta pessoal do bonequinho (só cores e padrões; a do time vence nas telas de time). Igual a `AvatarShirt`.
+enum AvatarShirt {
+  NEUTRAL
+  RED_BLACK_HOOPS
+  BLACK_WHITE_STRIPES
+  GREEN
+  WHITE
+  WHITE_RED_BLACK_BAND
+  BLACK_WHITE_SASH
+  GRENA_GREEN_WHITE
+  BLUE_BLACK_WHITE
+  RED
+  BLUE
+  YELLOW_GREEN
+  RED_WHITE_STRIPES
+  BLUE_WHITE_STRIPES
+  RED_BLUE_WHITE_HOOPS
+  GREEN_WHITE_STRIPES
+}
+
 /// Reação a uma resenha do Feed. Igual a `PostReaction` do domain (bola, bagre, OSS!, cartão amarelo, pipocou).
 enum PostReactionType {
   BALL
@@ -179,6 +208,8 @@ model Membership {
   avatarSkin         AvatarSkin      @default(TAN)
   avatarHair         AvatarHair      @default(SHORT)
   avatarHairColor    AvatarHairColor @default(BLACK)
+  avatarBeard        AvatarBeard     @default(NONE)
+  avatarShirt        AvatarShirt     @default(NEUTRAL)
   createdAt          DateTime        @default(now())
   updatedAt          DateTime        @updatedAt
 
