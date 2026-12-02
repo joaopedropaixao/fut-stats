@@ -135,4 +135,32 @@ Foto e telefone do convidado; push/WhatsApp automático do link; fundir duas con
 presença por tipo (fatia `confirmacao-por-tipo`).
 
 ## QA
-(tabela final do QA)
+Volta 1 do QA, 2 dez 2026: **VEREDITO: APROVADO** (23 de 23). api 944/944, domain 541/541, web verde; lint, typecheck e build verdes.
+
+| Id | Resultado | Evidência |
+|---|---|---|
+| C1 | ✅ | `guests.spec.ts` (SCHEDULED e TEAMS_PUBLISHED); na tela, entrou confirmado no Banco |
+| C2 | ✅ | `guests.spec.ts`; jogador → 403 |
+| C3 | ✅ | `guests.spec.ts`; admin de outro grupo → 404 |
+| C4 | ✅ | `guests.spec.ts`; gaveta: "Esse apelido já está em uso no grupo" |
+| C5 | ✅ | `guests.spec.ts` (IN_PROGRESS, POST_MATCH, VOTING, CLOSED) → 409 `ATTENDANCE_CLOSED` |
+| C6 | ✅ | `guests.spec.ts`; formulário vazio mostra os erros sem chamar a API |
+| C7 | ✅ | `guests.spec.ts`; convidados não confirmados fora de "Sem resposta" |
+| C8 | ✅ | `guests.spec.ts`; gerar e publicar escalou os convidados |
+| C9 | ✅ | `guests.spec.ts`; `progress.total` 15 com 18 em campo (3 convidados), `pending` sem convidados |
+| C10 | ✅ | `voting.test.ts` (`expectedVoters`) e `guests.spec.ts`; ponta a ponta fechou `ALL_VOTED` |
+| C11 | ✅ | `guests.spec.ts`; convidados no resultado com nota; perfil do vinculado com a rodada e o Perna de Pau |
+| C12 | ✅ | `guests.spec.ts` (interruptor ligado e desligado) |
+| C13 | ✅ | `push/guests-push.spec.ts` (4 eventos) |
+| C14 | ✅ | `guests.spec.ts`; PATCH do tipo → 409 `GUEST_TYPE_FIXED` |
+| C15 | ✅ | `guests.spec.ts`; jogador 403, outro grupo 404, com conta 409 `NOT_A_GUEST` |
+| C16 | ✅ | `guests.spec.ts`; inválido 404, sem sessão 401 |
+| C17 | ✅ | `guests.spec.ts`; membership vazia foi para Inativos e a conta assumiu o convidado |
+| C18 | ✅ | `guests.spec.ts`; "Você já joga nesta pelada; fale com o admin"; link usado → "Link inválido ou já usado" |
+| C19 | ✅ | Playwright: "+ CONVIDADO" → convidado no Banco com o selo |
+| C20 | ✅ | Playwright: chip de "Já vieram" confirma sem novo cadastro |
+| C21 | ✅ | Playwright: "CONVIDADOS · 5", menu com Convidar/Editar/Desativar, gaveta com link, Copiar e Compartilhar |
+| C22 | ✅ | Playwright: login volta ao link; "SOU EU, ENTRAR" entra como o convidado com o histórico |
+| C23 | ✅ | 320, 360, 375, 390, 430 e 1280 px sem rolagem horizontal, alvos ≥ 44 px, sem sobreposição, console sem erro de JS |
+
+Observação sem reprovação: no aviso "Confirmaram e estão fora dos times" (times publicados) o nome do convidado sai sem o selo.
