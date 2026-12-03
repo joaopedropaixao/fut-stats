@@ -152,6 +152,37 @@ Passo a passo, numa transação só (troque `:mid` pelo `Membership.id`):
 Nos testes e no `collections/dev-session.ts` (só banco local), a limpeza de grupos de dev sem rodada segue a mesma
 ordem para o grupo inteiro: registro, resenhas, participações, grupo (`apps/api/src/dev/dev-leftovers.ts`).
 
+## Corrigir uma rodada à mão (manual, só o orquestrador)
+
+O app não troca quem jogou, não apaga voto nem reabre votação encerrada. Quando um erro de operação exige isso (30 nov
+2026: dois jogadores de linha escalados no lugar dos goleiros que de fato jogaram; um admin encerrou a votação sem
+querer), a correção é feita no banco de produção, **com o ok do dono e depois de um Backup manual** (Actions →
+"Backup do banco" → Run workflow). Padrão que funcionou:
+
+1. **Um bloco `DO $$ ... $$` só**, que é atômico (ou tudo, ou nada), com `dry_run boolean := true` no começo. No ensaio ele
+   roda tudo, monta um relatório de contagens e termina com `RAISE EXCEPTION 'ENSAIO OK ...'` (o Neon mostra como erro,
+   mas é o relatório, e nada é gravado). Para valer: `dry_run := false`. Rodar o ensaio, **ler o relatório com o dono**,
+   só depois rodar valendo.
+2. **Achar tudo por apelido dentro do grupo** (`SELECT ... INTO STRICT`), sem colar ids, e **conferir antes de mexer**
+   o que o dono contou (quem estava em que time e vaga, quem não tem linha na rodada, quem não votou). Qualquer
+   diferença é `RAISE EXCEPTION` e nada acontece. Todo `UPDATE`/`DELETE` que deve atingir 1 linha confere o `ROW_COUNT`.
+3. **Testar antes num banco local** com dados de mentira (migrations aplicadas e um grupo com as duas rodadas), nos dois
+   modos (ensaio e valendo). O Postgres do `docker compose` serve.
+4. **Trocar o dono de uma escalação** (`goleiro de verdade no lugar do improvisado`): na rodada, `UPDATE` do `membershipId` em
+   `TeamPlayer` (leva nota da rodada, contagem, Craque e Perna de Pau), `Rating.targetId` (só dos `Vote` da rodada),
+   `Vote.mvpId`/`Vote.flopId` e `MatchEvent.membershipId`; apagar a `Attendance` do improvisado e criar a do jogador
+   real (`id` com `gen_random_uuid()::text` e `updatedAt`, que não têm default no banco). Ranking e nota de referência são
+   calculados na leitura: não há nada a recalcular. O `AuditLog` não muda (guarda os ids antigos só como texto).
+5. **Tirar quem não jogou da rodada:** apagar o `TeamPlayer`; antes, apagar o `Vote` inteiro de quem o escolheu Craque ou
+   Perna de Pau (o voto fica inválido; `Rating` vai junto por cascata) e as `Rating` que ele recebeu nos outros votos.
+   Desmarcar a `Attendance` (`confirmed = false`), sem apagar.
+6. **Reabrir a votação:** zerar `roundScore`, `ratingsCount`, `isMvp`, `isFlop` dos `TeamPlayer`; na `Round`, `status =
+   'VOTING'`, `closedAt` e `votingEndReason` nulos e **`votingOpenedAt` movido** para o prazo ficar onde se quer
+   (`votingOpenedAt + votingDeadlineHours`; as colunas são `timestamp` em UTC). Sem mover, o relógio da API fecha de novo
+   na hora. Votos e notas dos outros ficam. Gravar uma linha `VOTING_OPENED` no `AuditLog` (`before` = CLOSED, motivo em
+   `after`). O SQL não emite evento: **não sai push nem SSE**, então o dono avisa o grupo no WhatsApp.
+7. **Conferir no app:** Histórico da rodada, aba Goleiros do Ranking e a rodada de volta em votação.
+
 ## Cuidados
 
 - **Ordem:** a hora da linha é a do início da transação. Duas escritas simultâneas podem ter `createdAt` quase

@@ -1,4 +1,9 @@
-import { cardTier, POSITION_LABELS, type Member } from '@fut-stats/shared';
+import {
+  cardTier,
+  POSITION_LABELS,
+  type Badge as RankingBadge,
+  type Member,
+} from '@fut-stats/shared';
 import { Badge } from '../../components/ui/badge';
 import { PixelBodyLarge } from '../../components/ui/pixel-body-large';
 import { PixelText } from '../../components/ui/pixel-text';
@@ -7,6 +12,7 @@ import { TIER_LABELS } from '../pack/tier';
 import { PixelDigits } from '../../components/ui/pixel-digits';
 import { cn } from '../../lib/cn';
 import { Medal } from '../ranking/medal';
+import { RankBadges } from '../ranking/rank-badges';
 import { Ordinal } from '../ranking/ordinal';
 import { PODIUM_TEXT, podiumLabel, podiumTier } from '../ranking/podium';
 import { formatAverage, roundAverage } from '../ranking/ranking-text';
@@ -20,10 +26,15 @@ type PlayerCardProps = {
   isAdmin: boolean;
   /** É a figurinha de quem está vendo: ganha a etiqueta "VOCÊ". */
   mine?: boolean;
-  /** Posição no ranking geral (`null` = poucos jogos) e média: quando vêm, a figurinha mostra o placar do jogador. */
-  ranking?: { rank: number | null; average: number | null };
+  /**
+   * Posição no ranking geral (`null` = poucos jogos) e média: quando vêm, a figurinha mostra o placar do jogador.
+   * `inRanking: false` (avulso fora do ranking): a faixa diz "Avulso" no lugar de "Poucos jogos".
+   */
+  ranking?: { rank: number | null; average: number | null; inRanking?: boolean };
   /** Nível do apelido: a tela do jogador o tem como título (h1); no Perfil o título é "Perfil". */
   heading?: 'h1' | 'h2';
+  /** Selos de quem lidera um recorde (Artilheiro, Garçom, Paredão), em chips com o nome. */
+  badges?: readonly RankingBadge[];
 };
 
 /** "Ala", "Ala e Meia", "Ala, Meia e Atacante". */
@@ -46,6 +57,7 @@ export function PlayerCard({
   mine,
   ranking,
   heading = 'h2',
+  badges = [],
 }: PlayerCardProps) {
   // A moldura (faixa da nota) é só de quem está no ranking: com "Poucos jogos" a média é de 1 ou 2 notas.
   // A faixa vale para a média como aparece na tela (1 casa): 7,96 mostra "8,0" e é ouro.
@@ -83,22 +95,41 @@ export function PlayerCard({
           <PixelText className={ink2}>{POSITION_LABELS[position]}</PixelText>
           {tier && <PixelText className={ink2}>{TIER_LABELS[tier]}</PixelText>}
         </div>
+        <RankBadges
+          badges={badges}
+          variant="chip"
+          className={tier ? '[--chip-ink:var(--card-ink)]' : undefined}
+        />
         {secondaryPositions.length > 0 && (
           <p
             className={cn('text-sm', ink2)}
           >{`Também joga de ${listPositions(secondaryPositions)}`}</p>
         )}
       </div>
-      {ranking && <RankingStrip rank={ranking.rank} average={ranking.average} />}
+      {ranking && (
+        <RankingStrip
+          rank={ranking.rank}
+          average={ranking.average}
+          outOfRanking={ranking.inRanking === false}
+        />
+      )}
     </section>
   );
 }
 
 /**
  * A faixa de baixo da figurinha: a posição no ranking e a média, em dígitos pixel. Pódio (ouro, prata e bronze) com a medalha ao lado; sem posição
- * (poucos jogos), o texto diz por quê.
+ * (poucos jogos, ou avulso fora do ranking), o texto diz por quê.
  */
-function RankingStrip({ rank, average }: { rank: number | null; average: number | null }) {
+function RankingStrip({
+  rank,
+  average,
+  outOfRanking,
+}: {
+  rank: number | null;
+  average: number | null;
+  outOfRanking: boolean;
+}) {
   const tier = podiumTier(rank);
   const tone = tier ? PODIUM_TEXT[tier] : 'text-text';
   return (
@@ -109,7 +140,7 @@ function RankingStrip({ rank, average }: { rank: number | null; average: number 
         </dt>
         <dd className="m-0 flex h-9 items-start gap-1">
           {rank === null ? (
-            <PixelText wrap>Poucos jogos</PixelText>
+            <PixelText wrap>{outOfRanking ? 'Avulso' : 'Poucos jogos'}</PixelText>
           ) : (
             <>
               <PixelDigits

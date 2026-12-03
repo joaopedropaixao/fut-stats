@@ -24,8 +24,11 @@ describe('extractInviteCode', () => {
 });
 
 describe('isInvitePath', () => {
-  it('só aceita /convite/<código>', () => {
+  it('só aceita /convite/<código> e /vincular/<código>', () => {
     expect(isInvitePath('/convite/abc')).toBe(true);
+    expect(isInvitePath('/vincular/Ab_c-9')).toBe(true);
+    expect(isInvitePath('/vincular/')).toBe(false);
+    expect(isInvitePath('/vincular/a/b')).toBe(false);
     expect(isInvitePath('//evil.com')).toBe(false);
     expect(isInvitePath('/perfil')).toBe(false);
     expect(isInvitePath(null)).toBe(false);

@@ -5,7 +5,7 @@ export function player(id: string, nickname: string, score: number | null, rank 
   return {
     membershipId: id,
     nickname,
-    avatar: { skin: 'LIGHT', hair: 'SHORT', hairColor: 'BROWN' },
+    avatar: { skin: 'LIGHT', hair: 'SHORT', hairColor: 'BROWN', beard: 'NONE', shirt: 'NEUTRAL' },
     team: 'WHITE',
     position: 'MIDFIELDER',
     isReserve: false,
@@ -17,6 +17,7 @@ export function player(id: string, nickname: string, score: number | null, rank 
     ownGoals: 0,
     isMvp: false,
     isFlop: false,
+    guest: false,
   };
 }
 

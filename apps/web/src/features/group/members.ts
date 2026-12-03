@@ -1,8 +1,10 @@
 import {
+  groupResponseSchema,
   memberSchema,
   rosterMemberSchema,
   type Member,
   type RosterMember,
+  type UpdateGroupInput,
   type UpdateMemberInput,
 } from '@fut-stats/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -16,6 +18,31 @@ const groupPath = (groupId: string) => `/groups/${groupId}`;
 export const memberKey = (groupId: string, membershipId: string) =>
   ['group', groupId, 'member', membershipId] as const;
 export const rosterKey = (groupId: string) => ['group', groupId, 'roster'] as const;
+export const groupSettingsKey = (groupId: string) => ['group', groupId, 'settings'] as const;
+
+/** O grupo (GET /groups/:groupId): hoje o Elenco lê dele o interruptor "Aparecem no ranking". */
+export function useGroupSettings(groupId: string) {
+  return useQuery({
+    queryKey: groupSettingsKey(groupId),
+    queryFn: ({ signal }) => apiGet(groupPath(groupId), groupResponseSchema, { signal }),
+  });
+}
+
+/**
+ * Muda o grupo (PATCH, só o admin). Ao gravar, o ranking, a figurinha e o resto sob ['group', groupId] ficam velhos
+ * (quem aparece muda) e o `/me` também.
+ */
+export function useUpdateGroupSettings(groupId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: UpdateGroupInput) =>
+      apiPatch(groupPath(groupId), groupResponseSchema, input),
+    onSuccess: (group) => {
+      queryClient.setQueryData(groupSettingsKey(groupId), group);
+      void refreshMembers(queryClient, groupId);
+    },
+  });
+}
 
 /** Um membro do grupo (o próprio, ou qualquer um para o admin; o inativo só o admin vê). */
 export function useMember(groupId: string, membershipId: string | undefined) {
@@ -66,10 +93,13 @@ export function useUpdateMember(groupId: string, membershipId: string) {
   });
 }
 
-type RowChange = { membershipId: string; change: Pick<UpdateMemberInput, 'role' | 'active'> };
+type RowChange = {
+  membershipId: string;
+  change: Pick<UpdateMemberInput, 'role' | 'active' | 'playerType'>;
+};
 
 /**
- * A mudança do menu ⋯ do Elenco (papel ou ativo): a linha troca na hora; se a API recusar, volta ao que era.
+ * A mudança do menu ⋯ do Elenco (papel, ativo ou tipo): a linha troca na hora; se a API recusar, volta ao que era.
  * Quem chama mostra o aviso (com Desfazer, ou o erro com o texto da API).
  */
 export function useChangeRosterMember(groupId: string) {

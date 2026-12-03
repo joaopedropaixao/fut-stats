@@ -42,6 +42,7 @@ import {
   RESENHA_GOALS,
   RESENHA_OWN_GOALS_FOR,
   RESENHA_SCORE,
+  INACTIVE_MEMBER,
   MEMBERS,
   seedAvatarFor,
   PAST_ROUNDS,
@@ -109,6 +110,8 @@ export interface SeedTarget {
    * escalados e, na votação, entre quem ainda não votou. Nas rodadas passadas não entram. Só o grupo novo (a demo).
    */
   extraAdmins?: readonly ExtraAdmin[];
+  /** Cria o `INACTIVE_MEMBER` (fora das rodadas), para o Elenco ter a seção Inativos. Só o seed de dev. */
+  withInactiveMember?: boolean;
 }
 
 export const DEV_SEED_TARGET: SeedTarget = {
@@ -116,6 +119,7 @@ export const DEV_SEED_TARGET: SeedTarget = {
   emailDomain: 'example.com',
   googleIdFor: (email) => `seed-${email}`,
   assertAllowed: assertSeedAllowed,
+  withInactiveMember: true,
 };
 
 export interface SeedOptions {
@@ -241,7 +245,8 @@ export async function seed(
   });
 
   const members: SeedMemberRow[] = [];
-  for (const [index, member] of MEMBERS.entries()) {
+  const roster = target.withInactiveMember ? [...MEMBERS, INACTIVE_MEMBER] : MEMBERS;
+  for (const [index, member] of roster.entries()) {
     const email = emailFor(member.nickname, target.emailDomain);
     const user = await prisma.user.upsert({
       where: { email },
@@ -256,6 +261,8 @@ export async function seed(
       secondaryPositions: member.secondaryPositions,
       initialRating: member.initialRating,
       isHiredGoalkeeper: member.isHiredGoalkeeper ?? false,
+      playerType: member.playerType ?? 'MONTHLY',
+      active: member !== INACTIVE_MEMBER,
       ...fromAvatar(seedAvatarFor(index)),
     };
     const membership = await prisma.membership.upsert({
@@ -263,6 +270,8 @@ export async function seed(
       update: data,
       create: { ...data, userId: user.id, groupId: group.id },
     });
+    // O inativo não entra nas rodadas nem nos sorteios.
+    if (!membership.active) continue;
     members.push({
       id: membership.id,
       nickname: membership.nickname,

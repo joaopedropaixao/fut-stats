@@ -7,11 +7,12 @@ import { RankingRow } from './ranking-row';
 const player: RankingPlayer = {
   membershipId: 'm1',
   nickname: 'Marcelinho',
-  avatar: { skin: 'TAN', hair: 'SHORT', hairColor: 'BLACK' },
+  avatar: { skin: 'TAN', hair: 'SHORT', hairColor: 'BLACK', beard: 'NONE', shirt: 'NEUTRAL' },
   primaryPosition: 'FORWARD',
   rank: 1,
   positionRank: 1,
   trend: null,
+  badges: [],
   stats: {
     games: 8,
     wins: 4,

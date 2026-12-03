@@ -3,7 +3,13 @@ import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { ResultCard } from './result-card';
 
-const ME: PlayerAvatar = { skin: 'DARK', hair: 'MOHAWK', hairColor: 'RED' };
+const ME: PlayerAvatar = {
+  skin: 'DARK',
+  hair: 'MOHAWK',
+  hairColor: 'RED',
+  beard: 'NONE',
+  shirt: 'NEUTRAL',
+};
 const score = { WHITE: 3, BLACK: 2 };
 
 function render(result: 'WIN' | 'LOSS' | 'DRAW') {

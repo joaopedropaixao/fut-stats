@@ -209,6 +209,8 @@ describe('votação e resultado', () => {
         skin: expect.any(String),
         hair: expect.any(String),
         hairColor: expect.any(String),
+        beard: expect.any(String),
+        shirt: expect.any(String),
       });
     });
 
@@ -970,6 +972,8 @@ describe('votação e resultado', () => {
               skin: expect.any(String),
               hair: expect.any(String),
               hairColor: expect.any(String),
+              beard: expect.any(String),
+              shirt: expect.any(String),
             },
           },
         ],

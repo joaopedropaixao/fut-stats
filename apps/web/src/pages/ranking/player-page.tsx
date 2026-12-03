@@ -86,7 +86,8 @@ function Player({
             isAdmin={data.role === 'ADMIN'}
             mine={data.membershipId === myId}
             heading="h1"
-            ranking={{ rank: data.rank, average: data.stats.average }}
+            badges={data.badges}
+            ranking={{ rank: data.rank, average: data.stats.average, inRanking: data.inRanking }}
           />
           <PlayerStats profile={data} />
         </>

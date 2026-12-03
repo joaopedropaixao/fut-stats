@@ -4,13 +4,16 @@ import type { GoalkeeperStats, PlayerRound, RankingPlayer, Streak } from '@fut-s
 export const FIELD_POSITIONS = ['DEFENDER', 'WINGER', 'MIDFIELDER', 'FORWARD'] as const;
 export type FieldPosition = (typeof FIELD_POSITIONS)[number];
 
-export const RANKING_TABS = ['geral', 'posicao', 'goleiros'] as const;
+export const RANKING_TABS = ['geral', 'posicao', 'goleiros', 'recordes'] as const;
 export type RankingTab = (typeof RANKING_TABS)[number];
+/** As abas que mostram a lista de jogadores (a de Recordes tem os cartões dela). */
+export type ListTab = Exclude<RankingTab, 'recordes'>;
 
 export const RANKING_TAB_LABELS: Record<RankingTab, string> = {
   geral: 'Geral',
   posicao: 'Posição',
   goleiros: 'Goleiros',
+  recordes: 'Recordes',
 };
 
 /** A média com uma casa, meio para cima, a partir do número da API (que já vem com 2 casas): 8.45 → 8.5. */
@@ -113,13 +116,13 @@ export function parseRankingView(
 /** A URL (só a parte da busca) de uma aba; a de posição leva a posição escolhida. */
 export function rankingSearch(tab: RankingTab, position: FieldPosition): string {
   if (tab === 'geral') return '';
-  return tab === 'posicao' ? `?aba=posicao&posicao=${position}` : '?aba=goleiros';
+  return tab === 'posicao' ? `?aba=posicao&posicao=${position}` : `?aba=${tab}`;
 }
 
 /** O que cada aba mostra, na ordem que a API mandou: classificados (com a posição da aba) e depois os de poucos jogos. */
 export function rankingRows(
   players: readonly RankingPlayer[],
-  tab: RankingTab,
+  tab: ListTab,
   position: FieldPosition,
 ): { ranked: RankingPlayer[]; few: RankingPlayer[] } {
   const inTab =
@@ -133,7 +136,7 @@ export function rankingRows(
 }
 
 /** A posição que a aba mostra: a geral na aba Geral, a de dentro da posição nas outras. */
-export function shownRank(player: RankingPlayer, tab: RankingTab): number | null {
+export function shownRank(player: RankingPlayer, tab: ListTab): number | null {
   return tab === 'geral' ? player.rank : player.positionRank;
 }
 

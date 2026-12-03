@@ -9,7 +9,9 @@ import {
 import {
   compareNicknames,
   DEFAULT_INITIAL_RATING,
+  GROUP_CREATOR_PLAYER_TYPE,
   isNicknameTaken,
+  NEW_MEMBER_PLAYER_TYPE,
   nextAvailableSlug,
   toSlug,
   validateJoinGroup,
@@ -19,6 +21,7 @@ import {
 import {
   JOIN_GROUP_ERROR_LABELS,
   MEMBER_ADMIN_CHANGE_ERROR_LABELS,
+  GUEST_TYPE_FIXED_LABEL,
   NICKNAME_TAKEN_LABEL,
   NOT_OWN_PROFILE_LABEL,
   PLAYER_POSITIONS_ERROR_LABELS,
@@ -29,12 +32,14 @@ import {
   type JoinGroupInput,
   type Member,
   type RosterMember,
+  type UpdateGroupInput,
   type UpdateMemberInput,
 } from '@fut-stats/shared';
 import type { GroupMembership } from '../auth/request';
 import { AVATAR_SELECT, fromAvatar, toAvatar } from '../common/avatar';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { RankingService } from '../ranking/ranking.service';
 
 type Tx = Prisma.TransactionClient;
 
@@ -46,12 +51,14 @@ const GROUP_WITH_COUNT = {
   id: true,
   name: true,
   slug: true,
+  casualsInRanking: true,
   _count: { select: { memberships: { where: { active: true } } } },
 } as const;
 
 /** O que o Member (e a resposta do grupo, que traz "quem sou eu") precisa da participação. */
-const MEMBER_SELECT = {
+export const MEMBER_SELECT = {
   id: true,
+  userId: true,
   nickname: true,
   photoUrl: true,
   role: true,
@@ -62,10 +69,21 @@ const MEMBER_SELECT = {
 } as const;
 
 /** Mais o que só o admin vê no Elenco. */
-const ROSTER_SELECT = { ...MEMBER_SELECT, initialRating: true, active: true } as const;
+export const ROSTER_SELECT = {
+  ...MEMBER_SELECT,
+  initialRating: true,
+  active: true,
+  playerType: true,
+} as const;
 
 /** Campos do PATCH que só o admin muda. */
-const ADMIN_ONLY_FIELDS = ['initialRating', 'isHiredGoalkeeper', 'role', 'active'] as const;
+const ADMIN_ONLY_FIELDS = [
+  'initialRating',
+  'isHiredGoalkeeper',
+  'role',
+  'active',
+  'playerType',
+] as const;
 
 /** Código do link de convite: 12 caracteres url-safe (72 bits aleatórios). */
 function newInviteCode(): string {
@@ -85,7 +103,10 @@ export type JoinResult = { group: GroupResponse; created: boolean };
 
 @Injectable()
 export class GroupsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly ranking: RankingService,
+  ) {}
 
   /** Cria o grupo com quem criou como ADMIN (também jogador, com a nota inicial padrão). */
   async create(userId: string, input: CreateGroupInput): Promise<GroupResponse> {
@@ -106,6 +127,7 @@ export class GroupsService {
               create: {
                 userId,
                 role: 'ADMIN',
+                playerType: GROUP_CREATOR_PLAYER_TYPE,
                 nickname: input.nickname,
                 primaryPosition: input.primaryPosition,
                 initialRating: DEFAULT_INITIAL_RATING,
@@ -135,6 +157,26 @@ export class GroupsService {
         select: MEMBER_SELECT,
       }),
     ]);
+    return toGroupResponse(group, me);
+  }
+
+  /** Muda o grupo (só o admin; conferido aqui para o erro trazer `NOT_ADMIN`). */
+  async update(membership: GroupMembership, input: UpdateGroupInput): Promise<GroupResponse> {
+    if (membership.role !== 'ADMIN') {
+      throw new ForbiddenException({
+        code: 'NOT_ADMIN',
+        message: 'Só o admin muda as configurações do grupo',
+      });
+    }
+    const group = await this.prisma.group.update({
+      where: { id: membership.groupId },
+      data: { casualsInRanking: input.casualsInRanking },
+      select: GROUP_WITH_COUNT,
+    });
+    const me = await this.prisma.membership.findUniqueOrThrow({
+      where: { id: membership.id },
+      select: MEMBER_SELECT,
+    });
     return toGroupResponse(group, me);
   }
 
@@ -168,11 +210,12 @@ export class GroupsService {
       select: ROSTER_SELECT,
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     });
+    const references = await this.ranking.referenceRatings(membership.groupId);
     return members
       .sort(
         (a, b) => Number(b.active) - Number(a.active) || compareNicknames(a.nickname, b.nickname),
       )
-      .map(toRosterMember);
+      .map((row) => toRosterMember(row, references.get(row.id) ?? row.initialRating));
   }
 
   /**
@@ -208,7 +251,20 @@ export class GroupsService {
       if (!isAdmin && ADMIN_ONLY_FIELDS.some((field) => input[field] !== undefined)) {
         throw new ForbiddenException({
           code: 'NOT_ADMIN',
-          message: 'Só o admin muda a nota inicial, o goleiro contratado, o papel e se está ativo',
+          message:
+            'Só o admin muda a nota inicial, o goleiro contratado, o papel, se está ativo e o tipo',
+        });
+      }
+
+      // Convidado (sem conta) é sempre Avulso até o vínculo; repetir o valor de agora não é mudança.
+      if (
+        target.userId === null &&
+        input.playerType !== undefined &&
+        input.playerType !== target.playerType
+      ) {
+        throw new ConflictException({
+          code: 'GUEST_TYPE_FIXED',
+          message: GUEST_TYPE_FIXED_LABEL,
         });
       }
 
@@ -264,10 +320,15 @@ export class GroupsService {
           isHiredGoalkeeper: input.isHiredGoalkeeper,
           role: input.role,
           active: input.active,
+          // Desativar apaga o código do link de vínculo (o convidado desativado não volta por ele).
+          ...(input.active === false ? { claimCode: null } : {}),
+          playerType: input.playerType,
           ...(input.avatar ? fromAvatar(input.avatar) : {}),
         },
       });
-      return isAdmin ? toRosterMember(updated) : toMember(updated);
+      if (!isAdmin) return toMember(updated);
+      const references = await this.ranking.referenceRatings(membership.groupId, tx);
+      return toRosterMember(updated, references.get(updated.id) ?? updated.initialRating);
     });
   }
 
@@ -328,6 +389,7 @@ export class GroupsService {
           userId,
           groupId: group.id,
           role: 'PLAYER',
+          playerType: NEW_MEMBER_PLAYER_TYPE,
           nickname: input.nickname,
           primaryPosition: input.primaryPosition,
           initialRating: DEFAULT_INITIAL_RATING,
@@ -364,19 +426,19 @@ export class GroupsService {
 }
 
 /** Defesa em profundidade: a rota já exige `@GroupRole('ADMIN')`, mas o service não confia só nela. */
-function assertAdmin(membership: GroupMembership): void {
+export function assertAdmin(membership: GroupMembership): void {
   if (membership.role !== 'ADMIN') throw new ForbiddenException();
 }
 
 /** Trava a linha do grupo até o fim da transação: quem chega depois espera e vê o que o primeiro gravou. */
-async function lockGroup(tx: Tx, groupId: string): Promise<void> {
+export async function lockGroup(tx: Tx, groupId: string): Promise<void> {
   const locked = await tx.$queryRaw<{ locked: number }[]>`
     SELECT 1 AS locked FROM "Group" WHERE id = ${groupId} FOR UPDATE`;
   if (locked.length === 0) throw new NotFoundException();
 }
 
 /** Outro membro **ativo** do grupo já usa o apelido (ignora maiúscula e acento)? → 409 `NICKNAME_TAKEN`. */
-async function assertNicknameFree(
+export async function assertNicknameFree(
   tx: Tx,
   groupId: string,
   nickname: string,
@@ -409,16 +471,29 @@ function toMember(row: MemberRow): Member {
     secondaryPositions: row.secondaryPositions,
     isHiredGoalkeeper: row.isHiredGoalkeeper,
     avatar: toAvatar(row),
+    guest: row.userId === null,
   };
 }
 
-function toRosterMember(row: RosterRow): RosterMember {
-  return { ...toMember(row), initialRating: row.initialRating, active: row.active };
+export function toRosterMember(row: RosterRow, referenceRating: number): RosterMember {
+  return {
+    ...toMember(row),
+    initialRating: row.initialRating,
+    referenceRating,
+    active: row.active,
+    playerType: row.playerType,
+  };
 }
 
 /** O grupo visto por quem pediu: o papel, o id, o apelido e o bonequinho dele ali. */
 function toGroupResponse(
-  group: { id: string; name: string; slug: string; _count: { memberships: number } },
+  group: {
+    id: string;
+    name: string;
+    slug: string;
+    casualsInRanking: boolean;
+    _count: { memberships: number };
+  },
   me: MemberRow,
 ): GroupResponse {
   return {
@@ -430,5 +505,6 @@ function toGroupResponse(
     nickname: me.nickname,
     avatar: toAvatar(me),
     memberCount: group._count.memberships,
+    casualsInRanking: group.casualsInRanking,
   };
 }

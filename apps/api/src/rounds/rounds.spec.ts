@@ -223,6 +223,40 @@ describe('rodadas e presença', () => {
       expect(res.body.upcoming[0].confirmedCount).toBe(1);
     });
 
+    it.each<RoundStatus>(['IN_PROGRESS', 'POST_MATCH', 'VOTING', 'CLOSED'])(
+      'pacote-v1-2: com a rodada %s, o confirmado que ficou inativo continua na contagem',
+      async (status) => {
+        const { group, playerUser, player } = await setup();
+        const round = await createRound(group.id, {
+          status,
+          scheduledAt: new Date(Date.now() - DAY_MS),
+        });
+        await t.prisma.attendance.create({
+          data: { roundId: round.id, membershipId: player.id, confirmed: true },
+        });
+        const gone = await addMember(t, (await createUser(t)).id, group.id, { active: false });
+        await t.prisma.attendance.createMany({
+          data: [
+            { roundId: round.id, membershipId: gone.id, confirmed: true },
+            {
+              roundId: round.id,
+              membershipId: (
+                await addMember(t, (await createUser(t)).id, group.id, { active: false })
+              ).id,
+              confirmed: false,
+            },
+          ],
+        });
+
+        const res = await request(server())
+          .get(roundsPath(group.id))
+          .set('Cookie', as(playerUser.id))
+          .expect(200);
+
+        expect(res.body.past[0].confirmedCount).toBe(2);
+      },
+    );
+
     it('de fora do grupo → 404', async () => {
       const { group } = await setup();
       const outsider = await createUser(t);
@@ -258,6 +292,65 @@ describe('rodadas e presença', () => {
       expect(res.body.confirmedCount).toBe(1);
       expect(res.body.myAttendance).toBe(true);
       expect(res.body.attendance.pending[0].respondedAt).toBeNull();
+    });
+
+    it.each<RoundStatus>(['IN_PROGRESS', 'POST_MATCH', 'VOTING', 'CLOSED'])(
+      'pacote-v1-2: com a rodada %s, o confirmado que ficou inativo continua na lista de confirmados; o resto do inativo segue fora',
+      async (status) => {
+        const { group, playerUser, player } = await setup();
+        const gone = await addMember(t, (await createUser(t)).id, group.id, { active: false });
+        const goneDeclined = await addMember(t, (await createUser(t)).id, group.id, {
+          active: false,
+        });
+        const goneSilent = await addMember(t, (await createUser(t)).id, group.id, {
+          active: false,
+        });
+        const round = await createRound(group.id, {
+          status,
+          scheduledAt: new Date(Date.now() - DAY_MS),
+        });
+        await t.prisma.attendance.createMany({
+          data: [
+            { roundId: round.id, membershipId: player.id, confirmed: true },
+            { roundId: round.id, membershipId: gone.id, confirmed: true },
+            { roundId: round.id, membershipId: goneDeclined.id, confirmed: false },
+          ],
+        });
+
+        const res = await request(server())
+          .get(`${roundsPath(group.id)}/${round.id}`)
+          .set('Cookie', as(playerUser.id))
+          .expect(200);
+
+        expect(roundDetailSchema.safeParse(res.body).success).toBe(true);
+        const ids = (list: { membershipId: string }[]) => list.map((m) => m.membershipId);
+        expect(ids(res.body.attendance.confirmed).sort()).toEqual([player.id, gone.id].sort());
+        expect(ids(res.body.attendance.declined)).not.toContain(goneDeclined.id);
+        expect(ids(res.body.attendance.pending)).not.toContain(goneSilent.id);
+        expect(res.body.confirmedCount).toBe(2);
+      },
+    );
+
+    it('pacote-v1-2: com a rodada agendada, o confirmado que ficou inativo fica fora da lista e da contagem', async () => {
+      const { group, playerUser, player } = await setup();
+      const gone = await addMember(t, (await createUser(t)).id, group.id, { active: false });
+      const round = await createRound(group.id);
+      await t.prisma.attendance.createMany({
+        data: [
+          { roundId: round.id, membershipId: player.id, confirmed: true },
+          { roundId: round.id, membershipId: gone.id, confirmed: true },
+        ],
+      });
+
+      const res = await request(server())
+        .get(`${roundsPath(group.id)}/${round.id}`)
+        .set('Cookie', as(playerUser.id))
+        .expect(200);
+
+      expect(
+        res.body.attendance.confirmed.map((m: { membershipId: string }) => m.membershipId),
+      ).toEqual([player.id]);
+      expect(res.body.confirmedCount).toBe(1);
     });
 
     it('cada membro vem com a nota e a posição no ranking do grupo (empate divide)', async () => {

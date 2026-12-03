@@ -1,4 +1,4 @@
-import { type Lineup } from '@fut-stats/shared';
+import { type Lineup, type RoundDetail } from '@fut-stats/shared';
 import { useState } from 'react';
 import { Navigate, useParams } from 'react-router';
 import { Button } from '../../components/ui/button';
@@ -7,6 +7,7 @@ import { PixelText } from '../../components/ui/pixel-text';
 import { Sheet } from '../../components/ui/sheet';
 import { ErrorState, SkeletonList } from '../../components/ui/states';
 import { useCurrentGroup } from '../../features/group/use-current-group';
+import { AddGuest } from '../../features/guests/add-guest';
 import { LineupBuilder } from '../../features/lineup/lineup-builder';
 import { PublishedTeams } from '../../features/lineup/published-teams';
 import { useLineup, useUnpublishLineup } from '../../features/lineup/queries';
@@ -60,9 +61,9 @@ function Content({ groupId, roundId }: { groupId: string; roundId: string | unde
       ) : !round.data || !lineup.data ? (
         <SkeletonList rows={3} label="Carregando os times" />
       ) : lineup.data.permissions.edit ? (
-        <LineupBuilder groupId={groupId} roundId={round.data.id} lineup={lineup.data} />
+        <LineupBuilder groupId={groupId} round={round.data} lineup={lineup.data} />
       ) : (
-        <Published groupId={groupId} roundId={round.data.id} lineup={lineup.data} />
+        <Published groupId={groupId} round={round.data} lineup={lineup.data} />
       )}
     </>
   );
@@ -70,13 +71,14 @@ function Content({ groupId, roundId }: { groupId: string; roundId: string | unde
 
 function Published({
   groupId,
-  roundId,
+  round,
   lineup,
 }: {
   groupId: string;
-  roundId: string;
+  round: RoundDetail;
   lineup: Lineup;
 }) {
+  const roundId = round.id;
   const unpublish = useUnpublishLineup(groupId, roundId);
   const [undoing, setUndoing] = useState(false);
   const canUnpublish = lineup.permissions.unpublish;
@@ -108,6 +110,7 @@ function Published({
         </div>
       </div>
       <PublishedTeams lineup={lineup} />
+      <AddGuest groupId={groupId} round={round} />
       {canUnpublish && (
         <Button
           variant="outline"

@@ -50,11 +50,28 @@ abaixo).
 | 15 ✅ | `producao` | Back | — | **Onda 6.** `main` no ar, Sentry, backup do banco e o despertador (webhook chamado de 30 em 30 minutos para a votação fechar no prazo). Depois, a release e **lançar para a pelada** |
 | 16 ✅ | `polimento-v1` | Front | — | **Onda 5, antes do `feed`.** Ajustes que vieram dos testes do dono (15 nov 2026): folga no orçamento do JS inicial (148,2 de 150 kB depois do pacote; o `feed` precisa de espaço), frase de impacto para "só 1 assistência" na carta do Craque (hoje cai em "JOGOU DEMAIS"), moldura bronze/prata/ouro (`cardTier`) na figurinha do ranking |
 | 17 ✅ | `ajustes-feedback` | Front | — | Ajustes do feedback dos admins e do dono (19 nov 2026), release v1.1: loading do Gerar times com aviso de servidor acordando, moldura de madeira do Perna de Pau, meta color-scheme para o Samsung Internet no modo escuro, aviso dos e-mails aceitos no login (docs), tela de servidor iniciando quando a API está dormindo, moldura "Lenda" dourada na carta do Craque (a faixa vira selo) |
+| 18 ✅ | `pacote-v1-2` | Par | — | Pacote de correções da v1.2 (feedback da pelada, 24 e 30 nov 2026): contagem dos times sem rolagem horizontal em 320 px, histórico e presença independem de "ativo" a partir do início do jogo, "Encerrar votação?" avisa quantos votaram (o mínimo de 2 rodadas no ranking foi descartado: fica em 3). Spec: `docs/specs/pacote-v1-2.md` |
+| 19 ✅ | `ajustes-v1-2` | Par | — | **v1.2 gorda, onda 1.** Itens A1 a A3 do pacote `v1.2`: textos da votação (as frases das notas), Elenco com a nota atual e card de presença do Feed separando Jogadores e Goleiros. Sem migration |
+| 20 ✅ | `recordistas` | Par | — | **v1.2 gorda, onda 1.** Item D do pacote `v1.2`: seção "Recordistas" no Ranking (Artilharia, Garçom, Paredão, mais vitórias, mais Craques) e selos de Artilheiro, Garçom e Paredão ao lado do jogador. Sem migration |
+| 21 ✅ | `tipos-de-jogador` | Par | — | **v1.2 gorda, onda 2.** Item B parte 1: tipo do jogador (Mensalista ou Avulso; Inativo segue `active=false`), migration aditiva em `Membership` e `Group`, ranking/Recordes/selos só com mensalistas (e avulsos se o grupo ligar "Avulsos aparecem no ranking"), Elenco em Mensalistas/Avulsos/Inativos. Spec: `docs/specs/tipos-de-jogador.md` |
+| 22 📋 | `confirmacao-por-tipo` | Par | `tipos-de-jogador` | **v1.2 gorda, onda 2.** Item B parte 2: lista de presença com prioridade dos mensalistas até X e abertura para avulsos e convidados em X, configuráveis pelo admin da pelada |
+| 23 ✅ | `convidados` | Par | `tipos-de-jogador` | **v1.2 gorda, onda 3.** Item C: o admin adiciona convidado (membro sem conta, nasce Avulso) na montagem dos times até o jogo começar; ele é escalado, votado e tem estatísticas, mas não vota nem conta no "todos votaram"; link "Convidar para o app" vincula a conta e leva o histórico. Migration aditiva em `Membership` (`userId` opcional, `claimCode`). Spec: `docs/specs/convidados.md` |
+| 24 ✅ | `bonecos-v1-2` | Par | — | **v1.2 gorda, item E1.** Barba/bigode (5) e camiseta (16, cores clássicas dos times brasileiros, sem escudo) no bonequinho, escolhidas no editor do Perfil; camiseta pessoal só onde o boneco não tem time (nas telas Branco x Preto vence a do time). Migration aditiva em `Membership`. Spec: `docs/specs/bonecos-v1-2.md` |
 
-### Próximas prioridades (18 nov 2026)
-Entregues até aqui: as fatias 0 a 17. **Release `v1.0.0` no ar em 18 nov 2026** (PR #80, tag `v1.0.0`) em
-<https://futstats-app.com.br>: o dono entrou, instalou o app no celular e criou a pelada. Falta do roteiro do dono
-(`docs/deploy.md`): R7b (segredos e primeiro backup) e R7c (despertador). Ordem:
+### Próximas prioridades (21 nov 2026)
+Entregues até aqui: as fatias 0 a 17, em <https://futstats-app.com.br>. Releases na `main`:
+
+| Release | Quando | O que levou |
+|---|---|---|
+| `v1.0.0` | 18 nov 2026 (PR #80) | A v1: o dono entrou, instalou o app no celular e criou a pelada |
+| `v1.0.1` | 19 nov 2026 (PR #83) | Workflow "Preparar homologação" (precisa estar na branch padrão) e a reserva de admin |
+| `v1.1.0` | 21 nov 2026 (PR #87) | A fatia 17 `ajustes-feedback`, o backup no PostgreSQL 18 (#85) e as variáveis do Sentry no cache do build (#84). Sem migration |
+
+O roteiro do dono (`docs/deploy.md`) está completo: o backup diário (R7b) e o despertador (R7c) rodam na `main`.
+**Release com a proteção das branches atual:** a `develop` e a `main` exigem PR, o check `ci` e a branch em dia. Antes do
+PR `develop` → `main`, um PR de sincronização traz o merge commit do release anterior de volta para a `develop`
+(branch `feature/sync-main` com a `main` mesclada, sem nenhum arquivo alterado); o botão "Update branch" não funciona.
+Cada release leva tag e release no GitHub. Ordem:
 
 1. ✅ **`polimento-v1`** (Front, pequeno): abre espaço no orçamento do JS inicial e fecha os ajustes dos testes. Vem
    antes do `feed` porque ele é a próxima tela grande.
@@ -64,10 +81,171 @@ Entregues até aqui: as fatias 0 a 17. **Release `v1.0.0` no ar em 18 nov 2026**
 3. ✅ **`jogo-ao-vivo`** (Par), ✅ **`pwa-e-push`** (Par) e ✅ **`producao`** (Back), que coloca a `main` no
    ar no domínio próprio (`futstats-app.com.br`).
 4. **Lançar para a pelada** (em andamento): primeiro os admins testam e dão feedback (semana de 18 nov 2026),
-   depois os jogadores, na pelada do domingo seguinte. Coletar feedback em 2–3 rodadas. O `docs/lancamento.md` explica como instalar o app
+   depois os jogadores, na pelada de 22 nov 2026 (o dono manda o link e o texto de `docs/lancamento.md`). Coletar
+   feedback em 2–3 rodadas. O `docs/lancamento.md` explica como instalar o app
    no Android e no **iPhone** (no Safari: Compartilhar → Adicionar à Tela de Início; sem instalar, o iPhone não
    recebe avisos). A ideia é todo mundo ter o app com ícone na tela, como um app da loja.
-5. Depois do lançamento: os ajustes do feedback, as ideias abaixo, Cartola (Fase 5) e pagamentos (Fase 6).
+   O login é só pelo Google: entra quem tem conta Google (Gmail, ou outro e-mail que tenha sido usado para criar uma).
+   A pelada de 22 nov 2026 foi um sucesso: o pessoal gostou muito e abriu o app o fim de semana todo, até sem notificação.
+   Nenhum bug que impedisse de fazer algo; só melhorias (24 nov 2026, abaixo e no pacote `v1.2`).
+   **Em aberto do lançamento:**
+   - ✅ **Correções manuais no banco de produção (feitas em 30 nov 2026, pelo orquestrador com o dono).** Na rodada 1,
+     dois jogadores de linha que só tinham se cadastrado ocuparam a vaga de goleiro (os goleiros de aluguel ainda não
+     tinham o link); escalação, notas, votos de Craque/Perna de Pau e presença passaram para os goleiros que de fato
+     jogaram. Na rodada 2, o goleiro escalado não foi (entrou um de fora, sem cadastro): saiu da escalação e das notas, o
+     outro goleiro foi para o time em que jogou de verdade e a votação, encerrada sem querer por um admin com poucos
+     votos, foi **reaberta** até 1 dez 2026, 12:00. Bloco `DO` único com ensaio (`dry_run`), testado antes num banco
+     local; procedimento em `docs/operacao/registro.md` ("Corrigir uma rodada à mão"). O dono avisou o grupo no WhatsApp.
+     Contorno do "Sem presença" (ver v1.2): reativar à mão, no Elenco, os dois inativos que jogaram.
+   - **Samsung Internet no modo escuro:** a `<meta name="color-scheme">` da `v1.1.0` é uma tentativa; só o jogador do
+     Samsung A26 confirma, abrindo o app com o celular em modo escuro. Sem correção, o contorno é desligar o modo escuro
+     do navegador para o site (`docs/lancamento.md`).
+   - **Staging x banco de produção:** o staging do Render chegou a apontar para o branch `prod` do Neon (19 nov 2026).
+     O dono o moveu para o `dev`. Falta confirmar o host `Datasource` no log do deploy do staging e limpar no `prod` os
+     grupos de teste criados por ele (jogador nunca é apagado: desativar, ou o procedimento manual de
+     `docs/operacao/registro.md`).
+   - [x] **Rolagem horizontal em 320 px** na contagem "BRANCO 0 DE 7 · 0 DE 7 PRETO" (`lineup-status.tsx`): resolvida na
+     fatia 18 `pacote-v1-2`.
+   - **Empate de dois Craques:** o resultado e o pacote foram conferidos só por simulação (o seed não tem rodada com
+     empate). Olhar com atenção se acontecer.
+5. Depois do lançamento, em ordem de decisão do dono: os ajustes do feedback das primeiras rodadas; a "API sempre
+   acordada" (decidir o custo em horas do Render); o "Serviço de notificação" junto do "Feed e presença ao vivo"; Cartola
+   (Fase 5) e pagamentos (Fase 6). Cada um vira fatia com spec, e releases pequenos agrupam o que o dono quiser levar.
+
+### Pacote `v1.2` ("gorda": um release só, decisão do dono em 30 nov 2026)
+Acabou a divisão `v1.2`/`v1.3`: tudo o que está abaixo é **uma v1.2 só, grande**. Fica na `develop` (staging) e só vai para a
+`main` quando o dono mandar. Cada item grande vira fatia, com spec e perguntas ao dono antes de construir. Origem: o feedback
+das primeiras peladas (24 nov e 30 nov 2026), mais as ideias do dono e dos jogadores de 30 nov 2026.
+
+**Já entregue (fatia 18 `pacote-v1-2`, #92, na `develop`):**
+- [x] **Rolagem horizontal em 320 px** na contagem "BRANCO 0 DE 7 · 0 DE 7 PRETO" (`lineup-status.tsx`): a contagem quebra em
+  duas linhas quando não cabe (também em 360 px).
+- [x] **Histórico não depende de "ativo"** (bug): a partir de `IN_PROGRESS` a presença vem só da `Attendance`. Contorno até o
+  release chegar à `main`: o dono reativa os dois inativos que jogaram.
+- [x] **"Encerrar votação?" avisa quantos votaram:** "Só X de Y votaram. Encerrar mesmo assim?" (incidente de 29 nov 2026).
+
+**Descartado:**
+- ~~Ranking com mínimo de 2 rodadas~~ (dono, 30 nov 2026): fica em **3 rodadas**. Só mudaria algo a partir da 3ª rodada encerrada.
+- ~~Manter inativos no ranking~~: a regra "inativos ficam fora" continua; o item **B** abaixo redefine quem aparece.
+
+#### A. Ajustes pequenos (sem migration)
+- [x] **A1. Textos da votação** (dono, 30 nov 2026): algumas frases ficaram fora do critério que o pessoal usa para votar. Exemplo:
+  a nota 7 mostra "Jogou muito" (`rating-phrase.ts`, faixa 7 a 8), mas para o grupo o 7 é "fez o dele, jogou mais para bem do
+  que para mal", ainda não "jogou muito". Rever as faixas e todas as frases da votação, da carta "Sua nota" e do pacote.
+  Proposta inicial (a validar com o dono): 0 a 3 "Dia pra esquecer", 3,5 a 5 "Ficou devendo", 5,5 a 6 "Jogou normal",
+  6,5 a 7 "Fez o seu", 7,5 a 8 "Jogou bem", 8,5 a 9 "Jogou muito", 9,5 "Monstro", 10 "Lendário". Só texto, sem regra.
+- [x] **A2. Elenco mostra a nota atual** (dono, 24 nov 2026): hoje o Elenco mostra a `initialRating` e todos ficaram com 6 depois
+  da 1ª rodada. Passa a mostrar a **nota de referência** (a mesma do seletor de times e da lista de presença: média das 5 últimas rodadas; o Ranking mostra a média de **todas** as rodadas, então as duas só batem para quem tem até 5 jogos). A
+  `initialRating` continua como ponto de partida que completa as rodadas que faltam, editável pelo admin, com nome e
+  explicação ajustados na tela. Precisa de desenho (card do Elenco e edição) e do `CONTEXT.md`.
+- [x] **A3. Card de presença do Feed: separar Jogadores e Goleiros.** Hoje, quando os goleiros confirmam, os jogadores sobrepõem o
+  ícone de goleiro. **A discutir** o desenho (dois grupos no card?).
+- **A4. Botão "Reabrir votação"** (decisão a tomar): quem pode, por quanto tempo depois de fechar, o que acontece com o pacote
+  já aberto e com o aviso. Hoje se reabre à mão no banco (`docs/operacao/registro.md`).
+
+#### B. Mensalistas, Avulsos e Inativos (migration em `Membership`)
+Hoje só existe ativo/inativo, e o dono usava "inativo" para quem joga de vez em quando e não paga o mensal (por isso saíram do
+ranking). Modelo novo, **aprofundado em 30 nov 2026**:
+- **Mensalista** (ativo): **aparece no ranking** e tem prioridade na lista de presença.
+- **Avulso** (ativo): joga direto, não paga mensal, paga depois e **não aparece no ranking**. *Ideia que veio de um jogador e
+  que o dono achou boa, a validar:* isso motiva a virar mensalista (depois do lançamento, algumas pessoas quiseram entrar no
+  mensal só para entrar na brincadeira). Perguntas: o avulso vê sua nota e suas estatísticas no Perfil? aparece em "Recordistas"
+  (D)? entra nas escolhas de Craque e Perna de Pau normalmente?
+- **Inativo** (de verdade): quase nunca vai, **não recebe notificação**, fora do ranking. Os admins o chamam à mão se faltar gente.
+- **Fluxo da confirmação** (melhoria menos importante; dono, 30 nov 2026): **configurável pelo admin da pelada**, sem dia da semana
+  fixo (o exemplo da pelada piloto é domingo 17:30, lista lançada na segunda e prioridade dos mensalistas até a quinta, mas cada
+  grupo tem os seus dias). Duas configurações do grupo: **"Prioridade dos Mensalistas até: X"** e **"Abrir para Avulsos e
+  Convidados: X"**. Depois dessa data os mensalistas ainda confirmam, e a lista passa a aceitar avulsos e convidados.
+  Perguntas: X é um dia e hora da semana ou "tantos dias antes da pelada"; a abertura é automática (o despertador de 30 em 30
+  minutos já existe) ou o admin abre à mão; só abre se faltar gente (qual é "gente suficiente"? 14 ou o formato da rodada)?
+  Vale lista de espera?
+- Perguntas gerais: avisos de push por tipo; como fica quem hoje é inativo e jogou; como o admin muda o tipo; goleiro contratado é
+  um tipo à parte ou segue a flag `isHiredGoalkeeper`; migration em `Membership` e contrato `shared`.
+- [x] **Parte 1** entregue na fatia `tipos-de-jogador` (#21): tipos Mensalista/Avulso, interruptor do grupo "Avulsos aparecem no
+  ranking" (padrão desligado), membro novo nasce Avulso, Elenco em três seções, aviso do avulso no Ranking. Regras em `CONTEXT.md`
+  e [`specs/tipos-de-jogador.md`](specs/tipos-de-jogador.md).
+- [ ] **Parte 2**: fluxo da confirmação por tipo (fatia #22 `confirmacao-por-tipo`).
+
+#### C. Convidados (goleiro e jogador de última hora) (migration: membro sem conta)
+Dono, 30 nov 2026: quando o goleiro desconfirma e entra alguém de fora, hoje o time fica sem goleiro no app ou se improvisa um
+jogador na vaga (foi o erro da rodada 1). Em vez do "usuário Goleiro genérico", um **botão "Adicionar convidado"** para o admin
+que está **montando os times**, para acabar com os quebra-galhos:
+- O admin cadastra o convidado na hora (nome, posição ou goleiro), sem login; ele entra na escalação e **recebe nota e
+  estatística** como os outros.
+- **Vincular depois:** se o convidado passar a jogar mais vezes e entrar com o próprio login, o admin (ou o convite) **liga a
+  conta dele ao convidado que já existe**, e ele leva consigo as notas e as estatísticas das partidas anteriores.
+- Mexe em `Membership` (membro sem `User`; vínculo depois) e no ranking de goleiros. Perguntas: o convidado aparece no ranking
+  e nos Recordistas? recebe voto de Craque? como o admin escolhe a quem vincular (apelido? convite com código?); e o que fazer se
+  o convidado vira Mensalista ou Avulso (B).
+- [x] **Entregue** na fatia `convidados` (#23): botão "+ Convidado" na montagem dos times, seção Convidados no Elenco e vínculo
+  pelo link `/vincular/<código>`. Regras em `CONTEXT.md` (Convidado) e [`specs/convidados.md`](specs/convidados.md).
+
+#### D. Recordistas: Artilheiro, Garçom, Paredão e companhia
+Dono, 30 nov 2026: **faltou o Artilheiro e o Garçom.** Uma seção nova no Ranking (o nome "Recordistas" é só um exemplo) com as
+colocações: **Artilharia, Garçom** (assistências), **Paredão** (goleiro que menos sofreu gols), **mais vitórias, mais Craques
+(MVPs)** e o que mais fizer sentido. Os principais (**Artilheiro, Garçom, Paredão**) viram **selo ao lado do jogador** em alguns
+lugares (ranking, escalação, cartas). Os dados já existem (lances da rodada e estatísticas do Perfil); o trabalho é de tela e de
+consulta, sem migration. Perguntas: geral ou também por mês; empate e mínimo de jogos; onde cada selo aparece; relação com
+os acessórios (E2).
+- [x] Entregue na fatia `recordistas` (#20): aba **Recordes** no Ranking com 5 recordes (Artilharia, Garçom, Paredão por jogo,
+  Mais vitórias, Mais Craques; empate compacto, rostos lado a lado) e selos de Artilheiro, Garçom e Paredão na linha do Ranking, na figurinha e
+  no Perfil. Regras em `CONTEXT.md` e [`specs/recordistas.md`](specs/recordistas.md).
+
+#### E. Mais personalização dos Bonecos (e gamificação)
+Dono, 30 nov 2026. Precisa de planejamento antes de virar fatia (mexe no contrato `avatar`, hoje com cor da pele, estilo e cor do cabelo, **colunas de `Membership`: logo precisa de migration**, e só entra com o `schema.prisma` livre):
+- [x] **E1. Barba/bigode e camiseta de times** ✅ entregue na fatia `bonecos-v1-2` (#24) (a antiga ideia das "Camisetas no Perfil"): o jogador escolhe no **Perfil** a camiseta
+  do seu bonequinho, com as cores clássicas dos times brasileiros. Nas telas em que a cor é a do **time** (VS, montagem, placar:
+  Branco x Preto) a camiseta pessoal **não pode aparecer**, senão confunde os times. Perguntas: lista de cores (e se a
+  preta e branca precisa de cuidado), onde aparece (Perfil, ranking, cartas, feed), se é por jogador ou por grupo.
+- **E2. Acessórios, junto com a gamificação:** acessórios que se **conquistam**, como troféus. Exemplos do dono: jogou X partidas
+  ganha tal acessório; **primeiro lugar do ranking pode usar a Coroa**; fez 5 hat-tricks; ganhou X Craques. Depende de **D**
+  (as estatísticas) e de E1. Perguntas: a lista de conquistas e dos acessórios; o acessório "de posição" (a Coroa) vale só
+  enquanto o jogador está em 1º? onde aparece; precisa de tabela de conquistas (migration).
+
+#### F. Lançar gols, assistências e placar durante o jogo
+Os admins pediram, para não ter que lembrar de quem foi a assistência: com o rodízio ligado, quem está fora esperando a vez anota
+o gol, quem fez a assistência e mexe no placar. Hoje o jogador lança os próprios lances na resenha pós-jogo e o admin lança os de
+todos. Perguntas: quem pode lançar e para quem; quem mexe no placar; como corrigir; como fica o registro de auditoria. Aproveita
+o canal SSE da `jogo-ao-vivo`, para todo mundo ver na hora. Alimenta o **D**.
+
+#### Estado e próximos passos (3 dez 2026)
+Limite de **duas equipes ao mesmo tempo** (o plano de uso do dono é apertado: já bateu o teto duas vezes) e **um dono do
+`schema.prisma` por vez**. Tudo abaixo está na `develop` (staging); a `main` e a produção seguem na `v1.1.0`.
+
+**Entregue na `develop`:** fatia 18 (#92), onda 1 (#94 `ajustes-v1-2`, #95 `recordistas`), a parte 1 da onda 2 (#96
+`tipos-de-jogador`, migration `20261130230732_tipos_de_jogador`), os bonecos com barba e camiseta (#98 `bonecos-v1-2`, migration
+`20261202213938_avatar_barba_camiseta`) e os convidados (#99 `convidados`, migration `20261202223000_convidados`: `userId` opcional e
+`claimCode`). Três migrations aditivas esperam o release; a dos convidados fica depois da dos bonecos na ordem do histórico.
+
+**Candidatos à próxima implementação** (o dono escolhe; a ordem abaixo é a recomendação do orquestrador):
+
+| # | Item | Migration | Tamanho | Por que agora / dependências |
+|---|---|---|---|---|
+| 1 ✅ | **C. Convidados** (entregue: `convidados`, #99) ("Adicionar convidado" na montagem dos times, com vínculo posterior ao login) | sim (`Membership` sem conta) | grande | Acaba com os quebra-galhos das rodadas 1 e 2. Depende de B parte 1 (já feita). Dona do schema. |
+| 2 | **A4. Reabrir votação** (admin, por um prazo depois de fechar) | pequena (um valor novo no registro de auditoria) | pequeno | Evita repetir o incidente de 29 nov sem mexer no banco à mão. Falta o dono decidir: quem, por quanto tempo, o que acontece com o pacote e o aviso. |
+| 3 | **B parte 2: confirmação por tipo** (fatia 22) | sim (configuração no grupo) | médio | Prioridade dos mensalistas até X e abertura para avulsos e convidados em X, configuráveis pelo admin. Melhor depois do C, porque o convidado entra no fluxo. |
+| 4 | **F. Gols, assistências e placar ao vivo** | provavelmente não | grande | Os admins pediram; muitas regras de produto (quem lança, quem mexe no placar). Pode rodar junto de uma fatia com migration. |
+| 5 ✅ | **E1. Barba/bigode e camiseta de times** (entregue: `bonecos-v1-2`) | sim (enums do boneco em `Membership`) | médio | Só depois do schema livre; precisa de arte em pixel e de escolhas do dono. |
+| 6 | **E2. Acessórios e gamificação** | sim (conquistas) | grande | Depois de E1 e D (já feito). |
+
+Restam: **A4** (decisão do dono), **#22 confirmação por tipo**, **F placar ao vivo** e **E2 acessórios**. Pares que cabem juntos nas
+duas vagas: **F + um item com migration** (#22, A4 ou E2). Dois itens com migration ao mesmo tempo só com o rebase do
+`schema.prisma` combinado (foi o caso do C com o E1, sem problema).
+
+**Anotações para depois (dono, 2 dez 2026):**
+- **Verificação geral de nomes e apelidos cortados em telas de 320 px.** O QA do #98 viu o apelido "LUQUINHA" cortado no card de
+  reserva da montagem (anterior à fatia). Fazer uma varredura de todas as telas com apelido de até 10 letras, em 320 px, e corrigir
+  de uma vez, em vez de caso a caso.
+- **Convidados:** com os times publicados, o convidado entra confirmado, mas o admin precisa despublicar para escalá-lo (como o app
+  já pede para mexer nos times). O dono aprovou assim por enquanto; ajustar se a usabilidade pedir.
+
+**Antes do release da `v1.2` para a `main` (checklist do orquestrador, com o ok do dono):**
+- A migration `tipos_de_jogador` é aditiva: **todos os membros atuais viram Mensalista** e o ranking não muda. Depois do deploy, o
+  dono ajusta no Elenco quem é **Avulso** (quem joga de vez em quando). Quem hoje está Inativo e for reativado sem trocar o tipo
+  **entra no ranking**.
+- Backup manual do banco de produção antes do deploy (workflow "Backup do banco").
+- Conferir o uso do mês nos painéis do Render, do Neon e da Vercel (ver o item "Monitorar os limites" abaixo).
+- PR de sincronização (`main` para `develop`), PR `develop` para `main`, merge com o ok do dono e `gh release create v1.2.0`.
 
 ### Depois do lançamento: ideias aprovadas pelo dono
 Ainda sem spec nem ordem. Entram na trilha depois do feedback das primeiras rodadas.
@@ -80,6 +258,8 @@ Ainda sem spec nem ordem. Entram na trilha depois do feedback das primeiras roda
 | Instagram da pelada | Levar resenhas, resultados, votações etc. para um Instagram da pelada, onde o pessoal já está todo dia, para mais gente ficar sabendo e engajar. Bem mais para a frente | Dono, 18 nov 2026 |
 | API sempre acordada | Um serviço externo gratuito chama o `/api/health` de produção de 14 em 14 minutos, para o Render não dormir (hoje o primeiro acesso depois de 15 min parado leva ~48 s). Custo: ~720 das 750 h/mês gratuitas do Render, somadas por conta; o staging ficaria sem ping | Dono, 19 nov 2026 |
 | Outros jeitos de entrar | Login por link no e-mail ou por outro provedor além do Google | Dono, 19 nov 2026 |
+| Camisetas no Perfil | Passou para o pacote `v1.2` (item **E1**, junto com barba/bigode e acessórios) | Dono, 21 nov 2026 |
+| Monitorar os limites dos serviços grátis | Passo a passo em `docs/operacao/` para ver o uso do Render (750 h/mês por workspace, e o app cai se acabar), do Neon (100 CU-horas e 1 GB por projeto; `prod` e `dev` dividem a cota) e da Vercel, e um lembrete mensal. Se a produção chegar perto das 750 h, passar só a API de produção para o plano pago do Render | Dono, 1 dez 2026 |
 
 Limite de três equipes ao mesmo tempo, somando Claude e Codex; cada orquestrador cuida das equipes que lançou e
 os avisos entre equipes vão no quadro (`.claude/scripts/quadro.sh`).

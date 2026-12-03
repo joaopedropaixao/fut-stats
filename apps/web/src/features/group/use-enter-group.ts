@@ -29,7 +29,7 @@ export function enterGroupErrorMessage(error: unknown): string {
 }
 
 /** Depois de criar ou entrar: atualiza a sessão, marca o grupo como atual e vai para o início. */
-function useAfterEnter() {
+export function useAfterEnter() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   return async (groupId: string) => {

@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import {
   compareNicknames,
+  expectedVoters,
   isVotingOpen,
   matchWinner,
   POSITIONS,
@@ -88,7 +89,7 @@ const ROUND_SELECT = {
       ratingsCount: true,
       isMvp: true,
       isFlop: true,
-      membership: { select: { nickname: true, active: true, ...AVATAR_SELECT } },
+      membership: { select: { nickname: true, active: true, userId: true, ...AVATAR_SELECT } },
     },
   },
   matchEvents: { select: { membershipId: true, type: true } },
@@ -97,19 +98,35 @@ const ROUND_SELECT = {
 
 type LoadedRound = NonNullable<Awaited<ReturnType<VotingService['findRound']>>>;
 
-/** O que a regra de fechamento precisa: "todos votaram" conta só quem jogou e segue ativo. */
+/** Os votantes esperados: quem jogou, segue ativo e tem conta (o convidado é votado, mas não vota). */
+function expectedVoterIds(
+  rows: readonly { membershipId: string; membership: { active: boolean; userId: string | null } }[],
+): string[] {
+  return expectedVoters(
+    rows.map((p) => ({
+      id: p.membershipId,
+      active: p.membership.active,
+      hasAccount: p.membership.userId !== null,
+    })),
+  );
+}
+
+/** O que a regra de fechamento precisa: "todos votaram" conta só os votantes esperados. */
 function votingStateOf(round: {
   scheduledAt: Date;
   votingOpenedAt: Date | null;
   group: { votingDeadlineHours: number };
-  teamPlayers: readonly { membershipId: string; membership: { active: boolean } }[];
+  teamPlayers: readonly {
+    membershipId: string;
+    membership: { active: boolean; userId: string | null };
+  }[];
   votes: readonly { voterId: string }[];
 }): VotingState {
   return {
     // `votingOpenedAt` é gravado ao abrir; o horário do jogo só cobre dado antigo, sem a coluna.
     openedAt: round.votingOpenedAt ?? round.scheduledAt,
     deadlineHours: round.group.votingDeadlineHours,
-    playedIds: round.teamPlayers.filter((p) => p.membership.active).map((p) => p.membershipId),
+    voterIds: expectedVoterIds(round.teamPlayers),
     votedIds: round.votes.map((v) => v.voterId),
   };
 }
@@ -137,6 +154,7 @@ function toVotingPlayer(row: LoadedRound['teamPlayers'][number]): VotingPlayer {
     team: row.team,
     position: row.position,
     isReserve: row.isReserve,
+    guest: row.membership.userId === null,
   };
 }
 
@@ -360,7 +378,10 @@ export class VotingService {
       closedAt: round.closedAt.toISOString(),
       closeReason: round.votingEndReason,
       // Quem jogou x quem mandou o pacote, como foi: não muda se alguém for desativado depois.
-      votes: { voted: round.votes.length, total: round.teamPlayers.length },
+      votes: {
+        voted: round.votes.length,
+        total: round.teamPlayers.filter((p) => p.membership.userId !== null).length,
+      },
       mvps: players.filter((p) => p.isMvp),
       flops: players.filter((p) => p.isFlop),
       players,
@@ -398,7 +419,12 @@ export class VotingService {
         scheduledAt: true,
         votingOpenedAt: true,
         group: { select: { votingDeadlineHours: true } },
-        teamPlayers: { select: { membershipId: true, membership: { select: { active: true } } } },
+        teamPlayers: {
+          select: {
+            membershipId: true,
+            membership: { select: { active: true, userId: true } },
+          },
+        },
         votes: { select: { voterId: true } },
       },
     });
@@ -548,7 +574,8 @@ export class VotingService {
     const ordered = orderPlayers(round.teamPlayers, me?.team ?? null);
     const players = ordered.map(toVotingPlayer);
     const voted = new Set(state.votedIds);
-    const active = ordered.filter((p) => p.membership.active);
+    const expected = new Set(state.voterIds);
+    const voters = ordered.filter((p) => expected.has(p.membershipId));
     const open = isVotingOpen(round.status, now, state);
 
     let vote: VotingView['me']['vote'] = null;
@@ -580,13 +607,13 @@ export class VotingService {
       serverTime: now.toISOString(),
       players,
       progress: {
-        voted: active.filter((p) => voted.has(p.membershipId)).length,
-        total: active.length,
+        voted: voters.filter((p) => voted.has(p.membershipId)).length,
+        total: voters.length,
       },
       // Só o admin vê quem falta (nunca o voto de ninguém).
       pending:
         isAdmin && round.status === 'VOTING'
-          ? active.filter((p) => !voted.has(p.membershipId)).map(toVotingPlayer)
+          ? voters.filter((p) => !voted.has(p.membershipId)).map(toVotingPlayer)
           : isAdmin
             ? []
             : null,

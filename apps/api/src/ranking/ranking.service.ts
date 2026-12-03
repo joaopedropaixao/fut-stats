@@ -6,12 +6,22 @@ import {
   playerStats,
   rankPlayers,
   rankTrend,
+  rankingEligible,
+  recordBadges,
+  recordEligible,
+  records as computeRecords,
   referenceRating,
   type MatchResult,
   type PlayerRoundRecord,
   type Team,
 } from '@fut-stats/domain';
-import type { PlayerProfile, PlayerRound, Ranking, RankingPlayer } from '@fut-stats/shared';
+import type {
+  PlayerProfile,
+  PlayerRecord,
+  PlayerRound,
+  Ranking,
+  RankingPlayer,
+} from '@fut-stats/shared';
 import type { GroupMembership } from '../auth/request';
 import { AVATAR_SELECT, toAvatar } from '../common/avatar';
 import { PrismaService } from '../prisma/prisma.service';
@@ -28,11 +38,17 @@ interface PlayedRound {
   team: Team;
 }
 
-/** O ranking calculado: os jogadores ativos na ordem de exibição e o que o perfil precisa de cada um. */
+/**
+ * O ranking calculado: `players` são só os `rankingEligible`, na ordem de exibição; `profiles` são todos os ativos
+ * (o avulso fora do ranking tem estatísticas, sem posição, tendência nem selo); `played` é o que o perfil precisa.
+ */
 interface Computed {
   closedRounds: number;
   minRatedGames: number;
+  minGoalkeeperGames: number;
+  records: PlayerRecord[];
   players: RankingPlayer[];
+  profiles: Map<string, RankingPlayer>;
   played: Map<string, PlayedRound[]>;
 }
 
@@ -42,8 +58,17 @@ export class RankingService {
 
   /** O ranking do grupo: classificados na ordem, depois os de poucos jogos. */
   async list(membership: GroupMembership): Promise<Ranking> {
-    const { closedRounds, minRatedGames, players } = await this.compute(membership.groupId);
-    return { closedRounds, minRatedGames, players, me: { membershipId: membership.id } };
+    const { closedRounds, minRatedGames, minGoalkeeperGames, records, players } =
+      await this.compute(membership.groupId);
+    const inRanking = players.some((p) => p.membershipId === membership.id);
+    return {
+      closedRounds,
+      minRatedGames,
+      minGoalkeeperGames,
+      records,
+      players,
+      me: { membershipId: membership.id, inRanking },
+    };
   }
 
   /** A figurinha de um jogador ativo do grupo; outro grupo, inativo ou inexistente é 404. */
@@ -58,7 +83,7 @@ export class RankingService {
       this.compute(membership.groupId),
       this.referenceRatings(membership.groupId),
     ]);
-    const player = computed.players.find((p) => p.membershipId === membershipId);
+    const player = computed.profiles.get(membershipId);
     if (!player) throw new NotFoundException();
 
     const lastRounds = (computed.played.get(membershipId) ?? [])
@@ -79,6 +104,7 @@ export class RankingService {
       secondaryPositions: member.secondaryPositions,
       isHiredGoalkeeper: member.isHiredGoalkeeper,
       role: member.role,
+      inRanking: computed.players.some((p) => p.membershipId === membershipId),
       referenceRating: references.get(membershipId)!,
       lastRounds,
     };
@@ -111,7 +137,7 @@ export class RankingService {
   }
 
   private async compute(groupId: string): Promise<Computed> {
-    const [rounds, members] = await Promise.all([
+    const [rounds, activeMembers, group] = await Promise.all([
       this.prisma.round.findMany({
         where: { groupId, status: 'CLOSED' },
         // Da mais antiga para a mais recente: a ordem que `playerStats` espera (a sequência olha o fim).
@@ -138,7 +164,18 @@ export class RankingService {
       }),
       this.prisma.membership.findMany({
         where: { groupId, active: true },
-        select: { id: true, nickname: true, primaryPosition: true, ...AVATAR_SELECT },
+        select: {
+          id: true,
+          nickname: true,
+          primaryPosition: true,
+          active: true,
+          playerType: true,
+          ...AVATAR_SELECT,
+        },
+      }),
+      this.prisma.group.findUniqueOrThrow({
+        where: { id: groupId },
+        select: { casualsInRanking: true },
       }),
     ]);
 
@@ -182,6 +219,10 @@ export class RankingService {
       }
     }
 
+    // Estatísticas de todo ativo (o Perfil do avulso); posição, tendência, recordes e selos só entre os elegíveis.
+    const options = { casualsInRanking: group.casualsInRanking };
+    const members = activeMembers.filter((m) => rankingEligible(m, options));
+
     const closedRounds = rounds.length;
     const min = minRatedGames(closedRounds);
     const lastRoundId = rounds[rounds.length - 1]?.id;
@@ -197,7 +238,7 @@ export class RankingService {
         { minRatedGames: minimum },
       );
 
-    const stats = new Map(members.map((m) => [m.id, statsOf(m.id)]));
+    const stats = new Map(activeMembers.map((m) => [m.id, statsOf(m.id)]));
     const ranks = generalRanks(false, min);
     const positionRanks = new Map<string, number | null>();
     for (const position of new Set(members.map((m) => m.primaryPosition))) {
@@ -214,7 +255,21 @@ export class RankingService {
         ? new Map<string, number | null>()
         : rankTrend(generalRanks(true, minRatedGames(closedRounds - 1)), ranks);
 
-    const players = members.map((m): RankingPlayer => {
+    // Recordes e selos: só quem `recordEligible` (ativo, com rodada jogada); o Paredão pede o mínimo do ranking.
+    const recordList = computeRecords(
+      members
+        .filter((m) => recordEligible({ ...m, games: stats.get(m.id)!.games }, options))
+        .map((m) => ({
+          id: m.id,
+          nickname: m.nickname,
+          primaryPosition: m.primaryPosition,
+          stats: stats.get(m.id)!,
+        })),
+      { minGoalkeeperGames: min },
+    );
+    const badges = recordBadges(recordList);
+
+    const players = activeMembers.map((m): RankingPlayer => {
       const { goalkeeper, ...rest } = stats.get(m.id)!;
       return {
         membershipId: m.id,
@@ -225,10 +280,25 @@ export class RankingService {
         positionRank: positionRanks.get(m.id) ?? null,
         trend: trends.get(m.id) ?? null,
         stats: { ...rest, goalkeeper: m.primaryPosition === 'GOALKEEPER' ? goalkeeper : null },
+        badges: badges.get(m.id) ?? [],
       };
     });
-    players.sort(byDisplayOrder);
-    return { closedRounds, minRatedGames: min, players, played };
+    const profiles = new Map(players.map((p) => [p.membershipId, p]));
+    const eligibleIds = new Set(members.map((m) => m.id));
+    const listed = players.filter((p) => eligibleIds.has(p.membershipId)).sort(byDisplayOrder);
+    const records = recordList.map(({ category, entries }) => ({
+      category,
+      entries: entries.map(({ id, rank, value }) => ({ membershipId: id, rank, value })),
+    }));
+    return {
+      closedRounds,
+      minRatedGames: min,
+      minGoalkeeperGames: min,
+      records,
+      players: listed,
+      profiles,
+      played,
+    };
   }
 }
 

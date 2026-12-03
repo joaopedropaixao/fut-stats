@@ -11,9 +11,12 @@ const member = (id: string, patch: Partial<RosterMember> = {}): RosterMember => 
   primaryPosition: 'DEFENDER',
   secondaryPositions: [],
   isHiredGoalkeeper: false,
+  guest: false,
   avatar: DEFAULT_AVATAR,
   initialRating: 6,
+  referenceRating: 6,
   active: true,
+  playerType: 'MONTHLY',
   ...patch,
 });
 
@@ -34,6 +37,12 @@ describe('applyRosterChange', () => {
     });
   });
 
+  it('virar avulso troca só o tipo', () => {
+    const next = applyRosterChange(roster, 'a', { playerType: 'CASUAL' });
+    expect(next[0]).toMatchObject({ playerType: 'CASUAL', active: true, role: 'PLAYER' });
+    expect(next[1]!.playerType).toBe('MONTHLY');
+  });
+
   it('não mexe na lista original', () => {
     applyRosterChange(roster, 'a', { role: 'ADMIN' });
     expect(roster[0]!.role).toBe('PLAYER');
@@ -41,14 +50,38 @@ describe('applyRosterChange', () => {
 });
 
 describe('splitRoster', () => {
-  it('separa ativos e inativos sem trocar a ordem', () => {
-    const { active, inactive } = splitRoster([
+  it('separa mensalistas, avulsos e inativos sem trocar a ordem', () => {
+    const { monthly, casual, inactive } = splitRoster([
       member('a'),
+      member('c1', { playerType: 'CASUAL' }),
       member('x', { active: false }),
       member('b'),
-      member('y', { active: false }),
+      member('c2', { playerType: 'CASUAL' }),
+      member('y', { active: false, playerType: 'CASUAL' }),
     ]);
-    expect(active.map((m) => m.id)).toEqual(['a', 'b']);
+    expect(monthly.map((m) => m.id)).toEqual(['a', 'b']);
+    expect(casual.map((m) => m.id)).toEqual(['c1', 'c2']);
     expect(inactive.map((m) => m.id)).toEqual(['x', 'y']);
+  });
+
+  it('o inativo avulso fica em Inativos, não em Avulsos', () => {
+    const { casual, inactive } = splitRoster([
+      member('y', { active: false, playerType: 'CASUAL' }),
+    ]);
+    expect(casual).toEqual([]);
+    expect(inactive.map((m) => m.id)).toEqual(['y']);
+  });
+
+  it('o convidado ativo vai para Convidados e sai de Avulsos; o inativo fica em Inativos', () => {
+    const { monthly, casual, guests, inactive } = splitRoster([
+      member('a'),
+      member('c1', { playerType: 'CASUAL' }),
+      member('g1', { playerType: 'CASUAL', guest: true }),
+      member('g2', { playerType: 'CASUAL', guest: true, active: false }),
+    ]);
+    expect(monthly.map((m) => m.id)).toEqual(['a']);
+    expect(casual.map((m) => m.id)).toEqual(['c1']);
+    expect(guests.map((m) => m.id)).toEqual(['g1']);
+    expect(inactive.map((m) => m.id)).toEqual(['g2']);
   });
 });

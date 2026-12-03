@@ -1,6 +1,7 @@
 import type { PlayerAvatar } from '@fut-stats/domain';
 import { lineupSchema, matchViewSchema, roundDetailSchema } from '@fut-stats/shared';
 import request from 'supertest';
+import { toAvatar } from '../common/avatar';
 import { loginAs } from '../test/auth';
 import { createTestApp, resetDatabase, type TestApp } from '../test/test-app';
 import { seed } from '../seed/seed';
@@ -34,15 +35,10 @@ describe('bonequinho nas telas da rodada', () => {
       orderBy: { number: 'desc' },
     });
     const memberships = await t.prisma.membership.findMany({ where: { groupId: group.id } });
-    const avatars = new Map<string, PlayerAvatar>(
-      memberships.map((m) => [
-        m.id,
-        { skin: m.avatarSkin, hair: m.avatarHair, hairColor: m.avatarHairColor },
-      ]),
-    );
+    const avatars = new Map<string, PlayerAvatar>(memberships.map((m) => [m.id, toAvatar(m)]));
     // um jogador comum: o bonequinho aparece para qualquer membro, não só para o admin
     const player = memberships.find((m) => m.role === 'PLAYER')!;
-    const cookie = loginAs(t, player.userId);
+    const cookie = loginAs(t, player.userId!);
     const base = `/api/groups/${group.id}/rounds/${round.id}`;
     return { avatars, cookie, base };
   }
@@ -99,12 +95,24 @@ describe('bonequinho nas telas da rodada', () => {
     const target = match.body.players[0];
     await t.prisma.membership.update({
       where: { id: target.membershipId },
-      data: { avatarSkin: 'DARK', avatarHair: 'MOHAWK', avatarHairColor: 'RED' },
+      data: {
+        avatarSkin: 'DARK',
+        avatarHair: 'MOHAWK',
+        avatarHairColor: 'RED',
+        avatarBeard: 'FULL',
+        avatarShirt: 'GREEN',
+      },
     });
 
     const after = await request(server()).get(`${base}/match`).set('Cookie', cookie).expect(200);
 
-    const changed = { skin: 'DARK', hair: 'MOHAWK', hairColor: 'RED' };
+    const changed = {
+      skin: 'DARK',
+      hair: 'MOHAWK',
+      hairColor: 'RED',
+      beard: 'FULL',
+      shirt: 'GREEN',
+    };
     expect(
       after.body.players.find(
         (p: { membershipId: string }) => p.membershipId === target.membershipId,

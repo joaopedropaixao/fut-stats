@@ -17,7 +17,6 @@ import {
   validateRoundTransition,
   type PastRound,
   type Player,
-  type PlayerAvatar,
   type RoundState,
   type RoundStatus,
   type RoundTeams,
@@ -40,7 +39,7 @@ import {
 import { AuditService } from '../audit/audit.service';
 import { RoundEventsService } from '../events/round-events.service';
 import type { GroupMembership } from '../auth/request';
-import { AVATAR_SELECT, toAvatar } from '../common/avatar';
+import { AVATAR_SELECT, toAvatar, type AvatarColumns } from '../common/avatar';
 import type { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { RankingService } from '../ranking/ranking.service';
@@ -58,17 +57,16 @@ const memberSelect = {
   ...AVATAR_SELECT,
   primaryPosition: true,
   isHiredGoalkeeper: true,
+  userId: true,
 } as const;
 
-interface MemberRow {
+interface MemberRow extends AvatarColumns {
   id: string;
   nickname: string;
   photoUrl: string | null;
-  avatarSkin: PlayerAvatar['skin'];
-  avatarHair: PlayerAvatar['hair'];
-  avatarHairColor: PlayerAvatar['hairColor'];
   primaryPosition: AttendanceMember['primaryPosition'];
   isHiredGoalkeeper: boolean;
+  userId: string | null;
 }
 
 interface TeamPlayerRow {
@@ -121,7 +119,12 @@ export class LineupsService {
     const visible = isAdmin || published;
 
     const rows = await this.teamPlayers(round.id);
-    const confirmed = await this.confirmedMembers(this.prisma, membership.groupId, round.id);
+    const confirmed = await this.confirmedMembers(
+      this.prisma,
+      membership.groupId,
+      round.id,
+      round.status,
+    );
     const confirmedIds = confirmed.map((m) => m.id);
     const state = toState(round.status, rows, confirmedIds);
 
@@ -137,10 +140,15 @@ export class LineupsService {
       };
     }
 
-    // Ranking entre ativos e escalados (um escalado que ficou inativo ainda aparece com posição).
+    // Ranking entre ativos, escalados e confirmados (quem ficou inativo depois do início ainda aparece com posição).
     const placedIds = new Set(rows.map((row) => row.membership.id));
     const ratings = await this.ranking.referenceRatings(membership.groupId);
-    const ranks = await this.ranks(this.prisma, membership.groupId, placedIds, ratings);
+    const ranks = await this.ranks(
+      this.prisma,
+      membership.groupId,
+      new Set([...placedIds, ...confirmedIds]),
+      ratings,
+    );
     const respondedAt = await this.respondedAt(round.id);
     const toMember = (m: MemberRow): AttendanceMember => ({
       membershipId: m.id,
@@ -149,6 +157,7 @@ export class LineupsService {
       avatar: toAvatar(m),
       primaryPosition: m.primaryPosition,
       isHiredGoalkeeper: m.isHiredGoalkeeper,
+      guest: m.userId === null,
       respondedAt: respondedAt.get(m.id) ?? null,
       rating: ratings.get(m.id)!,
       rank: ranks.get(m.id)!,
@@ -164,7 +173,7 @@ export class LineupsService {
       reserves: rows.filter((row) => row.team === key && row.isReserve).map(player),
     });
 
-    // Quem confirmou e segue ativo, em ordem de nome, fora dos times.
+    // Quem confirmou (e segue ativo, antes do jogo começar), em ordem de nome, fora dos times.
     const unassigned = confirmed.filter((m) => !placedIds.has(m.id)).map(toMember);
 
     const permissions: LineupPermissions = isAdmin
@@ -411,7 +420,8 @@ export class LineupsService {
         data: { status: to },
       });
       const rows = await this.teamPlayers(round.id, tx);
-      const confirmed = await this.confirmedMembers(tx, membership.groupId, round.id);
+      // A regra de presença é a do estado de onde a rodada sai (a transição só vale a partir de SCHEDULED/TEAMS_PUBLISHED).
+      const confirmed = await this.confirmedMembers(tx, membership.groupId, round.id, round.status);
       const [error] =
         count === 1
           ? validateRoundTransition(
@@ -458,10 +468,23 @@ export class LineupsService {
     return rows.sort((a, b) => rank(a) - rank(b));
   }
 
-  /** Quem confirmou presença nesta rodada e segue ativo no grupo. */
-  private confirmedMembers(db: Db, groupId: string, roundId: string): Promise<MemberRow[]> {
+  /**
+   * Quem confirmou presença nesta rodada. Na montagem (SCHEDULED e TEAMS_PUBLISHED) só conta quem segue ativo no
+   * grupo; de IN_PROGRESS em diante a escalação é fato e a presença vem só da Attendance, ativo ou não.
+   */
+  private confirmedMembers(
+    db: Db,
+    groupId: string,
+    roundId: string,
+    status: RoundStatus,
+  ): Promise<MemberRow[]> {
+    const assembling = status === 'SCHEDULED' || status === 'TEAMS_PUBLISHED';
     return db.membership.findMany({
-      where: { groupId, active: true, attendances: { some: { roundId, confirmed: true } } },
+      where: {
+        groupId,
+        ...(assembling ? { active: true } : {}),
+        attendances: { some: { roundId, confirmed: true } },
+      },
       select: memberSelect,
       orderBy: [{ nickname: 'asc' }, { createdAt: 'asc' }],
     });

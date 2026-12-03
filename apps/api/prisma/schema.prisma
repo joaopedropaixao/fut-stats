@@ -18,6 +18,12 @@ enum Role {
   PLAYER
 }
 
+/// Tipo do jogador no grupo. Igual a `PlayerType` do domain. Decide quem entra no ranking (ortogonal a `active`).
+enum PlayerType {
+  MONTHLY
+  CASUAL
+}
+
 /// Igual a `Position` do domain (formação 1-2-3-1).
 enum Position {
   GOALKEEPER
@@ -109,6 +115,35 @@ enum AvatarHairColor {
   GRAY
 }
 
+/// Barba do bonequinho (usa a cor do cabelo). Igual a `AvatarBeard` do domain.
+enum AvatarBeard {
+  NONE
+  MUSTACHE
+  GOATEE
+  MUSTACHE_GOATEE
+  FULL
+}
+
+/// Camiseta pessoal do bonequinho (só cores e padrões; a do time vence nas telas de time). Igual a `AvatarShirt`.
+enum AvatarShirt {
+  NEUTRAL
+  RED_BLACK_HOOPS
+  BLACK_WHITE_STRIPES
+  GREEN
+  WHITE
+  WHITE_RED_BLACK_BAND
+  BLACK_WHITE_SASH
+  GRENA_GREEN_WHITE
+  BLUE_BLACK_WHITE
+  RED
+  BLUE
+  YELLOW_GREEN
+  RED_WHITE_STRIPES
+  BLUE_WHITE_STRIPES
+  RED_BLUE_WHITE_HOOPS
+  GREEN_WHITE_STRIPES
+}
+
 /// Reação a uma resenha do Feed. Igual a `PostReaction` do domain (bola, bagre, OSS!, cartão amarelo, pipocou).
 enum PostReactionType {
   BALL
@@ -140,6 +175,8 @@ model Group {
   inviteCode          String   @unique @default(cuid())
   /// Prazo da votação, em horas contadas de quando o admin abriu (Round.votingOpenedAt).
   votingDeadlineHours Int      @default(24)
+  /// Interruptor do admin: avulsos aparecem no ranking, nos recordes e nos selos (padrão: não).
+  casualsInRanking    Boolean  @default(false)
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt
 
@@ -152,7 +189,10 @@ model Group {
 /// Um usuário dentro de um grupo: papel e dados de jogador daquele grupo.
 model Membership {
   id                 String          @id @default(cuid())
-  userId             String
+  /// Nulo = convidado (sem conta). O vínculo grava o `userId` aqui mesmo, sem copiar nem fundir linhas.
+  userId             String?
+  /// Código do link de vínculo do convidado (`/vincular/:code`); some quando usado ou ao desativar.
+  claimCode          String?         @unique
   groupId            String
   role               Role            @default(PLAYER)
   nickname           String
@@ -165,14 +205,18 @@ model Membership {
   isHiredGoalkeeper  Boolean         @default(false)
   /// Desativar em vez de apagar: o histórico de rodadas continua apontando para a membership.
   active             Boolean         @default(true)
+  /// Mensalista ou avulso. Quem já existia é mensalista (default); o convite cria avulso (feito no service).
+  playerType         PlayerType      @default(MONTHLY)
   /// Bonequinho pixel do jogador naquela pelada (o rosto dele no app). Padrão = `DEFAULT_AVATAR` do domain.
   avatarSkin         AvatarSkin      @default(TAN)
   avatarHair         AvatarHair      @default(SHORT)
   avatarHairColor    AvatarHairColor @default(BLACK)
+  avatarBeard        AvatarBeard     @default(NONE)
+  avatarShirt        AvatarShirt     @default(NEUTRAL)
   createdAt          DateTime        @default(now())
   updatedAt          DateTime        @updatedAt
 
-  user            User           @relation(fields: [userId], references: [id])
+  user            User?          @relation(fields: [userId], references: [id], onDelete: Restrict)
   group           Group          @relation(fields: [groupId], references: [id])
   attendances     Attendance[]
   teamPlayers     TeamPlayer[]

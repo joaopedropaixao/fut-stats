@@ -33,16 +33,31 @@ import {
 import type { GroupMembership } from '../auth/request';
 import { AVATAR_SELECT, toAvatar } from '../common/avatar';
 import { RoundEventsService } from '../events/round-events.service';
+import type { Prisma } from '../generated/prisma/client';
+import type { RoundStatus } from '../generated/prisma/enums';
 import { PrismaService } from '../prisma/prisma.service';
 import { RankingService } from '../ranking/ranking.service';
 import { VotingService } from '../voting/voting.service';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** Só conta quem confirmou e segue ativo no grupo. */
+/** A partir de IN_PROGRESS a escalação é fato: a presença vem só da Attendance, ativo ou não. */
+const STARTED_STATUSES: RoundStatus[] = ['IN_PROGRESS', 'POST_MATCH', 'VOTING', 'CLOSED'];
+
+/** Quem confirmou. Na montagem (SCHEDULED e TEAMS_PUBLISHED) só conta quem segue ativo no grupo. */
 const confirmedCount = {
   _count: {
-    select: { attendances: { where: { confirmed: true, membership: { active: true } } } },
+    select: {
+      attendances: {
+        where: {
+          confirmed: true,
+          OR: [
+            { membership: { active: true } },
+            { round: { status: { in: STARTED_STATUSES } } },
+          ] as Prisma.AttendanceWhereInput[],
+        },
+      },
+    },
   },
 } as const;
 
@@ -159,7 +174,10 @@ export class RoundsService {
     };
   }
 
-  /** A rodada com a lista de presença dos membros ativos: Vou, Não vou e quem não respondeu. */
+  /**
+   * A rodada com a lista de presença dos membros ativos: Vou, Não vou e quem não respondeu. Do início do jogo em
+   * diante, quem confirmou e foi desativado depois continua em "Vou".
+   */
   async detail(membership: GroupMembership, roundId: string): Promise<RoundDetail> {
     const round = await this.prisma.round.findFirst({
       where: { id: roundId, groupId: membership.groupId },
@@ -168,7 +186,15 @@ export class RoundsService {
     if (!round) throw new NotFoundException();
 
     const members = await this.prisma.membership.findMany({
-      where: { groupId: membership.groupId, active: true },
+      where: {
+        groupId: membership.groupId,
+        OR: [
+          { active: true },
+          ...(STARTED_STATUSES.includes(round.status)
+            ? [{ attendances: { some: { roundId, confirmed: true } } }]
+            : []),
+        ],
+      },
       select: {
         id: true,
         nickname: true,
@@ -176,6 +202,7 @@ export class RoundsService {
         ...AVATAR_SELECT,
         primaryPosition: true,
         isHiredGoalkeeper: true,
+        userId: true,
         attendances: { where: { roundId }, select: { confirmed: true, updatedAt: true } },
       },
       orderBy: [{ nickname: 'asc' }, { createdAt: 'asc' }],
@@ -186,13 +213,27 @@ export class RoundsService {
     // Ranking do grupo pela nota de referência (a que o seletor usa), entre os membros ativos
     const ratings = await this.ranking.referenceRatings(membership.groupId);
     const ranks = rankByRating(members.map((m) => ({ id: m.id, rating: ratings.get(m.id)! })));
-    for (const { id, attendances, avatarSkin, avatarHair, avatarHairColor, ...member } of members) {
+    for (const {
+      id,
+      attendances,
+      userId,
+      avatarSkin,
+      avatarHair,
+      avatarHairColor,
+      avatarBeard,
+      avatarShirt,
+      ...member
+    } of members) {
       const answer = attendances[0]?.confirmed ?? null;
+      const guest = userId === null;
+      // Convidado não responde (não tem conta): sem presença marcada, não entra em "não responderam".
+      if (guest && answer === null) continue;
       if (id === membership.id) myAttendance = answer;
       const item: AttendanceMember = {
         membershipId: id,
         ...member,
-        avatar: toAvatar({ avatarSkin, avatarHair, avatarHairColor }),
+        guest,
+        avatar: toAvatar({ avatarSkin, avatarHair, avatarHairColor, avatarBeard, avatarShirt }),
         respondedAt: attendances[0]?.updatedAt.toISOString() ?? null,
         rating: ratings.get(id)!,
         rank: ranks.get(id)!,

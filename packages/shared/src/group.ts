@@ -1,12 +1,20 @@
-import { DEFAULT_AVATAR, validateGroupName, validateNickname } from '@fut-stats/domain';
+import {
+  DEFAULT_AVATAR,
+  PLAYER_TYPES,
+  validateGroupName,
+  validateNickname,
+} from '@fut-stats/domain';
 import type {
+  AvatarBeard,
   AvatarHair,
   AvatarHairColor,
+  AvatarShirt,
   AvatarSkin,
   JoinGroupError,
   MemberAdminChangeError,
   PlayerAvatar,
   PlayerPositionsError,
+  PlayerType,
   TextFieldError,
 } from '@fut-stats/domain';
 import { z } from 'zod';
@@ -59,6 +67,34 @@ export const AVATAR_HAIR_COLOR_LABELS: Readonly<Record<AvatarHairColor, string>>
   GRAY: 'Grisalho',
 };
 
+export const AVATAR_BEARD_LABELS: Readonly<Record<AvatarBeard, string>> = {
+  NONE: 'Sem barba',
+  MUSTACHE: 'Bigode',
+  GOATEE: 'Cavanhaque',
+  MUSTACHE_GOATEE: 'Bigode e cavanhaque',
+  FULL: 'Barba cheia',
+};
+
+/** Camiseta pessoal: nomeada pela cor e pelo padrão, nunca pelo time. */
+export const AVATAR_SHIRT_LABELS: Readonly<Record<AvatarShirt, string>> = {
+  NEUTRAL: 'Lisa',
+  RED_BLACK_HOOPS: 'Listras deitadas vermelho e preto',
+  BLACK_WHITE_STRIPES: 'Listrada preto e branco',
+  GREEN: 'Verde',
+  WHITE: 'Branca',
+  WHITE_RED_BLACK_BAND: 'Branca com faixa vermelha e preta',
+  BLACK_WHITE_SASH: 'Preta com faixa diagonal branca',
+  GRENA_GREEN_WHITE: 'Listrada grená, verde e branco',
+  BLUE_BLACK_WHITE: 'Listrada azul, preto e branco',
+  RED: 'Vermelha',
+  BLUE: 'Azul',
+  YELLOW_GREEN: 'Amarela com gola verde',
+  RED_WHITE_STRIPES: 'Listrada vermelho e branco',
+  BLUE_WHITE_STRIPES: 'Listrada azul e branco',
+  RED_BLUE_WHITE_HOOPS: 'Tricolor vermelho, azul e branco',
+  GREEN_WHITE_STRIPES: 'Listrada verde e branco',
+};
+
 /** Por que a posição principal e as secundárias não combinam. */
 export const PLAYER_POSITIONS_ERROR_LABELS: Readonly<Record<PlayerPositionsError, string>> = {
   SECONDARY_IS_PRIMARY: 'A posição secundária não pode ser a principal',
@@ -71,6 +107,21 @@ export const PLAYER_POSITIONS_ERROR_LABELS: Readonly<Record<PlayerPositionsError
 /** Por que o admin não pode fazer essa mudança de papel ou de ativo. */
 export const MEMBER_ADMIN_CHANGE_ERROR_LABELS: Readonly<Record<MemberAdminChangeError, string>> = {
   SELF_CHANGE: 'Você não muda o próprio papel nem se desativa',
+};
+
+/** 409 `NOT_A_GUEST`: o link de vínculo só existe para convidado (membro sem conta). */
+export const NOT_A_GUEST_LABEL = 'Só convidado (sem conta) tem link de vínculo';
+
+/** 409 `ALREADY_MEMBER`: quem usa o link já joga nesta pelada, com histórico. */
+export const ALREADY_MEMBER_LABEL = 'Você já joga nesta pelada; fale com o admin';
+
+/** 409 `GUEST_TYPE_FIXED`: enquanto é convidado, o jogador é sempre Avulso. */
+export const GUEST_TYPE_FIXED_LABEL = 'Convidado é sempre Avulso; só muda o tipo depois do vínculo';
+
+/** Como o tipo do jogador aparece na tela. */
+export const PLAYER_TYPE_LABELS: Readonly<Record<PlayerType, string>> = {
+  MONTHLY: 'Mensalista',
+  CASUAL: 'Avulso',
 };
 
 /** 409 `NICKNAME_TAKEN`: outro membro ativo já usa o apelido (ignora maiúscula e acento). */
@@ -112,10 +163,19 @@ export const createGroupSchema = playerEntrySchema.extend({ name: groupNameSchem
 /** Corpo de POST /api/invites/:code/join. */
 export const joinGroupSchema = playerEntrySchema;
 
-/** Um grupo visto por um membro: dados do grupo, o papel dele ali e quantos membros ativos tem. */
+export const playerTypeSchema = z.enum(PLAYER_TYPES);
+
+/**
+ * Um grupo visto por um membro: dados do grupo, o papel dele ali e quantos membros ativos tem.
+ * `casualsInRanking`: os avulsos aparecem no ranking (interruptor do grupo; padrão desligado).
+ */
 export const groupResponseSchema = myGroupSchema.extend({
   memberCount: z.number().int(),
+  casualsInRanking: z.boolean(),
 });
+
+/** Corpo de PATCH /api/groups/:groupId (só o admin). */
+export const updateGroupSchema = z.object({ casualsInRanking: z.boolean() });
 
 /** Membro ativo, como a lista do grupo mostra. */
 export const memberSchema = z.object({
@@ -127,17 +187,26 @@ export const memberSchema = z.object({
   secondaryPositions: z.array(positionSchema),
   isHiredGoalkeeper: z.boolean(),
   avatar: avatarSchema,
+  /** Convidado: membro sem conta (`userId` nulo). Mostra o selo CONVIDADO; não vota, não recebe push. */
+  guest: z.boolean(),
 });
 
-/** Linha do Elenco (admin): o membro mais o que só o admin vê. */
+/**
+ * Linha do Elenco (admin): o membro mais o que só o admin vê. `initialRating` é o ponto de partida editável;
+ * `referenceRating` é a nota atual (a do ranking e do seletor: média das 5 últimas rodadas, a inicial completa
+ * as que faltam), só leitura, com 2 casas.
+ */
 export const rosterMemberSchema = memberSchema.extend({
   initialRating: ratingSchema,
+  referenceRating: z.number(),
   active: z.boolean(),
+  /** Mensalista ou avulso; o inativo guarda o tipo. */
+  playerType: playerTypeSchema,
 });
 
 /**
  * Corpo de PATCH /api/groups/:groupId/members/:membershipId: só o que muda.
- * Os 4 últimos campos são só do admin. As posições são validadas no service com o estado final
+ * Os 5 últimos campos são só do admin (`playerType` não passa por `validateMemberAdminChange`). As posições são validadas no service com o estado final
  * (o que veio + o que já estava), via `validatePlayerPositions`.
  */
 export const updateMemberSchema = z
@@ -150,9 +219,33 @@ export const updateMemberSchema = z
     isHiredGoalkeeper: z.boolean(),
     role: roleSchema,
     active: z.boolean(),
+    playerType: playerTypeSchema,
   })
   .partial()
   .refine((input) => Object.keys(input).length > 0, { message: 'Informe o que mudar' });
+
+/**
+ * Corpo de POST /api/groups/:groupId/rounds/:roundId/guests (admin): o mínimo para escalar o convidado.
+ * Nasce Avulso, ativo, com presença confirmada na rodada; responde 201 com o `RosterMember`.
+ */
+export const createGuestSchema = z.object({
+  nickname: nicknameSchema,
+  primaryPosition: positionSchema,
+  initialRating: ratingSchema,
+});
+
+/** Resposta de POST .../members/:membershipId/claim-link (admin): o código do link `/vincular/:code`. */
+export const guestClaimLinkSchema = z.object({ code: z.string() });
+
+/** Prévia do link de vínculo (logado): "Você é o Zé da Pelada X?". */
+export const guestClaimPreviewSchema = z.object({
+  groupName: z.string(),
+  nickname: z.string(),
+  primaryPosition: positionSchema,
+});
+
+/** Resposta de POST /api/guest-claims/:code: o grupo em que a conta passou a ser o jogador. */
+export const guestClaimResultSchema = z.object({ groupId: z.string() });
 
 /** Código do link de convite (só o admin vê). */
 export const inviteSchema = z.object({ code: z.string() });
@@ -165,9 +258,14 @@ export const invitePreviewSchema = z.object({
 
 export type CreateGroupInput = z.infer<typeof createGroupSchema>;
 export type JoinGroupInput = z.infer<typeof joinGroupSchema>;
+export type UpdateGroupInput = z.infer<typeof updateGroupSchema>;
 export type GroupResponse = z.infer<typeof groupResponseSchema>;
 export type Member = z.infer<typeof memberSchema>;
 export type RosterMember = z.infer<typeof rosterMemberSchema>;
 export type UpdateMemberInput = z.infer<typeof updateMemberSchema>;
+export type CreateGuestInput = z.infer<typeof createGuestSchema>;
+export type GuestClaimLink = z.infer<typeof guestClaimLinkSchema>;
+export type GuestClaimPreview = z.infer<typeof guestClaimPreviewSchema>;
+export type GuestClaimResult = z.infer<typeof guestClaimResultSchema>;
 export type Invite = z.infer<typeof inviteSchema>;
 export type InvitePreview = z.infer<typeof invitePreviewSchema>;

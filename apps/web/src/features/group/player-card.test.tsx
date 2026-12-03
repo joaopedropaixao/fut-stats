@@ -2,7 +2,13 @@ import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { PlayerCard } from './player-card';
 
-const avatar = { skin: 'TAN', hair: 'SHORT', hairColor: 'BLACK' } as const;
+const avatar = {
+  skin: 'TAN',
+  hair: 'SHORT',
+  hairColor: 'BLACK',
+  beard: 'NONE',
+  shirt: 'NEUTRAL',
+} as const;
 
 describe('PlayerCard (ouro e amarelo)', () => {
   it('admin líder: o ADMIN é neutro, sem amarelo, e o ouro fica para o líder', () => {
@@ -102,5 +108,50 @@ describe('PlayerCard (moldura da faixa: C7 a C9)', () => {
     expect(strip).toBeGreaterThan(html.indexOf('card-frame'));
     expect(html.slice(strip)).not.toContain('card-frame');
     expect(html.slice(strip)).toContain('text-gold');
+  });
+});
+
+describe('PlayerCard (selos: C10)', () => {
+  it('C10: quem lidera um recorde ganha o chip com o nome; sem selo, nada', () => {
+    const withBadge = renderToString(
+      <PlayerCard
+        nickname="Leleco"
+        avatar={avatar}
+        position="FORWARD"
+        isAdmin={false}
+        badges={['TOP_SCORER', 'TOP_GOALKEEPER']}
+      />,
+    );
+    expect(withBadge).toContain('Artilheiro');
+    expect(withBadge).toContain('Paredão');
+    const without = renderToString(
+      <PlayerCard nickname="Leleco" avatar={avatar} position="FORWARD" isAdmin={false} />,
+    );
+    expect(without).not.toContain('Artilheiro');
+  });
+});
+
+describe('PlayerCard (faixa do avulso fora do ranking)', () => {
+  const render = (ranking: { rank: number | null; average: number | null; inRanking?: boolean }) =>
+    renderToString(
+      <PlayerCard
+        nickname="Felipinho"
+        avatar={avatar}
+        position="WINGER"
+        isAdmin={false}
+        ranking={ranking}
+      />,
+    );
+
+  it('fora do ranking, a faixa diz Avulso e não Poucos jogos', () => {
+    const html = render({ rank: null, average: 8.5, inRanking: false });
+    expect(html).toContain('Avulso');
+    expect(html).not.toContain('Poucos jogos');
+  });
+
+  it('no ranking sem posição segue Poucos jogos', () => {
+    const html = render({ rank: null, average: 7, inRanking: true });
+    expect(html).toContain('Poucos jogos');
+    expect(html).not.toContain('Avulso');
   });
 });

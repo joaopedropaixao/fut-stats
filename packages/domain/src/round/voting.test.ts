@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  expectedVoters,
   isVotingOpen,
   shouldCloseVoting,
   votingCloseReason,
@@ -13,9 +14,47 @@ const hoursLater = (h: number) => new Date(openedAt.getTime() + h * 3_600_000);
 const voting = (overrides: Partial<VotingState> = {}): VotingState => ({
   openedAt,
   deadlineHours: 48,
-  playedIds: ['ana', 'bia', 'caio'],
+  voterIds: ['ana', 'bia', 'caio'],
   votedIds: [],
   ...overrides,
+});
+
+describe('expectedVoters', () => {
+  it('C10: conta quem jogou, está ativo e tem conta; convidado e desativado ficam de fora', () => {
+    expect(
+      expectedVoters([
+        { id: 'ana', active: true, hasAccount: true },
+        { id: 'ze-convidado', active: true, hasAccount: false },
+        { id: 'davi-inativo', active: false, hasAccount: true },
+        { id: 'bia', active: true, hasAccount: true },
+      ]),
+    ).toEqual(['ana', 'bia']);
+  });
+
+  it('só convidados e inativos: ninguém é esperado', () => {
+    expect(
+      expectedVoters([
+        { id: 'ze', active: true, hasAccount: false },
+        { id: 'davi', active: false, hasAccount: true },
+      ]),
+    ).toEqual([]);
+    expect(expectedVoters([])).toEqual([]);
+  });
+
+  it('C10: com os votantes esperados todos votados e o convidado sem voto, fecha ALL_VOTED', () => {
+    const voterIds = expectedVoters([
+      { id: 'ana', active: true, hasAccount: true },
+      { id: 'ze-convidado', active: true, hasAccount: false },
+    ]);
+    expect(
+      votingCloseReason(hoursLater(1), {
+        openedAt,
+        deadlineHours: 48,
+        voterIds,
+        votedIds: ['ana'],
+      }),
+    ).toBe('ALL_VOTED');
+  });
 });
 
 describe('votingDeadline', () => {
@@ -32,19 +71,19 @@ describe('votingDeadline', () => {
 
 describe('votingCloseReason', () => {
   it('C6: com todos os ativos votados e um jogador desativado sem voto fora da lista, fecha ALL_VOTED', () => {
-    // "davi" jogou, foi desativado e não votou: a API não o põe em `playedIds` (só os ativos contam)
+    // "davi" jogou, foi desativado e não votou: a API não o põe em `voterIds` (só os ativos contam)
     const activeIds = ['ana', 'bia', 'caio'];
     expect(
       votingCloseReason(
         hoursLater(1),
-        voting({ playedIds: activeIds, votedIds: ['caio', 'ana', 'bia'] }),
+        voting({ voterIds: activeIds, votedIds: ['caio', 'ana', 'bia'] }),
       ),
     ).toBe('ALL_VOTED');
     // Se ele estivesse na lista, seguraria a votação aberta
     expect(
       votingCloseReason(
         hoursLater(1),
-        voting({ playedIds: [...activeIds, 'davi'], votedIds: ['ana', 'bia', 'caio'] }),
+        voting({ voterIds: [...activeIds, 'davi'], votedIds: ['ana', 'bia', 'caio'] }),
       ),
     ).toBeNull();
   });
@@ -90,8 +129,8 @@ describe('votingCloseReason', () => {
   });
 
   it('sem ninguém que jogou, não fecha por "todos votaram" (só pelo prazo)', () => {
-    expect(votingCloseReason(hoursLater(1), voting({ playedIds: [] }))).toBeNull();
-    expect(votingCloseReason(hoursLater(48), voting({ playedIds: [] }))).toBe('DEADLINE_PASSED');
+    expect(votingCloseReason(hoursLater(1), voting({ voterIds: [] }))).toBeNull();
+    expect(votingCloseReason(hoursLater(48), voting({ voterIds: [] }))).toBe('DEADLINE_PASSED');
   });
 
   it('relógio antes da abertura não fecha', () => {

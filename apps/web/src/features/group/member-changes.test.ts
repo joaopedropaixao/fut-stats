@@ -10,6 +10,7 @@ const initial: MemberFormValues = {
   initialRating: 6,
   isHiredGoalkeeper: false,
   isAdmin: false,
+  playerType: 'MONTHLY',
 };
 
 const player = { adminFields: false, isMe: true };
@@ -26,7 +27,12 @@ describe('memberChanges', () => {
   });
 
   it('o bonequinho só vai se algum dos três mudou', () => {
-    const avatar = { ...DEFAULT_AVATAR, hairColor: 'RED' } as const;
+    const avatar = {
+      ...DEFAULT_AVATAR,
+      hairColor: 'RED',
+      beard: 'NONE',
+      shirt: 'NEUTRAL',
+    } as const;
     expect(memberChanges(initial, { ...initial, avatar }, player)).toEqual({ avatar });
   });
 
@@ -69,6 +75,24 @@ describe('memberChanges', () => {
     ).toEqual({
       role: 'PLAYER',
     });
+  });
+
+  it('o admin manda o tipo só quando muda; o jogador comum nunca manda', () => {
+    expect(memberChanges(initial, { ...initial }, admin)).toEqual({});
+    expect(memberChanges(initial, { ...initial, playerType: 'CASUAL' }, admin)).toEqual({
+      playerType: 'CASUAL',
+    });
+    expect(memberChanges(initial, { ...initial, playerType: 'CASUAL' }, player)).toEqual({});
+  });
+
+  it('o admin pode mudar o próprio tipo (só o papel é travado)', () => {
+    expect(
+      memberChanges(
+        initial,
+        { ...initial, playerType: 'CASUAL' },
+        { adminFields: true, isMe: true },
+      ),
+    ).toEqual({ playerType: 'CASUAL' });
   });
 
   it('o admin editando a si mesmo nunca manda o papel (SELF_CHANGE)', () => {

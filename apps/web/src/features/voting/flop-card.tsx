@@ -38,11 +38,8 @@ export function FlopCard({
             aria-hidden
             className="shrink-0 bg-flop/14 p-1.5 shadow-[inset_0_0_0_2px_var(--color-flop)]"
           >
-            <PixelBodyLarge
-              team={player.team === 'WHITE' ? 'white' : 'black'}
-              avatar={player.avatar}
-              scale={2}
-            />
+            {/* Carta de jogador: a camiseta pessoal (o time segue escrito ao lado) */}
+            <PixelBodyLarge team={null} avatar={player.avatar} scale={2} />
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <PixelText className="text-flop">Perna de pau</PixelText>

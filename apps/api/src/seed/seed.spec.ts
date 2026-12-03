@@ -3,6 +3,8 @@ import {
   AVATAR_HAIRS,
   AVATAR_SKINS,
   isPlayerAvatar,
+  AVATAR_BEARDS,
+  AVATAR_SHIRTS,
   POST_BODY_MAX_LENGTH,
   roundResults,
   tallyMatchEvents,
@@ -471,6 +473,55 @@ describe('seed de desenvolvimento', () => {
     SEED_TIMEOUT_MS,
   );
 
+  it(
+    'tipos de jogador: 3 avulsos (um deles com jogos e bons números), um inativo fora das rodadas e o resto mensalista',
+    async () => {
+      await seed(t.prisma, { scenario: 'encerrada', now: NOW });
+
+      const members = await t.prisma.membership.findMany({
+        where: { group: { slug: SEED_GROUP.slug } },
+        include: { teamPlayers: { where: { round: { status: 'CLOSED' } } } },
+      });
+      const nicknamesOf = (type: 'MONTHLY' | 'CASUAL') =>
+        members
+          .filter((m) => m.active && m.playerType === type)
+          .map((m) => m.nickname)
+          .sort();
+      expect(nicknamesOf('CASUAL')).toEqual(['Felipinho', 'Igão', 'Tavinho']);
+      expect(nicknamesOf('MONTHLY')).toHaveLength(18);
+      expect(members.find((m) => m.nickname === 'Carlão')).toMatchObject({
+        playerType: 'MONTHLY',
+        role: 'ADMIN',
+      });
+
+      const sumido = members.find((m) => !m.active)!;
+      expect(sumido).toMatchObject({ nickname: 'Sumido', playerType: 'MONTHLY' });
+      expect(sumido.teamPlayers).toHaveLength(0);
+      expect(members.filter((m) => !m.active)).toHaveLength(1);
+
+      // O avulso Felipinho tem jogos e nota alta: ele mostra que o avulso some do ranking.
+      const felipinho = members.find((m) => m.nickname === 'Felipinho')!;
+      expect(felipinho.teamPlayers.length).toBeGreaterThanOrEqual(5);
+      expect(felipinho.teamPlayers.some((p) => (p.roundScore ?? 0) >= 7)).toBe(true);
+
+      // Rodar de novo não desfaz tipo nem inativo.
+      await seed(t.prisma, { scenario: 'encerrada', now: NOW });
+      const again = await t.prisma.membership.findMany({
+        where: {
+          group: { slug: SEED_GROUP.slug },
+          OR: [{ playerType: 'CASUAL' }, { active: false }],
+        },
+      });
+      expect(again.map((m) => m.nickname).sort()).toEqual([
+        'Felipinho',
+        'Igão',
+        'Sumido',
+        'Tavinho',
+      ]);
+    },
+    SEED_TIMEOUT_MS,
+  );
+
   // Roda o seed completo 3 vezes: na CI passa dos 5 s padrão do Jest.
   it(
     'é idempotente e não mexe em outros grupos',
@@ -492,8 +543,9 @@ describe('seed de desenvolvimento', () => {
           select: { inviteCode: true },
         }),
       ).toEqual({ inviteCode: SEED_GROUP.inviteCode });
+      // 21 jogadores das rodadas + o inativo.
       expect(await t.prisma.membership.count({ where: { group: { slug: SEED_GROUP.slug } } })).toBe(
-        21,
+        22,
       );
     },
     SEED_TIMEOUT_MS,
@@ -507,7 +559,13 @@ describe('seed de desenvolvimento', () => {
           (await t.prisma.membership.findMany({ where: { group: { slug: SEED_GROUP.slug } } })).map(
             (m) => [
               m.nickname,
-              { skin: m.avatarSkin, hair: m.avatarHair, hairColor: m.avatarHairColor },
+              {
+                skin: m.avatarSkin,
+                hair: m.avatarHair,
+                hairColor: m.avatarHairColor,
+                beard: m.avatarBeard,
+                shirt: m.avatarShirt,
+              },
             ],
           ),
         );
@@ -528,6 +586,10 @@ describe('seed de desenvolvimento', () => {
       expect(new Set(all.map((a) => a.skin))).toEqual(new Set(AVATAR_SKINS));
       expect(new Set(all.map((a) => a.hair))).toEqual(new Set(AVATAR_HAIRS));
       expect(new Set(all.map((a) => a.hairColor))).toEqual(new Set(AVATAR_HAIR_COLORS));
+      expect(new Set(all.map((a) => a.beard))).toEqual(new Set(AVATAR_BEARDS));
+      expect(new Set(all.map((a) => a.shirt))).toEqual(new Set(AVATAR_SHIRTS));
+      // careca de barba (a cor do cabelo vale para a barba)
+      expect(all.some((a) => a.hair === 'BALD' && a.beard !== 'NONE')).toBe(true);
     },
     SEED_TIMEOUT_MS,
   );
@@ -600,7 +662,7 @@ describe('seed de desenvolvimento', () => {
       for (const round of [rounds[0]!, rounds.at(-1)!]) {
         const response = await request(t.app.getHttpServer())
           .get(`/api/groups/${admin.groupId}/rounds/${round.id}/log`)
-          .set('Cookie', loginAs(t, admin.userId));
+          .set('Cookie', loginAs(t, admin.userId!));
         expect(response.status).toBe(200);
         expect(response.body).toEqual([]);
       }

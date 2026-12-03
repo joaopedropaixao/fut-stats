@@ -14,8 +14,20 @@ import request from 'supertest';
 import { addMember, createGroup, createUser, loginAs } from '../test/auth';
 import { createTestApp, resetDatabase, type TestApp } from '../test/test-app';
 
-const ROSE: PlayerAvatar = { skin: 'DARK', hair: 'AFRO', hairColor: 'RED' };
-const BLOND: PlayerAvatar = { skin: 'LIGHT', hair: 'MOHAWK', hairColor: 'BLOND' };
+const ROSE: PlayerAvatar = {
+  skin: 'DARK',
+  hair: 'AFRO',
+  hairColor: 'RED',
+  beard: 'FULL',
+  shirt: 'RED_BLACK_HOOPS',
+};
+const BLOND: PlayerAvatar = {
+  skin: 'LIGHT',
+  hair: 'MOHAWK',
+  hairColor: 'BLOND',
+  beard: 'NONE',
+  shirt: 'NEUTRAL',
+};
 
 describe('perfil do jogador e elenco', () => {
   let t: TestApp;
@@ -134,6 +146,8 @@ describe('perfil do jogador e elenco', () => {
         skin: row.avatarSkin,
         hair: row.avatarHair,
         hairColor: row.avatarHairColor,
+        beard: row.avatarBeard,
+        shirt: row.avatarShirt,
       }).toEqual(DEFAULT_AVATAR);
       const me = await request(server()).get('/api/me').set('Cookie', as(user.id)).expect(200);
       expect(me.body.groups[0]).toMatchObject({ nickname: 'Novato', avatar: DEFAULT_AVATAR });
@@ -255,6 +269,7 @@ describe('perfil do jogador e elenco', () => {
         primaryPosition: 'FORWARD',
         secondaryPositions: ['WINGER', 'MIDFIELDER'],
         isHiredGoalkeeper: false,
+        guest: false,
         avatar: ROSE,
       });
       // jogador comum não recebe o que é do admin
@@ -790,7 +805,13 @@ describe('perfil do jogador e elenco', () => {
       const { group, ze, beto } = await setup();
       await t.prisma.membership.update({
         where: { id: beto.membership.id },
-        data: { avatarSkin: 'DARK', avatarHair: 'AFRO', avatarHairColor: 'RED' },
+        data: {
+          avatarSkin: 'DARK',
+          avatarHair: 'AFRO',
+          avatarHairColor: 'RED',
+          avatarBeard: 'FULL',
+          avatarShirt: 'RED_BLACK_HOOPS',
+        },
       });
 
       const res = await request(server())

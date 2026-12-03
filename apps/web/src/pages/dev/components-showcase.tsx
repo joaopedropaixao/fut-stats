@@ -4,6 +4,7 @@ import { Avatar, AvatarMore } from '../../components/ui/avatar';
 import { Badge } from '../../components/ui/badge';
 import { Button, IconButton } from '../../components/ui/button';
 import { PixelDigits } from '../../components/ui/pixel-digits';
+import { PixelBodyLarge } from '../../components/ui/pixel-body-large';
 import { PixelFace } from '../../components/ui/pixel-face';
 import { PlayerSprite } from '../../components/ui/pixel-sprite';
 import { PixelText } from '../../components/ui/pixel-text';
@@ -13,16 +14,34 @@ import { Switch } from '../../components/ui/switch';
 import { TabBarPreview } from '../../components/ui/tab-bar';
 import { TextField } from '../../components/ui/text-field';
 import { TABS } from '../../app/tabs';
-import { AVATAR_HAIRS, AVATAR_HAIR_COLORS, AVATAR_SKINS } from '../../lib/avatar';
+import {
+  AVATAR_BEARDS,
+  AVATAR_HAIRS,
+  AVATAR_HAIR_COLORS,
+  AVATAR_SHIRTS,
+  AVATAR_SKINS,
+  DEFAULT_AVATAR,
+} from '../../lib/avatar';
 import { useBackground } from '../../lib/theme';
 
 /** O elenco da folha, com um bonequinho cada. */
 const SAMPLE = {
-  ronaldinho: { skin: 'BROWN', hair: 'CURLY', hairColor: 'BLACK' },
-  zagueirao: { skin: 'DARK', hair: 'AFRO', hairColor: 'BLACK' },
-  marcao: { skin: 'LIGHT', hair: 'SHORT', hairColor: 'BLOND' },
-  diogo: { skin: 'TAN', hair: 'MOHAWK', hairColor: 'RED' },
+  ronaldinho: { skin: 'BROWN', hair: 'CURLY', hairColor: 'BLACK', beard: 'NONE', shirt: 'NEUTRAL' },
+  zagueirao: { skin: 'DARK', hair: 'AFRO', hairColor: 'BLACK', beard: 'NONE', shirt: 'NEUTRAL' },
+  marcao: { skin: 'LIGHT', hair: 'SHORT', hairColor: 'BLOND', beard: 'NONE', shirt: 'NEUTRAL' },
+  diogo: { skin: 'TAN', hair: 'MOHAWK', hairColor: 'RED', beard: 'NONE', shirt: 'NEUTRAL' },
 } as const satisfies Record<string, PlayerAvatar>;
+
+/** Combinações de pele e cabelo para ver a barba em cada fundo (inclusive careca e pele escura com barba preta). */
+const BEARD_COMBOS: Partial<PlayerAvatar>[] = [
+  { skin: 'LIGHT', hair: 'BALD', hairColor: 'BROWN' },
+  { skin: 'FAIR', hair: 'SHORT', hairColor: 'BLOND' },
+  { skin: 'TAN', hair: 'CURLY', hairColor: 'BLACK' },
+  { skin: 'BROWN', hair: 'LONG', hairColor: 'RED' },
+  { skin: 'DARK', hair: 'AFRO', hairColor: 'BLACK' },
+  { skin: 'DARK', hair: 'BALD', hairColor: 'BLACK' },
+  { skin: 'DARK', hair: 'MOHAWK', hairColor: 'GRAY' },
+];
 
 /**
  * Vitrine dos componentes de base, na mesma ordem e com o mesmo elenco da folha
@@ -209,7 +228,7 @@ export function ComponentsShowcasePage() {
             <div key={hair} className="flex flex-wrap items-end gap-2">
               {AVATAR_SKINS.map((skin, i) => {
                 const hairColor = AVATAR_HAIR_COLORS[i]!;
-                const avatar: PlayerAvatar = { skin, hair, hairColor };
+                const avatar: PlayerAvatar = { ...DEFAULT_AVATAR, skin, hair, hairColor };
                 return (
                   <span key={skin} className="flex items-end gap-1">
                     <Avatar
@@ -231,11 +250,45 @@ export function ComponentsShowcasePage() {
               AVATAR_SKINS.map((skin) => (
                 <PixelFace
                   key={`${hairColor}${skin}`}
-                  avatar={{ skin, hair: 'SHORT', hairColor }}
+                  avatar={{ ...DEFAULT_AVATAR, skin, hair: 'SHORT', hairColor }}
                   scale={2}
                 />
               )),
             )}
+          </div>
+        </div>
+      </Section>
+
+      <Section
+        title="Barbas e camisetas"
+        lede="Cinco barbas (na cor do cabelo) e dezesseis camisetas pessoais: rosto, corpo 8 x 12 e corpo grande. Com time, a camisa do time vence."
+      >
+        <div className="flex flex-col gap-3">
+          {AVATAR_BEARDS.map((beard) => (
+            <div key={beard} className="flex flex-wrap items-end gap-3">
+              {BEARD_COMBOS.map((combo, i) => {
+                const avatar: PlayerAvatar = { ...DEFAULT_AVATAR, ...combo, beard };
+                return (
+                  <span key={i} className="flex items-end gap-1">
+                    <PixelFace avatar={avatar} scale={3} />
+                    <PlayerSprite team={null} avatar={avatar} scale={3} />
+                    <PixelBodyLarge team={null} avatar={avatar} scale={3} />
+                  </span>
+                );
+              })}
+            </div>
+          ))}
+          <div className="flex flex-wrap items-end gap-3">
+            {AVATAR_SHIRTS.map((shirt) => {
+              const avatar: PlayerAvatar = { ...DEFAULT_AVATAR, shirt };
+              return (
+                <span key={shirt} className="flex items-end gap-1">
+                  <PixelFace avatar={avatar} scale={3} />
+                  <PlayerSprite team={null} avatar={avatar} scale={3} />
+                  <PixelBodyLarge team={null} avatar={avatar} scale={3} />
+                </span>
+              );
+            })}
           </div>
         </div>
       </Section>

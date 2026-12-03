@@ -177,6 +177,7 @@ function Loaded({
       {(view.permissions.close || (view.pending?.length ?? 0) > 0) && (
         <AdminBlock
           pending={view.pending}
+          progress={view.progress}
           canClose={view.permissions.close}
           onClose={() => void closeVoting()}
           closing={actions.close.isPending}

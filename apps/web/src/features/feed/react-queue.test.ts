@@ -6,7 +6,7 @@ import { postsKey, reactOptions } from './queries';
 const author = {
   membershipId: 'm1',
   nickname: 'Ana',
-  avatar: { skin: 'TAN', hair: 'SHORT', hairColor: 'BLACK' },
+  avatar: { skin: 'TAN', hair: 'SHORT', hairColor: 'BLACK', beard: 'NONE', shirt: 'NEUTRAL' },
   role: 'PLAYER',
 };
 

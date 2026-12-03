@@ -1,4 +1,6 @@
 import {
+  PLAYER_TYPE_LABELS,
+  playerTypeSchema,
   updateMemberSchema,
   type Member,
   type RosterMember,
@@ -8,10 +10,12 @@ import { useRef, useState, type FormEvent } from 'react';
 import { useBlocker } from 'react-router';
 import { Button } from '../../components/ui/button';
 import { PixelText } from '../../components/ui/pixel-text';
+import { Segmented } from '../../components/ui/segmented';
 import { Sheet } from '../../components/ui/sheet';
 import { Switch } from '../../components/ui/switch';
 import { TextField } from '../../components/ui/text-field';
 import { apiErrorMessage } from '../../lib/api';
+import { formatRating } from '../../lib/rating-format';
 import { AvatarBuilder } from './avatar-builder';
 import { FieldErrorNotice } from './field-error-notice';
 import { nicknameErrorFromIssues } from './field-errors';
@@ -44,8 +48,14 @@ function initialValues(member: Member | RosterMember): MemberFormValues {
     initialRating: 'initialRating' in member ? member.initialRating : 6,
     isHiredGoalkeeper: member.isHiredGoalkeeper,
     isAdmin: member.role === 'ADMIN',
+    playerType: 'playerType' in member ? member.playerType : 'MONTHLY',
   };
 }
+
+const PLAYER_TYPE_OPTIONS = playerTypeSchema.options.map((value) => ({
+  value,
+  label: PLAYER_TYPE_LABELS[value],
+}));
 
 /**
  * O formulário de perfil: apelido, bonequinho, posição principal e secundárias (até 2). No Elenco ganha o bloco
@@ -53,6 +63,8 @@ function initialValues(member: Member | RosterMember): MemberFormValues {
  * Os erros vêm da API com o texto do shared (apelido em uso aparece no campo do apelido).
  */
 export function MemberForm({ groupId, member, adminFields, isMe, onSaved }: MemberFormProps) {
+  // Convidado (sem conta): o tipo é sempre Avulso e ele nunca é admin; esses dois controles não aparecem
+  const guest = member.guest;
   const [initial] = useState(() => initialValues(member));
   const [values, setValues] = useState<MemberFormValues>(initial);
   const [nicknameError, setNicknameError] = useState<string>();
@@ -151,11 +163,28 @@ export function MemberForm({ groupId, member, adminFields, isMe, onSaved }: Memb
             <h2 id="so-admin">
               <PixelText>Só o admin</PixelText>
             </h2>
+            {!guest && (
+              <Segmented
+                label="Tipo de jogador"
+                options={PLAYER_TYPE_OPTIONS}
+                value={values.playerType}
+                onChange={(playerType) => patch({ playerType })}
+                className="grid grid-cols-1 min-[360px]:grid-cols-2"
+              />
+            )}
             <RatingStepper
-              label="Nota inicial"
+              label="Nota inicial (ponto de partida)"
               value={values.initialRating}
               onChange={(initialRating) => patch({ initialRating })}
             />
+            <div className="flex flex-col gap-2">
+              {'referenceRating' in member && (
+                <PixelText>{`Nota atual ${formatRating(member.referenceRating)}`}</PixelText>
+              )}
+              <p className="text-sm text-text-muted">
+                A nota atual vem da média das 5 últimas rodadas; esta completa as que faltam.
+              </p>
+            </div>
             <div className="flex flex-col shadow-[inset_0_2px_0_0_var(--color-border)]">
               <Switch
                 label="Goleiro contratado"
@@ -163,14 +192,16 @@ export function MemberForm({ groupId, member, adminFields, isMe, onSaved }: Memb
                 onCheckedChange={(isHiredGoalkeeper) => patch({ isHiredGoalkeeper })}
                 className="px-0"
               />
-              <Switch
-                label="Admin"
-                checked={values.isAdmin}
-                disabled={isMe}
-                hint={isMe ? 'Você não muda o próprio papel' : undefined}
-                onCheckedChange={(isAdmin) => patch({ isAdmin })}
-                className="px-0 shadow-[inset_0_2px_0_0_var(--color-border)]"
-              />
+              {!guest && (
+                <Switch
+                  label="Admin"
+                  checked={values.isAdmin}
+                  disabled={isMe}
+                  hint={isMe ? 'Você não muda o próprio papel' : undefined}
+                  onCheckedChange={(isAdmin) => patch({ isAdmin })}
+                  className="px-0 shadow-[inset_0_2px_0_0_var(--color-border)]"
+                />
+              )}
             </div>
           </section>
         )}

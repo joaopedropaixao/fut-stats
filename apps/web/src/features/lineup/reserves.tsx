@@ -4,6 +4,7 @@ import { Icon } from '../../components/ui/icons';
 import { PixelText } from '../../components/ui/pixel-text';
 import { cn } from '../../lib/cn';
 import { RESERVE_BOXES, type LineupMember, type TeamKey } from './lineup-draft';
+import { GuestTag } from '../guests/guest-tag';
 import { NoPresence } from './no-presence';
 import { YOU_RING, YouTag } from './you-tag';
 
@@ -25,7 +26,7 @@ export function Reserves({ team, reserves, members, pickedId = null, onBox, meId
   if (boxes === 0) return null;
   return (
     <section aria-label={`Reservas do ${TEAM_LABELS[team]}`} className="flex flex-col gap-2">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <PixelText as="h2">{`Reservas do ${TEAM_LABELS[team]}`}</PixelText>
         {onBox && (
           <PixelText className="text-text-muted">{`${reserves.length} de ${RESERVE_BOXES}`}</PixelText>
@@ -51,6 +52,7 @@ export function Reserves({ team, reserves, members, pickedId = null, onBox, meId
               <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
                 <PixelText>{member.nickname}</PixelText>
                 {me && <YouTag />}
+                {member.guest && <GuestTag />}
                 {!member.confirmed && <NoPresence />}
               </span>
             </>
