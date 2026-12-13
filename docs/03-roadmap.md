@@ -81,7 +81,7 @@ Cada release leva tag e release no GitHub. Ordem:
    cima (o model virou `AuditLog` e passou a cobrir as escritas do feed).
 3. ✅ **`jogo-ao-vivo`** (Par), ✅ **`pwa-e-push`** (Par) e ✅ **`producao`** (Back), que coloca a `main` no
    ar no domínio próprio (`futstats-app.com.br`).
-4. **Lançar para a pelada** (em andamento): primeiro os admins testam e dão feedback (semana de 18 nov 2026),
+4. ✅ **Lançar para a pelada** (feito: pelada de 22 nov 2026, com duas rodadas de feedback em 24 e 30 nov): primeiro os admins testam e dão feedback (semana de 18 nov 2026),
    depois os jogadores, na pelada de 22 nov 2026 (o dono manda o link e o texto de `docs/lancamento.md`). Coletar
    feedback em 2–3 rodadas. O `docs/lancamento.md` explica como instalar o app
    no Android e no **iPhone** (no Safari: Compartilhar → Adicionar à Tela de Início; sem instalar, o iPhone não
@@ -100,7 +100,7 @@ Cada release leva tag e release no GitHub. Ordem:
      O "Sem presença" dos dois inativos que jogaram foi corrigido na `v1.2.0`.
    - **Samsung Internet no modo escuro:** a `<meta name="color-scheme">` da `v1.1.0` é uma tentativa; só o jogador do
      Samsung A26 confirma, abrindo o app com o celular em modo escuro. Sem correção, o contorno é desligar o modo escuro
-     do navegador para o site (`docs/lancamento.md`).
+     do navegador para o site (`docs/lancamento.md`). Deixado de lado por ora (dono, 12 dez 2026).
    - **Staging x banco de produção:** o staging do Render chegou a apontar para o branch `prod` do Neon (19 nov 2026).
      O dono o moveu para o `dev`. Falta confirmar o host `Datasource` no log do deploy do staging e limpar no `prod` os
      grupos de teste criados por ele (jogador nunca é apagado: desativar, ou o procedimento manual de
@@ -240,7 +240,7 @@ duas vagas: **F + um item com migration** (#22, A4 ou E2). Dois itens com migrat
   já pede para mexer nos times). O dono aprovou assim por enquanto; ajustar se a usabilidade pedir.
 
 **Em aberto depois do release da `v1.2.0`:**
-- [ ] Ajustar no Elenco quem é **Avulso** (todos os membros antigos viraram Mensalista na migration). Quem hoje está Inativo
+- [x] Ajustar no Elenco quem é **Avulso** (todos os membros antigos viraram Mensalista na migration). Quem hoje está Inativo
   e for reativado sem trocar o tipo **entra no ranking**.
 - [ ] **Despertador atrasado:** o cron pede de 30 em 30 minutos, mas em 8 a 12 dez 2026 o GitHub disparou só 2 a 3 vezes
   por dia. A votação pode fechar bem depois do prazo se ninguém abrir o app. Pesa também no desenho da fatia 22 (abertura
@@ -322,7 +322,7 @@ Roda **em paralelo** com a Fase 0 e o backend da Fase 1. **Bloqueia apenas a imp
 - [x] Cards de alerta (times publicados, votação aberta) (votação aberta e resultado já no início, pela `votacao` e o `pacote-do-craque`; o resto vem no `feed`)
 - [x] PWA instalável + Web Push
 - [x] Produção (`main`), Sentry, backup do banco
-- [ ] **Lançar para a pelada**, coletar feedback em 2–3 rodadas
+- [x] **Lançar para a pelada**, coletar feedback em 2–3 rodadas
 
 ## Fase 5: Cartola (v1.1)
 - [ ] Preços iniciais a partir das notas acumuladas
