@@ -8,14 +8,14 @@ R8) feito e conferido, sem erro novo no Sentry. O app de produção fica em **`h
 
 ## 1. Antes de chamar o grupo (você, o admin)
 
-- [ ] Entrar em `https://futstats-app.com.br` com **Entrar com Google** e **Criar pelada** (nome, o seu apelido, a sua posição).
-- [ ] Abrir **Perfil → Elenco** e **conferir os jogadores** (toque num jogador para editar): apelido, posição e a **nota inicial** de cada um (a nota inicial
+- [x] Entrar em `https://futstats-app.com.br` com **Entrar com Google** e **Criar pelada** (nome, o seu apelido, a sua posição).
+- [x] Abrir **Perfil → Elenco** e **conferir os jogadores** (toque num jogador para editar): apelido, posição e a **nota inicial** de cada um (a nota inicial
       pesa na hora de montar os times equilibrados; ajuste antes da primeira rodada).
-- [ ] Pegar o **link de convite** no **Perfil**, no card de convite do admin (teclas **Copiar link**, **Mandar no WhatsApp** e
+- [x] Pegar o **link de convite** no **Perfil**, no card de convite do admin (teclas **Copiar link**, **Mandar no WhatsApp** e
       **Gerar novo link**), e testar abrindo numa aba anônima: aparece o nome da pelada.
-- [ ] Instalar o app **no seu celular** e ligar o interruptor **Avisos neste celular** (passos abaixo), para ver como o grupo vai ver.
-- [ ] Marcar a **primeira rodada** (tecla **Criar rodada**: dia, hora e local).
-- [ ] Abrir o Sentry e confirmar que não há erro novo.
+- [x] Instalar o app **no seu celular** e ligar o interruptor **Avisos neste celular** (passos abaixo), para ver como o grupo vai ver.
+- [x] Marcar a **primeira rodada** (tecla **Criar rodada**: dia, hora e local).
+- [x] Abrir o Sentry e confirmar que não há erro novo.
 
 ## 2. Texto pronto para o WhatsApp
 
