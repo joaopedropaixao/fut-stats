@@ -59,13 +59,14 @@ abaixo).
 | 24 ✅ | `bonecos-v1-2` | Par | — | **v1.2 gorda, item E1.** Barba/bigode (5) e camiseta (16, cores clássicas dos times brasileiros, sem escudo) no bonequinho, escolhidas no editor do Perfil; camiseta pessoal só onde o boneco não tem time (nas telas Branco x Preto vence a do time). Migration aditiva em `Membership`. Spec: `docs/specs/bonecos-v1-2.md` |
 
 ### Próximas prioridades (21 nov 2026)
-Entregues até aqui: as fatias 0 a 17, em <https://futstats-app.com.br>. Releases na `main`:
+Entregues até aqui: as fatias 0 a 21, 23 e 24, em <https://futstats-app.com.br>. Releases na `main`:
 
 | Release | Quando | O que levou |
 |---|---|---|
 | `v1.0.0` | 18 nov 2026 (PR #80) | A v1: o dono entrou, instalou o app no celular e criou a pelada |
 | `v1.0.1` | 19 nov 2026 (PR #83) | Workflow "Preparar homologação" (precisa estar na branch padrão) e a reserva de admin |
 | `v1.1.0` | 21 nov 2026 (PR #87) | A fatia 17 `ajustes-feedback`, o backup no PostgreSQL 18 (#85) e as variáveis do Sentry no cache do build (#84). Sem migration |
+| `v1.2.0` | 2 dez 2026 (PR #102) | O pacote `v1.2` abaixo (#92 a #99): correções do feedback, Recordes, Mensalistas e Avulsos, convidados e bonecos. Três migrations aditivas |
 
 O roteiro do dono (`docs/deploy.md`) está completo: o backup diário (R7b) e o despertador (R7c) rodam na `main`.
 **Release com a proteção das branches atual:** a `develop` e a `main` exigem PR, o check `ci` e a branch em dia. Antes do
@@ -80,7 +81,7 @@ Cada release leva tag e release no GitHub. Ordem:
    cima (o model virou `AuditLog` e passou a cobrir as escritas do feed).
 3. ✅ **`jogo-ao-vivo`** (Par), ✅ **`pwa-e-push`** (Par) e ✅ **`producao`** (Back), que coloca a `main` no
    ar no domínio próprio (`futstats-app.com.br`).
-4. **Lançar para a pelada** (em andamento): primeiro os admins testam e dão feedback (semana de 18 nov 2026),
+4. ✅ **Lançar para a pelada** (feito: pelada de 22 nov 2026, com duas rodadas de feedback em 24 e 30 nov): primeiro os admins testam e dão feedback (semana de 18 nov 2026),
    depois os jogadores, na pelada de 22 nov 2026 (o dono manda o link e o texto de `docs/lancamento.md`). Coletar
    feedback em 2–3 rodadas. O `docs/lancamento.md` explica como instalar o app
    no Android e no **iPhone** (no Safari: Compartilhar → Adicionar à Tela de Início; sem instalar, o iPhone não
@@ -96,10 +97,10 @@ Cada release leva tag e release no GitHub. Ordem:
      outro goleiro foi para o time em que jogou de verdade e a votação, encerrada sem querer por um admin com poucos
      votos, foi **reaberta** até 1 dez 2026, 12:00. Bloco `DO` único com ensaio (`dry_run`), testado antes num banco
      local; procedimento em `docs/operacao/registro.md` ("Corrigir uma rodada à mão"). O dono avisou o grupo no WhatsApp.
-     Contorno do "Sem presença" (ver v1.2): reativar à mão, no Elenco, os dois inativos que jogaram.
+     O "Sem presença" dos dois inativos que jogaram foi corrigido na `v1.2.0`.
    - **Samsung Internet no modo escuro:** a `<meta name="color-scheme">` da `v1.1.0` é uma tentativa; só o jogador do
      Samsung A26 confirma, abrindo o app com o celular em modo escuro. Sem correção, o contorno é desligar o modo escuro
-     do navegador para o site (`docs/lancamento.md`).
+     do navegador para o site (`docs/lancamento.md`). Deixado de lado por ora (dono, 12 dez 2026).
    - **Staging x banco de produção:** o staging do Render chegou a apontar para o branch `prod` do Neon (19 nov 2026).
      O dono o moveu para o `dev`. Falta confirmar o host `Datasource` no log do deploy do staging e limpar no `prod` os
      grupos de teste criados por ele (jogador nunca é apagado: desativar, ou o procedimento manual de
@@ -113,15 +114,14 @@ Cada release leva tag e release no GitHub. Ordem:
    (Fase 5) e pagamentos (Fase 6). Cada um vira fatia com spec, e releases pequenos agrupam o que o dono quiser levar.
 
 ### Pacote `v1.2` ("gorda": um release só, decisão do dono em 30 nov 2026)
-Acabou a divisão `v1.2`/`v1.3`: tudo o que está abaixo é **uma v1.2 só, grande**. Fica na `develop` (staging) e só vai para a
-`main` quando o dono mandar. Cada item grande vira fatia, com spec e perguntas ao dono antes de construir. Origem: o feedback
+Acabou a divisão `v1.2`/`v1.3`: virou **uma v1.2 só, grande**, **publicada em produção em 2 dez 2026 (`v1.2.0`)**. O que não
+entrou segue abaixo, sem marcar, como próximos itens. Cada item grande vira fatia, com spec e perguntas ao dono antes de construir. Origem: o feedback
 das primeiras peladas (24 nov e 30 nov 2026), mais as ideias do dono e dos jogadores de 30 nov 2026.
 
-**Já entregue (fatia 18 `pacote-v1-2`, #92, na `develop`):**
+**Já entregue (fatia 18 `pacote-v1-2`, #92):**
 - [x] **Rolagem horizontal em 320 px** na contagem "BRANCO 0 DE 7 · 0 DE 7 PRETO" (`lineup-status.tsx`): a contagem quebra em
   duas linhas quando não cabe (também em 360 px).
-- [x] **Histórico não depende de "ativo"** (bug): a partir de `IN_PROGRESS` a presença vem só da `Attendance`. Contorno até o
-  release chegar à `main`: o dono reativa os dois inativos que jogaram.
+- [x] **Histórico não depende de "ativo"** (bug): a partir de `IN_PROGRESS` a presença vem só da `Attendance`.
 - [x] **"Encerrar votação?" avisa quantos votaram:** "Só X de Y votaram. Encerrar mesmo assim?" (incidente de 29 nov 2026).
 
 **Descartado:**
@@ -208,14 +208,14 @@ o gol, quem fez a assistência e mexe no placar. Hoje o jogador lança os própr
 todos. Perguntas: quem pode lançar e para quem; quem mexe no placar; como corrigir; como fica o registro de auditoria. Aproveita
 o canal SSE da `jogo-ao-vivo`, para todo mundo ver na hora. Alimenta o **D**.
 
-#### Estado e próximos passos (3 dez 2026)
+#### Estado e próximos passos (12 dez 2026)
 Limite de **duas equipes ao mesmo tempo** (o plano de uso do dono é apertado: já bateu o teto duas vezes) e **um dono do
-`schema.prisma` por vez**. Tudo abaixo está na `develop` (staging); a `main` e a produção seguem na `v1.1.0`.
+`schema.prisma` por vez**. A `v1.2.0` está em produção; `main` e `develop` estão com o mesmo conteúdo.
 
-**Entregue na `develop`:** fatia 18 (#92), onda 1 (#94 `ajustes-v1-2`, #95 `recordistas`), a parte 1 da onda 2 (#96
+**Entregue na `v1.2.0`:** fatia 18 (#92), onda 1 (#94 `ajustes-v1-2`, #95 `recordistas`), a parte 1 da onda 2 (#96
 `tipos-de-jogador`, migration `20261130230732_tipos_de_jogador`), os bonecos com barba e camiseta (#98 `bonecos-v1-2`, migration
 `20261202213938_avatar_barba_camiseta`) e os convidados (#99 `convidados`, migration `20261202223000_convidados`: `userId` opcional e
-`claimCode`). Três migrations aditivas esperam o release; a dos convidados fica depois da dos bonecos na ordem do histórico.
+`claimCode`). As três migrations são aditivas e foram aplicadas no deploy.
 
 **Candidatos à próxima implementação** (o dono escolhe; a ordem abaixo é a recomendação do orquestrador):
 
@@ -239,13 +239,12 @@ duas vagas: **F + um item com migration** (#22, A4 ou E2). Dois itens com migrat
 - **Convidados:** com os times publicados, o convidado entra confirmado, mas o admin precisa despublicar para escalá-lo (como o app
   já pede para mexer nos times). O dono aprovou assim por enquanto; ajustar se a usabilidade pedir.
 
-**Antes do release da `v1.2` para a `main` (checklist do orquestrador, com o ok do dono):**
-- A migration `tipos_de_jogador` é aditiva: **todos os membros atuais viram Mensalista** e o ranking não muda. Depois do deploy, o
-  dono ajusta no Elenco quem é **Avulso** (quem joga de vez em quando). Quem hoje está Inativo e for reativado sem trocar o tipo
-  **entra no ranking**.
-- Backup manual do banco de produção antes do deploy (workflow "Backup do banco").
-- Conferir o uso do mês nos painéis do Render, do Neon e da Vercel (ver o item "Monitorar os limites" abaixo).
-- PR de sincronização (`main` para `develop`), PR `develop` para `main`, merge com o ok do dono e `gh release create v1.2.0`.
+**Em aberto depois do release da `v1.2.0`:**
+- [x] Ajustar no Elenco quem é **Avulso** (todos os membros antigos viraram Mensalista na migration). Quem hoje está Inativo
+  e for reativado sem trocar o tipo **entra no ranking**.
+- [ ] **Despertador atrasado:** o cron pede de 30 em 30 minutos, mas em 8 a 12 dez 2026 o GitHub disparou só 2 a 3 vezes
+  por dia. A votação pode fechar bem depois do prazo se ninguém abrir o app. Pesa também no desenho da fatia 22 (abertura
+  automática da lista).
 
 ### Depois do lançamento: ideias aprovadas pelo dono
 Ainda sem spec nem ordem. Entram na trilha depois do feedback das primeiras rodadas.
@@ -323,7 +322,7 @@ Roda **em paralelo** com a Fase 0 e o backend da Fase 1. **Bloqueia apenas a imp
 - [x] Cards de alerta (times publicados, votação aberta) (votação aberta e resultado já no início, pela `votacao` e o `pacote-do-craque`; o resto vem no `feed`)
 - [x] PWA instalável + Web Push
 - [x] Produção (`main`), Sentry, backup do banco
-- [ ] **Lançar para a pelada**, coletar feedback em 2–3 rodadas
+- [x] **Lançar para a pelada**, coletar feedback em 2–3 rodadas
 
 ## Fase 5: Cartola (v1.1)
 - [ ] Preços iniciais a partir das notas acumuladas
