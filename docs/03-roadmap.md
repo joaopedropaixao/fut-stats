@@ -57,6 +57,8 @@ abaixo).
 | 22 📋 | `confirmacao-por-tipo` | Par | `tipos-de-jogador` | **v1.2 gorda, onda 2.** Item B parte 2: lista de presença com prioridade dos mensalistas até X e abertura para avulsos e convidados em X, configuráveis pelo admin da pelada |
 | 23 ✅ | `convidados` | Par | `tipos-de-jogador` | **v1.2 gorda, onda 3.** Item C: o admin adiciona convidado (membro sem conta, nasce Avulso) na montagem dos times até o jogo começar; ele é escalado, votado e tem estatísticas, mas não vota nem conta no "todos votaram"; link "Convidar para o app" vincula a conta e leva o histórico. Migration aditiva em `Membership` (`userId` opcional, `claimCode`). Spec: `docs/specs/convidados.md` |
 | 24 ✅ | `bonecos-v1-2` | Par | — | **v1.2 gorda, item E1.** Barba/bigode (5) e camiseta (16, cores clássicas dos times brasileiros, sem escudo) no bonequinho, escolhidas no editor do Perfil; camiseta pessoal só onde o boneco não tem time (nas telas Branco x Preto vence a do time). Migration aditiva em `Membership`. Spec: `docs/specs/bonecos-v1-2.md` |
+| 25 📋 | `natal` | Front | — | **Edição de fim de ano, prazo domingo 20 dez 2026.** Tema natalino do app e gorro de Papai Noel no bonequinho de todo mundo, só visual. Ver "Edição de fim de ano" abaixo |
+| 26 📋 | `melhores-do-ano` | Par | `recordistas` | **Edição de fim de ano, prazo: antes de o resultado da rodada de 20 dez sair.** Segunda abertura de resultado, com o consolidado desde o início do app: Artilheiro, Garçom, Paredão, Mais vitórias, Mais Craques e Melhor nota. Ver "Edição de fim de ano" abaixo |
 
 ### Próximas prioridades (21 nov 2026)
 Entregues até aqui: as fatias 0 a 21, 23 e 24, em <https://futstats-app.com.br>. Releases na `main`:
@@ -245,6 +247,26 @@ duas vagas: **F + um item com migration** (#22, A4 ou E2). Dois itens com migrat
 - [ ] **Despertador atrasado:** o cron pede de 30 em 30 minutos, mas em 8 a 12 dez 2026 o GitHub disparou só 2 a 3 vezes
   por dia. A votação pode fechar bem depois do prazo se ninguém abrir o app. Pesa também no desenho da fatia 22 (abertura
   automática da lista).
+
+### Edição de fim de ano (confraternização de domingo, 20 dez 2026)
+Ideia do dono (15 dez 2026): a confraternização de fim de ano é uma pelada normal com cara de festa, e o app entra no clima.
+Só registrado: o dono detalha melhor quando for implementar, então **nada abaixo é spec**; o que não veio dele está marcado como proposta.
+
+- **`natal` (fatia 25):** o app fica natalino e **todo bonequinho ganha um gorro de Natal**. O dono pediu "algo mais natalino, um gorro de
+  Natal para todo mundo". Proposta a validar: interruptor do admin do grupo para ligar e desligar, detalhes de Natal no Feed e na tela do
+  jogo, só visual e sem migration. Prazo: pronto antes do domingo.
+- **`melhores-do-ano` (fatia 26):** depois da partida a votação é a normal. Quando o resultado sai, vem **uma segunda abertura de
+  resultado: o consolidado do ano**, que é desde o início do app (a primeira pelada foi em 22 nov 2026), contando também a rodada de
+  domingo. Dados que o dono citou: artilheiro, garçom, melhor nota, mais vitórias, "etc". Já existem nos Recordes (Artilharia, Garçom,
+  Paredão, Mais vitórias, Mais Craques) e no Ranking (nota média); a "melhor nota" ainda não é um recorde.
+  Propostas a validar: revelar como o pacote do Craque (uma carta por prêmio); sem Perna de Pau, como nos Recordes; mesmas regras de
+  empate e o mínimo de 3 rodadas; resultado gravado no fechamento da rodada, para não mudar depois; reaproveitável no fim de cada
+  temporada.
+- **Perguntas para quando for implementar:** o gorro vale só nesse dia ou fica até o Ano-Novo; "melhor nota" é a média de todas as
+  rodadas ou a de referência (as 5 últimas); convidados e avulsos entram nos prêmios; a abertura vem antes ou depois do resultado da
+  rodada; mostrar um parcial já na confraternização.
+- **Limites:** duas equipes ao mesmo tempo. As duas fatias não mexem no `schema.prisma` a princípio, então cabem juntas. Cortar o que
+  não couber no prazo (acessórios novos, por exemplo, ficam com a E2).
 
 ### Depois do lançamento: ideias aprovadas pelo dono
 Ainda sem spec nem ordem. Entram na trilha depois do feedback das primeiras rodadas.
