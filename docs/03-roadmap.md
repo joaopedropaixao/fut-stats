@@ -60,6 +60,7 @@ abaixo).
 | 25 📋 | `natal` | Front | — | **Edição de fim de ano, prazo domingo 20 dez 2026.** Tema natalino do app e gorro de Papai Noel no bonequinho de todo mundo, só visual. Ver "Edição de fim de ano" abaixo |
 | 26 📋 | `melhores-do-ano` | Par | `recordistas` | **Edição de fim de ano, prazo: antes de o resultado da rodada de 20 dez sair.** Segunda abertura de resultado, com o consolidado desde o início do app: Artilheiro, Garçom, Paredão, Mais vitórias, Mais Craques e Melhor nota. Ver "Edição de fim de ano" abaixo |
 | 27 📋 | `resenha-aberta` | Par | `feed` | Qualquer jogador pode escrever resenha no Feed (hoje só admin). Pedido dos jogadores, 15 dez 2026. Ver "Resenha aberta aos jogadores" abaixo |
+| 28 📋 | `temporadas` | Par | `recordistas` | Ranking, Recordes e estatísticas separados por temporada, uma por ano e por pelada (2026 = Temporada 1, 2027 = Temporada 2), sem jogar fora as anteriores. Ideia do dono, 15 dez 2026. Ver "Temporadas" abaixo |
 
 ### Próximas prioridades (21 nov 2026)
 Entregues até aqui: as fatias 0 a 21, 23 e 24, em <https://futstats-app.com.br>. Releases na `main`:
@@ -266,6 +267,8 @@ Só registrado: o dono detalha melhor quando for implementar, então **nada abai
 - **Perguntas para quando for implementar:** o gorro vale só nesse dia ou fica até o Ano-Novo; "melhor nota" é a média de todas as
   rodadas ou a de referência (as 5 últimas); convidados e avulsos entram nos prêmios; a abertura vem antes ou depois do resultado da
   rodada; mostrar um parcial já na confraternização.
+- **Ligação com as temporadas:** quando a fatia 28 `temporadas` existir, a `melhores-do-ano` é o **fechamento da Temporada 1 (2026)**.
+  Por isso ela já nasce reaproveitável (ver acima), mas a de domingo não espera as temporadas.
 - **Limites:** duas equipes ao mesmo tempo. As duas fatias não mexem no `schema.prisma` a princípio, então cabem juntas. Cortar o que
   não couber no prazo (acessórios novos, por exemplo, ficam com a E2).
 
@@ -286,6 +289,37 @@ implementar, então **nada abaixo é spec**; o que não veio dele está marcado 
   do admin; o admin pode travar o recurso no grupo.
 - **Impacto:** muda uma regra do domínio do Feed (`canManagePost`, `CONTEXT.md` e o spec do `feed`), a rota e a tela, sem migration a
   princípio. Pequeno.
+
+### Temporadas (fatia 28 `temporadas`)
+Ideia do dono (15 dez 2026): a cada virada de ano **a temporada reinicia**, para a jornada toda caber dentro de um ano e ser mais justa.
+Reinicia as **notas e todas as estatísticas**, mas **sem jogar nada fora**: as anteriores ficam guardadas e separadas ("2026,
+Temporada 1", "2027, Temporada 2"), e **cada pelada tem as suas** (uma pelada que começa em outro ano começa na sua Temporada 1).
+Só registrado: o dono detalha quando for implementar, então **nada abaixo é spec**; o que não veio dele está marcado como proposta.
+
+- **Como é hoje:** o Ranking, os Recordes e o Perfil contam **todas as rodadas encerradas do grupo, desde o início**. Não existe
+  temporada no app. Os docs deixavam isso "para o Cartola (v1.1)" e o `docs/04-cartola.md` falava em temporada por **semestre**; o dono
+  decidiu **ano**.
+- **Propostas a validar:**
+  - Temporada = **ano civil** (1 jan a 31 dez, horário de Brasília), numerada em sequência por pelada, automática (sem botão).
+  - A rodada pertence à temporada pela **data marcada dela**.
+  - Reiniciam: média e posição do **Ranking**, os **Recordes** e os **selos**, as estatísticas do **Perfil** na temporada.
+  - O **Histórico** de rodadas continua inteiro.
+  - Um seletor de temporada no Ranking, nos Recordes e no Perfil, abrindo na atual; as anteriores ficam só para leitura. O Perfil
+    mostra também a **carreira** (todas as temporadas somadas).
+  - O mínimo de 3 rodadas se aplica dentro da temporada, então janeiro começa com "Poucos jogos", como a pelada nova.
+  - **Sem migration a princípio:** a temporada sai da data da rodada, sem tabela. Vantagem: dá para publicar **depois** da virada e
+    fatiar 2026 e 2027 de trás para frente. Só o "fechamento congelado" da temporada (prêmios gravados) pode pedir uma.
+- **Pergunta que muda o desenho (decidir antes do spec):** a **nota de referência** (média das 5 últimas rodadas, a que o seletor de
+  times, o card de equilíbrio e a lista de presença usam) **também reinicia**? Se reiniciar, em janeiro todo mundo volta para a nota
+  inicial e os times saem piores. Proposta: **ela atravessa as temporadas** (é uma estimativa de habilidade, não um placar), e o que
+  reinicia é só o que é competição: ranking, recordes, selos e estatísticas.
+- **Outras perguntas:** rodada marcada em dezembro e encerrada em janeiro conta em qual temporada; o admin pode mudar o recorte
+  (semestre) ou é sempre o ano; conquistas por temporada (Campeão da Temporada, a Coroa da E2); o preço do Cartola reinicia (o
+  Cartola ainda nem começou).
+- **Ao implementar, atualizar:** `docs/specs/ranking.md` ("temporada entra com o Cartola"), `CONTEXT.md` (Ranking pela nota) e
+  `docs/04-cartola.md` (semestre vira ano).
+- **Prazo:** não precisa ser antes de 1 jan 2027, pela proposta de derivar da data. Antes é melhor, para o ranking de janeiro já
+  nascer separado. Tamanho: médio. Depende só de `recordistas` (a base dos Recordes) e conversa com a `melhores-do-ano`.
 
 ### Depois do lançamento: ideias aprovadas pelo dono
 Ainda sem spec nem ordem. Entram na trilha depois do feedback das primeiras rodadas.
