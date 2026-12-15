@@ -57,11 +57,13 @@ abaixo).
 | 22 📋 | `confirmacao-por-tipo` | Par | `tipos-de-jogador` | **v1.2 gorda, onda 2.** Item B parte 2: lista de presença com prioridade dos mensalistas até X e abertura para avulsos e convidados em X, configuráveis pelo admin da pelada |
 | 23 ✅ | `convidados` | Par | `tipos-de-jogador` | **v1.2 gorda, onda 3.** Item C: o admin adiciona convidado (membro sem conta, nasce Avulso) na montagem dos times até o jogo começar; ele é escalado, votado e tem estatísticas, mas não vota nem conta no "todos votaram"; link "Convidar para o app" vincula a conta e leva o histórico. Migration aditiva em `Membership` (`userId` opcional, `claimCode`). Spec: `docs/specs/convidados.md` |
 | 24 ✅ | `bonecos-v1-2` | Par | — | **v1.2 gorda, item E1.** Barba/bigode (5) e camiseta (16, cores clássicas dos times brasileiros, sem escudo) no bonequinho, escolhidas no editor do Perfil; camiseta pessoal só onde o boneco não tem time (nas telas Branco x Preto vence a do time). Migration aditiva em `Membership`. Spec: `docs/specs/bonecos-v1-2.md` |
-| 25 📋 | `natal` | Front | — | **Edição de fim de ano, prazo domingo 20 dez 2026.** Tema natalino do app e gorro de Papai Noel no bonequinho de todo mundo, só visual. Ver "Edição de fim de ano" abaixo |
-| 26 📋 | `melhores-do-ano` | Par | `recordistas` | **Edição de fim de ano, prazo: antes de o resultado da rodada de 20 dez sair.** Segunda abertura de resultado, com o consolidado desde o início do app: Artilheiro, Garçom, Paredão, Mais vitórias, Mais Craques e Melhor nota. Ver "Edição de fim de ano" abaixo |
+| 25 📋 | `natal` | Front | — | **Edição de fim de ano.** Tema natalino do app e gorro de Papai Noel no bonequinho de todo mundo, só visual. Entra no fim do ano; o dono quer conversar o design antes. Ver "Edição de fim de ano" abaixo |
+| 26 📋 | `melhores-do-ano` | Par | `recordistas` | **Premiação da Temporada 1, antes da confraternização de meados de jan 2027 (data a marcar).** Prêmios que saem dos dados do app (Artilheiro, Garçom, Paredão, Mais vitórias, Mais Craques, Melhor nota) e prêmios por **votação do grupo**, aberta uma semana antes (melhor meio-campo etc.), que formam o **time da temporada**. Provavelmente vira duas fatias ao especificar. Ver "Edição de fim de ano" abaixo |
 | 27 📋 | `resenha-aberta` | Par | `feed` | Qualquer jogador pode escrever resenha no Feed (hoje só admin). Pedido dos jogadores, 15 dez 2026. Ver "Resenha aberta aos jogadores" abaixo |
 | 28 📋 | `temporadas` | Par | `recordistas` | Ranking, Recordes e estatísticas separados por temporada, uma por ano e por pelada (2026 = Temporada 1, 2027 = Temporada 2), sem jogar fora as anteriores. Ideia do dono, 15 dez 2026. Ver "Temporadas" abaixo |
 | 29 📋 | `multi-pelada` | Par | — | Conferir e fechar as pontas do app com **mais de uma pelada** (o mesmo usuário em duas), primeiro no staging e depois um teste real em produção com outra pelada. Pedido do dono, 15 dez 2026. Ver "Mais peladas" abaixo |
+| 30 📋 | `votos-do-craque` | Par | `votacao` | Pequeno, pedido dos jogadores (15 dez 2026): mostrar **quantos votos o Craque recebeu** na rodada, para ter noção do tamanho da vitória. Ver "Nota e votos da rodada" abaixo |
+| 31 🔬 | `nota-da-rodada` | Pesquisa | `votacao` | Pesquisar e testar **como calcular a nota da rodada**: tirar peso das notas ruins e dar mais às notas que mais se repetem, e talvez bonificar gols, assistências e vitória e punir gol contra. Nada definido: o dono está pensando alto. Ver "Nota e votos da rodada" abaixo |
 
 ### Próximas prioridades (21 nov 2026)
 Entregues até aqui: as fatias 0 a 21, 23 e 24, em <https://futstats-app.com.br>. Releases na `main`:
@@ -251,27 +253,65 @@ duas vagas: **F + um item com migration** (#22, A4 ou E2). Dois itens com migrat
   por dia. A votação pode fechar bem depois do prazo se ninguém abrir o app. Pesa também no desenho da fatia 22 (abertura
   automática da lista).
 
-### Edição de fim de ano (confraternização de domingo, 20 dez 2026)
-Ideia do dono (15 dez 2026): a confraternização de fim de ano é uma pelada normal com cara de festa, e o app entra no clima.
-Só registrado: o dono detalha melhor quando for implementar, então **nada abaixo é spec**; o que não veio dele está marcado como proposta.
+### Edição de fim de ano (Natal e confraternização)
+Ideia do dono (15 dez 2026), **ajustada no mesmo dia**: a confraternização, que era no domingo 20 dez, **passou para meados de jan 2027**
+(falta de tempo para organizar; data a marcar). O Natal continua no fim do ano. Só registrado: o dono detalha melhor quando for
+implementar, então **nada abaixo é spec**; o que não veio dele está marcado como proposta.
 
-- **`natal` (fatia 25):** o app fica natalino e **todo bonequinho ganha um gorro de Natal**. O dono pediu "algo mais natalino, um gorro de
-  Natal para todo mundo". Proposta a validar: interruptor do admin do grupo para ligar e desligar, detalhes de Natal no Feed e na tela do
-  jogo, só visual e sem migration. Prazo: pronto antes do domingo.
-- **`melhores-do-ano` (fatia 26):** depois da partida a votação é a normal. Quando o resultado sai, vem **uma segunda abertura de
-  resultado: o consolidado do ano**, que é desde o início do app (a primeira pelada foi em 22 nov 2026), contando também a rodada de
-  domingo. Dados que o dono citou: artilheiro, garçom, melhor nota, mais vitórias, "etc". Já existem nos Recordes (Artilharia, Garçom,
-  Paredão, Mais vitórias, Mais Craques) e no Ranking (nota média); a "melhor nota" ainda não é um recorde.
-  Propostas a validar: revelar como o pacote do Craque (uma carta por prêmio); sem Perna de Pau, como nos Recordes; mesmas regras de
-  empate e o mínimo de 3 rodadas; resultado gravado no fechamento da rodada, para não mudar depois; reaproveitável no fim de cada
-  temporada.
-- **Perguntas para quando for implementar:** o gorro vale só nesse dia ou fica até o Ano-Novo; "melhor nota" é a média de todas as
-  rodadas ou a de referência (as 5 últimas); convidados e avulsos entram nos prêmios; a abertura vem antes ou depois do resultado da
-  rodada; mostrar um parcial já na confraternização.
-- **Ligação com as temporadas:** quando a fatia 28 `temporadas` existir, a `melhores-do-ano` é o **fechamento da Temporada 1 (2026)**.
-  Por isso ela já nasce reaproveitável (ver acima), mas a de domingo não espera as temporadas.
-- **Limites:** duas equipes ao mesmo tempo. As duas fatias não mexem no `schema.prisma` a princípio, então cabem juntas. Cortar o que
-  não couber no prazo (acessórios novos, por exemplo, ficam com a E2).
+- **`natal` (fatia 25):** o app fica natalino e **todo bonequinho ganha um gorro de Natal**. É mais uma questão de **design**, e o dono
+  quer conversar antes. Proposta a validar: interruptor do admin do grupo para ligar e desligar, detalhes de Natal no Feed e na tela do
+  jogo, só visual e sem migration. Entra no fim do ano.
+- **`melhores-do-ano` (fatia 26), nova versão:** como o app tem **poucos dados (desde 22 nov 2026)**, a premiação se divide em duas, e
+  as duas se misturam no fim:
+  1. **Prêmios dos dados do app:** Artilheiro, Garçom, Paredão, Mais vitórias, Mais Craques e Melhor nota, com as regras dos Recordes
+     (sem Perna de Pau, como o dono já decidiu).
+  2. **Prêmios por votação do grupo:** uma semana antes da confraternização abre uma **votação** para melhor meio-campo
+     e outras categorias (a definir).
+  3. **Consolidação:** com o resultado da votação, monta-se o **time da temporada** e entregam-se os prêmios individuais, misturados com
+     os que saíram dos dados do app, numa revelação só.
+- **Propostas a validar:** a revelação no estilo do pacote do Craque; o time da temporada na formação do app (1-2-3-1, um goleiro);
+  a votação com prazo, como a da rodada; resultado gravado ao encerrar a votação; reaproveitável a cada temporada. Provavelmente são
+  **duas fatias** (a votação dos prêmios e a revelação), a decidir ao especificar.
+- **Perguntas para quando for implementar:**
+  - Quais categorias a votação tem.
+  - Quem vota e quem pode ser votado (convidados, avulsos e inativos?).
+  - É um voto por categoria?
+  - Qual o prazo da votação, e quem a abre (o admin à mão ou sozinha; o despertador está atrasado).
+  - Como desempatar.
+  - O que fazer se votar pouca gente.
+  - "Melhor nota" é a média de todas as rodadas ou a de referência (as 5 últimas).
+  - Convidados e avulsos entram nos prêmios dos dados.
+  - O gorro vale até quando (Natal, Ano-Novo ou até a confraternização).
+  - A data da confraternização, para marcar os prazos.
+- **Ligação com as temporadas:** a premiação é o **fechamento da Temporada 1 (2026)** (ver "Temporadas"). Vale especificar as duas juntas.
+- **Limites:** duas equipes ao mesmo tempo. As fatias não mexem no `schema.prisma` a princípio (a votação dos prêmios pode pedir
+  tabelas novas, a confirmar). Cortar o que não couber no prazo (acessórios novos, por exemplo, ficam com a E2).
+
+### Nota e votos da rodada (fatias 30 `votos-do-craque` e 31 `nota-da-rodada`)
+Pedidos do dono (15 dez 2026), vindos dos jogadores. Só registrado: o dono está **pensando alto**, então **nada abaixo é definitivo**;
+o que não veio dele está marcado como proposta.
+
+- **`votos-do-craque` (30), pequeno:** mostrar **quantos votos o Craque da rodada recebeu**. Hoje o resultado diz quem foi o Craque, mas
+  não o tamanho da vitória. Os votos já são guardados (cada voto aponta o Craque e o Perna de Pau), então a proposta é sem migration.
+  Perguntas: onde aparece (resultado, carta do pacote, Histórico); o mesmo vale para o Perna de Pau (os Recordes escondem os Pernas de
+  Pau de propósito); mostra "X de Y votos".
+- **`nota-da-rodada` (31), pesquisa:**
+  - **Como é hoje:** a nota é a **média aparada**: com 4 notas ou mais descarta a maior e a menor, e com 3 ou menos é média simples
+    (`roundScore`). Foi decidido assim por ser um grupo de confiança ("a média aparada basta").
+  - **O que aconteceu:** na última rodada o Craque era claro, mas a nota dele ficou muito baixa, porque na resenha alguém deu uma nota
+    baixa. O corte só descarta **uma** nota baixa; duas ou mais passam.
+  - **Parte A, o peso das notas ruins:** reduzir o efeito delas e dar mais peso às **notas que se repetem mais**. Opções para pesquisar
+    (do orquestrador, nenhuma escolhida): mediana; descartar mais notas quando há muitos votos; média ponderada pela frequência da
+    nota; limitar o quanto uma nota pode se afastar do grupo.
+  - **Parte B, bônus e punição:** bonificar a nota de quem fez **gols e assistências** e de quem **ganhou**, e punir quem fez **gol
+    contra**. O domínio do Cartola já tem pontos por esses lances (`cartolaPoints`), uma fonte de regras. Risco: quem vota já pesa os
+    gols, então o bônus pode contar duas vezes.
+  - **Método proposto:** testar com as **rodadas reais**, comparando a nota e o ranking de hoje com os das alternativas (uma
+    simulação, como se fez com o seletor de times). Os parâmetros ficam como configuração com valor padrão no `domain`. O dono
+    decide.
+  - **Perguntas:** vale só daqui para a frente ou recalcula as rodadas já fechadas; o bônus entra na nota da rodada (e então no
+    ranking e na nota de referência do seletor) ou só no ranking; a regra é igual para goleiro e jogador de linha. A nota da rodada
+    alimenta o ranking, a referência do seletor e o Cartola, então qualquer mudança é grande.
 
 ### Resenha aberta aos jogadores (fatia 27 `resenha-aberta`)
 Pedido do dono (15 dez 2026), que veio dos jogadores: hoje **só o admin escreve, edita e apaga resenha** no Feed (decisão da fatia
