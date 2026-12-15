@@ -61,6 +61,7 @@ abaixo).
 | 26 📋 | `melhores-do-ano` | Par | `recordistas` | **Edição de fim de ano, prazo: antes de o resultado da rodada de 20 dez sair.** Segunda abertura de resultado, com o consolidado desde o início do app: Artilheiro, Garçom, Paredão, Mais vitórias, Mais Craques e Melhor nota. Ver "Edição de fim de ano" abaixo |
 | 27 📋 | `resenha-aberta` | Par | `feed` | Qualquer jogador pode escrever resenha no Feed (hoje só admin). Pedido dos jogadores, 15 dez 2026. Ver "Resenha aberta aos jogadores" abaixo |
 | 28 📋 | `temporadas` | Par | `recordistas` | Ranking, Recordes e estatísticas separados por temporada, uma por ano e por pelada (2026 = Temporada 1, 2027 = Temporada 2), sem jogar fora as anteriores. Ideia do dono, 15 dez 2026. Ver "Temporadas" abaixo |
+| 29 📋 | `multi-pelada` | Par | — | Conferir e fechar as ppontas do app com **mais de uma pelada** (o mesmo usuário em duas), primeiro no staging e depois um teste real em produção com outra pelada. Pedido do dono, 15 dez 2026. Ver "Mais peladas" abaixo |
 
 ### Próximas prioridades (21 nov 2026)
 Entregues até aqui: as fatias 0 a 21, 23 e 24, em <https://futstats-app.com.br>. Releases na `main`:
@@ -328,6 +329,42 @@ Só registrado: o dono detalha quando for implementar, então **nada abaixo é s
 - **Prazo:** não precisa ser antes de 1 jan 2027, pela proposta de derivar da data. Antes é melhor, para o ranking de janeiro já
   nascer separado. Tamanho: médio. Depende só de `recordistas` (a base dos Recordes) e conversa com a `melhores-do-ano`.
 
+### Mais peladas (fatia 29 `multi-pelada`)
+Pedido do dono (15 dez 2026): a primeira pelada foi muito bem (poucas reclamações e boas ideias), então ele quer levar o app para **outras
+peladas até o fim do ano**. A primeira é uma em que ele também joga e que tem **jogadores que já estão na pelada atual** (a mesma conta
+Google nas duas). Por enquanto é **manual**: o dono cria a pelada e passa o convite. Só registrado: o dono detalha quando for
+implementar, então **nada abaixo é spec**; o que não veio dele está marcado como proposta.
+
+- **Em duas etapas:** (1) implementar as lacunas e testar no **staging** (homologação); (2) só depois o **teste real, em produção**,
+  com as pessoas da outra pelada.
+- **Já funciona** (lido no código, ainda não visto em tela): cada pessoa tem uma ficha por pelada (apelido, posição, nota inicial, boneco
+  e papel próprios); toda rota confere a ficha do grupo e dá 404 para quem não é de lá; há testes de integração com dois grupos; o Perfil
+  tem "Pelada que o app mostra" (a escolhida fica salva no aparelho); o cache da tela separa os dados por pelada; o aviso push traz o
+  nome da pelada e abre já nela; quem já está numa pelada entra noutra pelo link de convite; o "Preparar homologação" só recria a
+  "Pelada de Demonstração".
+- **Lacunas a tratar** (proposta): o nome da pelada atual só aparece no Perfil, então dá para esquecer em qual se está; não há caminho
+  no app para **criar ou entrar em outra pelada** (a tela de criar só abre sozinha para quem não tem nenhuma; era o "Segundo grupo" do
+  Futuro); quem está nas duas recebe os avisos das duas, diferenciados só pelo nome.
+- **Roteiro de teste no staging** (proposta): dois usuários e duas peladas; trocar de pelada no meio de uma tela; abrir por URL uma
+  rodada da outra pelada (deve dar 404); o mesmo apelido nas duas; rankings, Recordes e Histórico separados; avisos das duas; entrar por
+  convite já estando em outra. Rodado em tela, com console limpo.
+- **A conferir antes de passar o convite a gente de fora:** o login do Google (`docs/deploy.md`, 6.3: com a tela de consentimento em
+  **Testing** só entra quem estiver na lista de até 100 e-mails; o "Publish app" libera qualquer conta Google, e o convite continua
+  decidindo quem entra na pelada; **não está confirmado** em qual estado ela está, e só o dono vê isso no console do Google); o uso
+  dos planos grátis (ver "Monitorar os limites"); o backup, que já cobre todas as peladas; e quem recebe os problemas (hoje o dono).
+- **Fora do escopo agora:** cadastro aberto de pelada, planos e preços (ver "Produto e negócio").
+
+### Produto e negócio (para pensar mais para frente)
+O feedback da primeira pelada foi tão bom que o dono quer **repensar o app como produto**, talvez um negócio (a ideia inicial era não
+lucrar). Fica **para depois**, sem prazo; por enquanto tudo é manual (o dono cria a pelada e passa o convite). A pensar:
+- **Quem pode entrar e quem pode criar pelada** (hoje qualquer conta Google cria), e como é o cadastro.
+- **Preço e planos.** Ideia do dono: um **plano grátis para qualquer pessoa**, com mais funcionalidades conforme o plano.
+- **Marketing** e como as peladas ficam sabendo do app.
+- Anotações do orquestrador, a validar: termos de uso (só existe a página de privacidade); o direito de pedir exclusão de dados
+  contra a regra "jogador nunca é apagado, só desativado" (não é parecer jurídico); limite contra criação de pelada em massa;
+  moderação com a resenha aberta (fatia 27); custo dos serviços por pelada; a Fase 5 (Cartola) e a Fase 6 (pagamentos de
+  mensalidade) como base de funcionalidades pagas.
+
 ### Depois do lançamento: ideias aprovadas pelo dono
 Ainda sem spec nem ordem. Entram na trilha depois do feedback das primeiras rodadas.
 
@@ -341,6 +378,7 @@ Ainda sem spec nem ordem. Entram na trilha depois do feedback das primeiras roda
 | Outros jeitos de entrar | Login por link no e-mail ou por outro provedor além do Google | Dono, 19 nov 2026 |
 | Camisetas no Perfil | Passou para o pacote `v1.2` (item **E1**, junto com barba/bigode e acessórios) | Dono, 21 nov 2026 |
 | Monitorar os limites dos serviços grátis | Passo a passo em `docs/operacao/` para ver o uso do Render (750 h/mês por workspace, e o app cai se acabar), do Neon (100 CU-horas e 1 GB por projeto; `prod` e `dev` dividem a cota) e da Vercel, e um lembrete mensal. Se a produção chegar perto das 750 h, passar só a API de produção para o plano pago do Render | Dono, 1 dez 2026 |
+| Produto, planos e marketing | Repensar o app como produto: quem entra, quem cria pelada, cadastro, preço e planos (grátis para qualquer um e mais funcionalidades conforme o plano), marketing. Ver "Produto e negócio" acima | Dono, 15 dez 2026 |
 
 Limite de três equipes ao mesmo tempo, somando Claude e Codex; cada orquestrador cuida das equipes que lançou e
 os avisos entre equipes vão no quadro (`.claude/scripts/quadro.sh`).
@@ -423,5 +461,5 @@ Roda **em paralelo** com a Fase 0 e o backend da Fase 1. **Bloqueia apenas a imp
 - Calibrar o seletor com dados reais: gravar a sugestão x o que o admin publicou e a nota de cada um no dia da
   rodada (muda o banco), e recalibrar λ, μ e τ com `pnpm --filter @fut-stats/api simular:seletor` e os placares reais
 - Notificações via WhatsApp
-- Segundo grupo (sua outra pelada), com "Criar outra pelada" para quem já está num grupo
+- Segundo grupo (sua outra pelada), com "Criar outra pelada" para quem já está num grupo (passou para a fatia 29 `multi-pelada`)
 - App nativo (Expo), se o PWA não bastar
