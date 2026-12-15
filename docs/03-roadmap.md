@@ -59,6 +59,7 @@ abaixo).
 | 24 ✅ | `bonecos-v1-2` | Par | — | **v1.2 gorda, item E1.** Barba/bigode (5) e camiseta (16, cores clássicas dos times brasileiros, sem escudo) no bonequinho, escolhidas no editor do Perfil; camiseta pessoal só onde o boneco não tem time (nas telas Branco x Preto vence a do time). Migration aditiva em `Membership`. Spec: `docs/specs/bonecos-v1-2.md` |
 | 25 📋 | `natal` | Front | — | **Edição de fim de ano, prazo domingo 20 dez 2026.** Tema natalino do app e gorro de Papai Noel no bonequinho de todo mundo, só visual. Ver "Edição de fim de ano" abaixo |
 | 26 📋 | `melhores-do-ano` | Par | `recordistas` | **Edição de fim de ano, prazo: antes de o resultado da rodada de 20 dez sair.** Segunda abertura de resultado, com o consolidado desde o início do app: Artilheiro, Garçom, Paredão, Mais vitórias, Mais Craques e Melhor nota. Ver "Edição de fim de ano" abaixo |
+| 27 📋 | `resenha-aberta` | Par | `feed` | Qualquer jogador pode escrever resenha no Feed (hoje só admin). Pedido dos jogadores, 15 dez 2026. Ver "Resenha aberta aos jogadores" abaixo |
 
 ### Próximas prioridades (21 nov 2026)
 Entregues até aqui: as fatias 0 a 21, 23 e 24, em <https://futstats-app.com.br>. Releases na `main`:
@@ -267,6 +268,24 @@ Só registrado: o dono detalha melhor quando for implementar, então **nada abai
   rodada; mostrar um parcial já na confraternização.
 - **Limites:** duas equipes ao mesmo tempo. As duas fatias não mexem no `schema.prisma` a princípio, então cabem juntas. Cortar o que
   não couber no prazo (acessórios novos, por exemplo, ficam com a E2).
+
+### Resenha aberta aos jogadores (fatia 27 `resenha-aberta`)
+Pedido do dono (15 dez 2026), que veio dos jogadores: hoje **só o admin escreve, edita e apaga resenha** no Feed (decisão da fatia
+`feed`: "só admin escreve", sem moderação além do admin apagar), e os jogadores reclamaram. Passa a valer: **qualquer jogador pode
+criar resenha**. Aqui "resenha" é o post do Feed, não a fase "Hora da Resenha" da rodada. Só registrado: o dono detalha quando for
+implementar, então **nada abaixo é spec**; o que não veio dele está marcado como proposta.
+
+- **Como é hoje:** `POST /groups/:groupId/posts` é só de admin (`canManagePost`); o card mostra o selo ADMIN; "Nova resenha" e o "⋯"
+  (editar, apagar, compartilhar no WhatsApp) só aparecem para admin; o jogador só reage e comenta. Reação e comentário já são de todos.
+- **Propostas a validar:** o jogador escreve a resenha com as mesmas regras de hoje (título opcional de até 60 caracteres, texto de
+  até 1000); edita e apaga **só a própria**; o admin continua podendo editar e apagar qualquer uma, como moderador; o selo ADMIN fica
+  só em quem é admin; a auditoria (`AuditLog`) já registra resenha e segue igual.
+- **Perguntas para quando for implementar:** o jogador pode compartilhar a própria resenha no WhatsApp; quem não é mensalista
+  (avulso) e o convidado escrevem (o convidado não tem conta, então não); algum limite contra excesso (por dia ou por pessoa) ou
+  o grupo é de confiança; sai aviso (push) quando alguém publica; a futura "resenha-enquete" (ver "Depois do lançamento") continua só
+  do admin; o admin pode travar o recurso no grupo.
+- **Impacto:** muda uma regra do domínio do Feed (`canManagePost`, `CONTEXT.md` e o spec do `feed`), a rota e a tela, sem migration a
+  princípio. Pequeno.
 
 ### Depois do lançamento: ideias aprovadas pelo dono
 Ainda sem spec nem ordem. Entram na trilha depois do feedback das primeiras rodadas.
