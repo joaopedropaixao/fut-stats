@@ -309,10 +309,17 @@ Só registrado: o dono detalha quando for implementar, então **nada abaixo é s
   - O mínimo de 3 rodadas se aplica dentro da temporada, então janeiro começa com "Poucos jogos", como a pelada nova.
   - **Sem migration a princípio:** a temporada sai da data da rodada, sem tabela. Vantagem: dá para publicar **depois** da virada e
     fatiar 2026 e 2027 de trás para frente. Só o "fechamento congelado" da temporada (prêmios gravados) pode pedir uma.
-- **Pergunta que muda o desenho (decidir antes do spec):** a **nota de referência** (média das 5 últimas rodadas, a que o seletor de
-  times, o card de equilíbrio e a lista de presença usam) **também reinicia**? Se reiniciar, em janeiro todo mundo volta para a nota
-  inicial e os times saem piores. Proposta: **ela atravessa as temporadas** (é uma estimativa de habilidade, não um placar), e o que
-  reinicia é só o que é competição: ranking, recordes, selos e estatísticas.
+- **Decidido pelo dono (15 dez 2026):** a **nota de referência** (média das 5 últimas rodadas, a que o seletor de times, o card de
+  equilíbrio e a lista de presença usam) **não reinicia**: a temporada nova **puxa a estimativa da anterior**. Reinicia só o que é
+  competição (ranking, recordes, selos e estatísticas). Sem isso, em janeiro todo mundo voltaria à nota inicial e os times sairiam
+  piores.
+- **A discutir depois (o dono quer conversar):** como fica a **nota inicial** (`initialRating`) e o resto da nota na virada.
+  - A janela das 5 últimas rodadas passa por cima da virada (em janeiro ela usa rodadas de dezembro) ou a estimativa congela no fim
+    da temporada e vai sendo substituída aos poucos?
+  - O que a nota inicial vira para quem é novo na temporada nova, e o admin pode ajustá-la como hoje (Elenco)?
+  - Ela é reescrita na virada com a referência final da temporada anterior?
+  - A média do Ranking nasce zerada, mas a estimativa não: como mostrar as duas sem confundir (o Elenco já mostra a de referência)?
+  - O mínimo de 3 rodadas com nota continua só dentro da temporada?
 - **Outras perguntas:** rodada marcada em dezembro e encerrada em janeiro conta em qual temporada; o admin pode mudar o recorte
   (semestre) ou é sempre o ano; conquistas por temporada (Campeão da Temporada, a Coroa da E2); o preço do Cartola reinicia (o
   Cartola ainda nem começou).
