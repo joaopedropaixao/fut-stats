@@ -56,16 +56,22 @@ function stablePick<T extends string>(
 
 /** Edição de Natal (`lib/natal.ts`): as frases do Craque, o "bom menino" (no lugar da de impacto, só no período). */
 export const CRAQUE_XMAS_PHRASES = [
+  'Ficou com a coxa do peru',
+  'Ganhou o primeiro pedaço da rabanada',
+  'Foi o presente do time',
+  'Papai Noel está orgulhoso',
   'Foi um bom menino e ganhou presente',
-  'Papai Noel viu tudo',
   'Presente merecido',
 ] as const;
 
 /** Edição de Natal: as frases do "Estraga-Natal" (o Perna de Pau do período), no mesmo tom de zoeira. */
 export const FLOP_XMAS_PHRASES = [
+  'Ganhou arroz com uva-passa',
+  'Ganhou um par de meias',
+  'Jogou igual pisca-pisca: só funcionou metade',
+  'Tirou o próprio nome no amigo secreto',
+  'Sobrou pra lavar a louça da ceia',
   'Foi pra lista dos malcriados',
-  'Estragou a ceia da pelada',
-  'Esse ganhou meia furada',
 ] as const;
 
 export function craqueXmasPhrase(roundId: string, membershipId: string): string {
