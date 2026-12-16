@@ -5,7 +5,7 @@
 | **Fatia** | `natal` (#25 da Trilha) |
 | **Modo** | Front |
 | **Parte de** | — |
-| **Status** | design aprovado em 16 dez 2026; aprovação final só depois de o dono testar o app em tela (sem merge antes) |
+| **Status** | design aprovado em 16 dez 2026; 1º teste do dono ok com pedidos (rodada 2); aprovação final só depois do novo teste em tela (sem merge antes) |
 | **Base** | develop @ac067ee |
 | **Depende de** | — |
 | **Toca em** | `apps/web/src/lib/natal.ts`, `apps/web/src/components/ui/pixel-*`, `apps/web/src/components/ui/tab-bar.tsx`, `apps/web/src/components/ui/alert-frame.tsx`, `apps/web/src/app/shell.tsx`, `apps/web/src/lib/theme.ts`, `apps/web/src/index.css`, `apps/web/src/styles/theme.css`, `docs/design/tokens.css`, `apps/web/src/features/{feed,ranking,group,history,pack}`, `apps/web/src/pages/feed` |
@@ -93,9 +93,65 @@ Peças (todas `aria-hidden`, pixel art em degraus, `shape-rendering: crispEdges`
 | C20 | depois de 6 jan (`page.clock`) | abre o pacote | o pacote dourado de hoje | Playwright |
 | C21 | no período, reduzir movimento | abre o presente | o mesmo caminho curto de hoje (sem tremer nem girar) | Playwright |
 | C22 | no período, resultado saiu | abre o Feed | o aviso "O resultado saiu" tem o ícone do presente e a tecla "ABRIR PRESENTE"; no palco, o botão se chama "Abrir o presente da rodada N" e o texto "Toque para abrir" segue igual; depois de 6 jan, ícone e textos de "pacote" de hoje | Playwright |
+| C23 | no período, resultado com Craque | abre o presente e a página do resultado | carta do Craque com o selo "BOM MENINO" e uma das frases de Natal; a mesma frase em todo aparelho | unitário (frase) + Playwright |
+| C24 | no período, resultado com Perna de Pau | abre o presente e a página do resultado | carta do Perna de Pau com o selo "ESTRAGA-NATAL", gorro murcho e remendado sem pompom, nuvenzinha de chuva e uma das frases de Natal | unitário (mapa e frase) + Playwright |
+| C25 | no período | gera a imagem de compartilhar do Craque e do Perna de Pau | sai com o selo e a frase de Natal e o gorro certo (vermelho / murcho) | Playwright |
+| C26 | depois de 6 jan | as mesmas cartas e imagens | iguais às de hoje (selos e frases de hoje, sem gorro) | unitário + Playwright |
+| C27 | no período, no Perfil e na página de um jogador | toca em "Figurinha de Natal" | gera a figurinha 1080×1350 com bonequinho de gorro, apelido, posição, ranking, média e os números do perfil, e abre o compartilhar (ou baixa) | unitário (montagem dos números) + Playwright |
+| C28 | goleiro | gera a figurinha | números de goleiro no lugar de gols e assistências | unitário |
+| C29 | depois de 6 jan | abre o Perfil e a página do jogador | sem o botão "Figurinha de Natal" | Playwright |
+| C30 | no período | rola até o fim do Feed, do Ranking e do Histórico | cena de rodapé (pinheiros, boneco de neve, presentes, bengala) depois do último conteúdo, sem cobrir nada, em 320/390/430 e desktop | Playwright |
+| C31 | no período | espera na faixa do topo | bolas penduradas; o trenó atravessa a faixa sem cobrir o título; com reduzir movimento, o trenó não aparece e nada anda | Playwright |
 | C16 | leitor de tela | percorre o Feed | nenhuma peça natalina é lida (todas `aria-hidden`); nomes dos avatares iguais aos de hoje | Playwright |
 
 Console sem erros em todas as telas.
+
+### Rodada 2 do dono (16 dez 2026, depois do teste em tela)
+O dono testou e aprovou o conjunto; pediu um diferencial a mais. Tudo só no período e só visual, como o resto.
+
+**1. Craque "bom menino" e Perna de Pau "Estraga-Natal".** Vale no resultado da votação, na abertura do presente
+(cartas) e na imagem de compartilhar. Dados, deck, ordem e regras não mudam.
+- **Craque:** a carta ganha o selo **"BOM MENINO"** (vermelho, contorno preto, Silkscreen 16) e a frase de impacto vira
+  uma destas, escolhida de forma estável como hoje: "Foi um bom menino e ganhou presente", "Papai Noel viu tudo",
+  "Presente merecido". O gorro vermelho de sempre.
+- **Perna de Pau:** vira o **"ESTRAGA-NATAL"**, um vilão de Natal **original** (nome e desenho nossos; nada de personagem
+  de terceiros, nem nome, falas, cor de pele ou traços reconhecíveis de algum). Proposta de nome e texto, para o dono
+  vetar no teste:
+  - rótulo da carta "PERNA DE PAU" segue, com o selo **"ESTRAGA-NATAL"** (cinza-chumbo `#3b4047`, texto creme);
+  - frases (no lugar das de hoje, mesmo tom de zoeira, nunca de humilhação): "Foi pra lista dos malcriados",
+    "Estragou a ceia da pelada", "Esse ganhou meia furada";
+  - desenho: o próprio bonequinho do jogador com um **gorro murcho e remendado** no lugar do vermelho (copa cinza-chumbo
+    `#4a4f57` com sombra `#2c3036`, faixa cinza-suja `#9aa0a6`, remendo marrom `#7a5a2e` de 1 px, ponta caída **sem
+    pompom**), e uma **nuvenzinha de chuva pixel** cinza em cima da carta (no lugar de estrelas), parada com reduzir
+    movimento. A madeira da carta de hoje fica.
+- Leitor de tela: os nomes das cartas seguem os de hoje ("Craque", "Perna de Pau"), com o selo lido junto.
+
+**2. Figurinha de Natal "Natal 2026".** Edição limitada para mandar no WhatsApp, com os números que a API já entrega
+no perfil do jogador (sem back): o bonequinho de gorro em corpo grande, apelido, posição, posição no ranking e média, e
+jogos, vitórias, gols, assistências e Craques. Moldura vermelha com pelúcia em cima, neve, estrelinhas e o selo
+**"EDIÇÃO LIMITADA · NATAL 2026"**.
+- Onde: botão **"Figurinha de Natal"** (contorno, não amarelo) no Perfil (a sua) e na página do jogador do Ranking (a de
+  qualquer um), só no período.
+- Como: gera a imagem em canvas (como a de compartilhar do pacote, 1080×1350) e abre o compartilhar do aparelho
+  (`navigator.share` com arquivo); sem suporte, baixa o PNG. Mesma regra de nome de arquivo e de erro da imagem do
+  pacote.
+- Goleiro (quem tem jogos no gol): troca gols e assistências por "sem sofrer gol" e "gols sofridos".
+
+**3. Mais cenário.** Referência de estilo só (kits "Christmas Pixel Game UI Kit" e "Frostwood Winter UI Kit" do
+itch.io): todos os mapas desenhados do zero, sem baixar, copiar ou decalcar nada deles.
+- **Fim das páginas:** uma cena de rodapé (pinheiros nevados de 3 tamanhos, boneco de neve com cachecol vermelho,
+  presentes e bengala doce) no fim do Feed (maior, no lugar da árvore sozinha), do Ranking e do Histórico. Sempre
+  depois do último conteúdo, nunca fixa.
+- **Faixa do topo:** bolas de Natal penduradas (vermelha, ouro, verde) entre as lâmpadas, e um **trenó com renas em
+  silhueta** que atravessa a faixa a cada ~40 s (8 s de travessia, em degraus). Não entra na tela do jogo.
+- **Brilho:** a estrela das árvores pisca em degraus; neve caindo ganha poucos flocos maiores (6 px) em forma de
+  floco pixel.
+- Tudo `aria-hidden`; com reduzir movimento, nada anda (o trenó não aparece); sem sobreposição em 320/390/430 e
+  desktop; não cobre texto nem a tecla amarela; JS inicial dentro do limite (as peças novas carregam com o pedaço do
+  Natal).
+
+**4. Retrospectiva** (tipo Spotify/YouTube): fica para depois, junto do `melhores-do-ano` (#26). Só registrada no
+roadmap.
 
 ## Técnico
 
@@ -169,6 +225,9 @@ Sem mudança no `packages/domain`. No front:
 - Presente no lugar do pacote na abertura? → **Sim**, no período; só visual (16 dez 2026).
 - Textos e ícone em volta do presente? → **Sim** (opção 1): ícone do aviso vira o presente, "ABRIR PRESENTE",
   "Abrir o presente da rodada N" para leitor de tela; "Toque para abrir" igual; fora do período, "pacote" (16 dez 2026).
+- Rodada 2 (16 dez 2026, depois do teste): Craque "bom menino" com presente, Perna de Pau como um vilão de Natal
+  **original** (nada de personagem de terceiros), figurinha de Natal com os números, mais cenário com árvores
+  (referência de estilo nos kits do itch.io, desenhos do zero); retrospectiva fica para o `melhores-do-ano`.
 - Selo do Feed? → **"FELIZ NATAL!"** no lugar de "EDIÇÃO DE NATAL" (16 dez 2026).
 - Gorrinho nos ícones, reações e selos? → **Sim, fica** (16 dez 2026).
 - Aprovação? → o design agradou; o dono **testa o app em tela** antes da aprovação final; sem merge antes (16 dez 2026).

@@ -281,6 +281,8 @@ implementar, então **nada abaixo é spec**; o que não veio dele está marcado 
   - "Melhor nota" é a média de todas as rodadas ou a de referência (as 5 últimas).
   - Convidados e avulsos entram nos prêmios dos dados.
   - A data da confraternização, para marcar os prazos.
+- **Retrospectiva do ano** (pedido do dono, 16 dez 2026, no teste do `natal`): uma retrospectiva no estilo das do Spotify e do
+  YouTube (o seu ano na pelada, em telas que passam). Fica para depois, junto do `melhores-do-ano`; nada definido.
 - **Ligação com as temporadas:** a premiação é o **fechamento da Temporada 1 (2026)** (ver "Temporadas"). Vale especificar as duas juntas.
 - **Limites:** duas equipes ao mesmo tempo. As fatias não mexem no `schema.prisma` a princípio (a votação dos prêmios pode pedir
   tabelas novas, a confirmar). Cortar o que não couber no prazo (acessórios novos, por exemplo, ficam com a E2).
