@@ -15,7 +15,8 @@
 ### Objetivo
 Edição de fim de ano, só visual: durante o período, o app fica natalino (fundo Noite com vermelho, pelúcia e
 pisca-pisca no topo, neve), **todo bonequinho usa um gorro de Papai Noel** e os **ícones pixel de 12×12** (reações do
-Feed e selos de recorde) também ganham um gorrinho. Depois do período, tudo volta sozinho
+Feed e selos de recorde) também ganham um gorrinho. Na abertura do pacote do Craque, **o pacote vira um presente
+de Natal**. Depois do período, tudo volta sozinho
 ao normal, sem deploy.
 
 ### Quem usa
@@ -34,6 +35,11 @@ Todo mundo que abre o app (jogador, admin, convidado com conta). Não há interr
   selos de recorde do Ranking e do Perfil (Artilheiro, Garçom, Paredão...). Dono, 16 dez 2026: "só de colocar o
   gorrinho já dá um ar de edição especial". É a camada de acessório
   prevista na E2 ([CONTEXT.md › Bonequinho](../../CONTEXT.md#bonequinho-playeravatar-)), sem coluna no banco.
+- **Presente no lugar do pacote** (dono, 16 dez 2026): no período, a abertura do pacote do Craque
+  (`features/pack/pack-opening.tsx`) mostra um **presente de Natal** no lugar do pacote dourado: fechado, tremendo e
+  abrindo, com a mesma força e os mesmos tempos de hoje. Só visual: o deck, a revelação das cartas, os dados, o
+  resultado e o compartilhar não mudam. Depois de 6 jan, volta o pacote de hoje. Com reduzir movimento, segue o mesmo
+  caminho curto de hoje.
 - **Reduzir movimento:** nada natalino anima (neve parada, pisca-pisca aceso e parado).
 - Cores de time (anel branco e preto, camisa do time), tecla amarela, cores de identidade dos avisos do Feed e o
   vermelho de perigo (Ausência, remover) **não mudam**. O vermelho de Natal fica em decoração, nunca em controle.
@@ -57,6 +63,7 @@ Peças (todas `aria-hidden`, pixel art em degraus, `shape-rendering: crispEdges`
 | Mini gorro na aba ativa | Barra de abas | Gorro 8×3 em escala 3 no canto da pílula ativa; o resto da barra não muda |
 | Selo "FELIZ NATAL!" | Só no Feed, ao lado do título (quebra para a linha de baixo em 320 px) | Vermelho, contorno preto de 2 px, texto branco em Silkscreen 16, estrelinhas pixel |
 | Árvore e presentes | Fim do Feed (depois da última resenha) | Árvore 11×14 em escala 4, presentes 8×7 em escala 3 |
+| Presente | Abertura do pacote do Craque (fechado, tremendo, abrindo) | Mesmo tamanho do pacote (22×28 em escala 8, 176×224) e as mesmas 6 linhas de cima como tampa, para a animação de hoje (tremer, tampa girando, luz e raios dourados saindo) valer igual. Caixa vermelha (`#d2001f`, brilho `#ff4d5e` nas colunas 1–2, sombra `#8f0016` nas colunas 18–19, contorno preto), fita dourada vertical nas colunas 9–12 e horizontal nas linhas 10–11 (família `--color-gold`, com brilho e sombra), laço dourado em cima da tampa (linhas 0–2) e uma etiqueta creme com contorno preto nas linhas 16–21 (colunas 3–18), onde ficam os textos de hoje "CRAQUE" e "RODADA 12" em tinta escura. Na abertura, a tampa com o laço sai girando como a tampa do pacote |
 | Gorro | Todo bonequinho e os ícones pixel 12×12 (reações, selos de recorde) | Rosto e corpo grande: troca as linhas 0 e 1 da cabeça pela copa (`...KKKKKKKww`, `..KRRRRRRrww`) e pinta a faixa na linha 2 (`.KWWWWWWWWK.`), mantendo o cabelo que escapa pelos lados. Corpo 8×12: linha 0 `.RRRRRrw`, linha 1 `.WWWWWW.`. Ícone 12×12: o mesmo do rosto (linhas 0 e 1 só o gorro, faixa na linha 2). Cores: vermelho `#d2001f`, sombra `#8f0016`, pelúcia e pompom `#ffffff` |
 
 ### Cenários
@@ -80,6 +87,9 @@ Peças (todas `aria-hidden`, pixel art em degraus, `shape-rendering: crispEdges`
 | C15 | 320, 390 e 430 px | Feed, presença, Times, Ranking, Perfil | sem sobreposição: faixa do topo não cobre título, neve não cobre texto de card, chão não cobre a tecla amarela | Playwright |
 | C17 | no período | Feed (reações) e Ranking/Perfil (selos de recorde) | cada ícone 12×12 tem o gorrinho; o nome do ícone para leitor de tela e a contagem não mudam; fora do período, sem gorro | unitário (mapa) + Playwright |
 | C18 | 320 px | abre o Feed | selo "FELIZ NATAL!" inteiro (quebra para a linha de baixo do título, sem cortar) | Playwright |
+| C19 | no período, resultado saiu | toca em Abrir pacote | o palco mostra o presente fechado (com a etiqueta CRAQUE / RODADA N); ao tocar, treme, a tampa com laço sai girando e a luz sai; depois, as mesmas cartas de hoje, na mesma ordem | Playwright |
+| C20 | depois de 6 jan (`page.clock`) | abre o pacote | o pacote dourado de hoje | Playwright |
+| C21 | no período, reduzir movimento | abre o presente | o mesmo caminho curto de hoje (sem tremer nem girar) | Playwright |
 | C16 | leitor de tela | percorre o Feed | nenhuma peça natalina é lida (todas `aria-hidden`); nomes dos avatares iguais aos de hoje | Playwright |
 
 Console sem erros em todas as telas.
@@ -136,6 +146,7 @@ Sem mudança no `packages/domain`. No front:
 - Qual tema? → **Noite com vermelho** (2ª rodada), com mais vermelho e cara de edição especial (16 dez 2026).
 - Fundo para todos? → **Sim**, por cima da escolha de cada um, que volta depois de 6 jan (16 dez 2026).
 - Início? → **A partir do deploy**, termina em 6 jan às 23h59 de Brasília (16 dez 2026).
+- Presente no lugar do pacote na abertura? → **Sim**, no período; só visual (16 dez 2026).
 - Selo do Feed? → **"FELIZ NATAL!"** no lugar de "EDIÇÃO DE NATAL" (16 dez 2026).
 - Gorrinho nos ícones, reações e selos? → **Sim, fica** (16 dez 2026).
 - Aprovação? → o design agradou; o dono **testa o app em tela** antes da aprovação final; sem merge antes (16 dez 2026).
