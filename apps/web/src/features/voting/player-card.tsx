@@ -222,6 +222,7 @@ export function PlayerCard({
             avatar={player.avatar}
             scale={3}
             hat={xmas === 'flop' ? 'sad' : undefined}
+            villain={xmas === 'flop'}
             className={showFace ? undefined : 'opacity-35 [filter:brightness(0)]'}
           />
         </span>

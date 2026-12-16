@@ -26,6 +26,8 @@ function inSeason<T>(run: () => T): T {
 
 const SAD_COPA = '#737a84';
 const RED = 'var(--color-xmas-red)';
+const GOBLIN_SKIN = '#5fa040';
+const GOBLIN_EYE = '#ff3b3b';
 
 describe('cartas do Natal (C23, C24, C26)', () => {
   it('no período, o Craque é o "bom menino": marcado para o selo e o gorro vermelho de sempre', () => {
@@ -59,6 +61,21 @@ describe('cartas do Natal (C23, C24, C26)', () => {
       expect(html).not.toContain('data-xmas');
       expect(html).not.toContain(RED);
       expect(html).not.toContain(SAD_COPA);
+    }
+  });
+
+  it('C33: no período, o Perna de Pau é o duende rabugento (pele verde e olhos vermelhos) na abertura e no resultado', () => {
+    for (const html of inSeason(() => [flopPack(), flopPage()])) {
+      expect(html).toContain(GOBLIN_SKIN);
+      expect(html).toContain(GOBLIN_EYE);
+    }
+  });
+
+  it('C33: o Craque e o resto do app não viram duende, e fora do período ninguém vira', () => {
+    expect(inSeason(craque)).not.toContain(GOBLIN_SKIN);
+    for (const html of [craque(), flopPack(), flopPage()]) {
+      expect(html).not.toContain(GOBLIN_SKIN);
+      expect(html).not.toContain(GOBLIN_EYE);
     }
   });
 });

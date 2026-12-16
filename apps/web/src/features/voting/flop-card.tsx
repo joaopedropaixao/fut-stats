@@ -49,6 +49,7 @@ export function FlopCard({
               avatar={player.avatar}
               scale={2}
               hat={christmas ? 'sad' : undefined}
+              villain={christmas}
             />
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-2">

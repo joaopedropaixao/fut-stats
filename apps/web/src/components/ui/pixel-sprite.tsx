@@ -2,7 +2,7 @@ import type { PlayerAvatar } from '@fut-stats/shared';
 import { useMemo, type CSSProperties } from 'react';
 import { DEFAULT_AVATAR } from '../../lib/avatar';
 import { useChristmas } from '../../lib/natal';
-import { HAT_PALETTE, resolveHat, type HatKind } from './pixel-avatar-parts';
+import { HAT_PALETTE, resolveHat, VILLAIN_PALETTE, type HatKind } from './pixel-avatar-parts';
 import {
   playerPalette,
   playerSpriteMap,
@@ -23,6 +23,8 @@ type PlayerSpriteProps = {
   style?: CSSProperties;
   /** Gorro de Natal (`true`, o de Papai Noel) ou o murcho do Estraga-Natal (`'sad'`); sem ele vale o período. */
   hat?: boolean | HatKind;
+  /** O duende rabugento do Estraga-Natal (pele verde, braços cruzados): só o Perna de Pau no resultado e na abertura. */
+  villain?: boolean;
 };
 
 /** O bonequinho em pixel, decorativo (o nome do jogador vem sempre em texto ao lado). */
@@ -33,6 +35,7 @@ export function PlayerSprite({
   className,
   style,
   hat: hatProp,
+  villain = false,
 }: PlayerSpriteProps) {
   const christmas = useChristmas();
   const hat = resolveHat(hatProp, christmas);
@@ -40,11 +43,12 @@ export function PlayerSprite({
   const paths = useMemo(() => {
     const value = { skin, hair, hairColor, beard, shirt };
     const palette = playerPalette(value, team);
-    return spritePaths(
-      playerSpriteMap(value, team, hat),
-      hat ? { ...palette, ...HAT_PALETTE } : palette,
-    );
-  }, [skin, hair, hairColor, beard, shirt, team, hat]);
+    return spritePaths(playerSpriteMap(value, team, hat, villain), {
+      ...palette,
+      ...(hat ? HAT_PALETTE : {}),
+      ...(villain ? VILLAIN_PALETTE : {}),
+    });
+  }, [skin, hair, hairColor, beard, shirt, team, hat, villain]);
   return (
     <svg
       aria-hidden

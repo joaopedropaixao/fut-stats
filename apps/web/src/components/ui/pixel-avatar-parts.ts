@@ -297,3 +297,86 @@ export function applyHat(map: SpriteRows, grid: HatGrid, kind: HatKind = 'santa'
       .join('');
   });
 }
+
+/**
+ * O duende rabugento (edição de Natal): o bonequinho do Estraga-Natal, o Perna de Pau do período, no resultado e na
+ * abertura do presente. Desenho nosso (`docs/design/prints/natal/prototipo/gen-duende.mjs`, opção A do dono): pele
+ * verde, orelhas pontudas nas colunas da borda, sobrancelha fechada que desce no meio, olhos vermelhos, boca
+ * emburrada e sombra nas bochechas; no corpo grande, braços cruzados. Sem pelo, focinho, sorriso nem gorro vermelho.
+ * Letras do mapa: `s` pele e `S` sombra dela (verdes na paleta do duende), `e` olho vermelho, `K` contorno.
+ */
+export const VILLAIN_PALETTE: Record<string, string> = {
+  s: '#5fa040',
+  S: '#3d7a2a',
+  e: '#ff3b3b',
+};
+
+export type VillainGrid = 'face' | 'body-large' | 'sprite';
+
+/** A cabeça 12 x 12 do duende: coluna, linha e letra (a partir da coluna 0 da cabeça). */
+const GOBLIN_HEAD: readonly (readonly [number, number, string])[] = [
+  // orelhas pontudas, nas colunas da borda
+  [0, 2, 'K'],
+  [0, 3, 's'],
+  [0, 4, 'S'],
+  [11, 2, 'K'],
+  [11, 3, 's'],
+  [11, 4, 'S'],
+  // sobrancelha fechada (uma barra só, mais baixa no meio)
+  [3, 3, 'K'],
+  [4, 3, 'K'],
+  [5, 4, 'K'],
+  [6, 4, 'K'],
+  [7, 3, 'K'],
+  [8, 3, 'K'],
+  // olhos vermelhos
+  [4, 4, 'e'],
+  [7, 4, 'e'],
+  // boca emburrada (cantos para baixo)
+  [5, 6, 'K'],
+  [6, 6, 'K'],
+  [4, 7, 'K'],
+  [7, 7, 'K'],
+  // sombra embaixo das bochechas
+  [2, 5, 'S'],
+  [9, 5, 'S'],
+];
+
+/** O corpo 8 x 12: orelhas, olhos vermelhos e a sobrancelha. */
+const GOBLIN_SPRITE: readonly (readonly [number, number, string])[] = [
+  [0, 2, 's'],
+  [7, 2, 's'],
+  [0, 1, 'K'],
+  [7, 1, 'K'],
+  [2, 2, 'e'],
+  [5, 2, 'e'],
+  [3, 3, 'K'],
+  [4, 3, 'K'],
+];
+
+/** Os braços cruzados no peito (linhas 13 e 14 do corpo grande), com a camisa (`T`) em volta. */
+const CROSSED_ARMS = ['KTTKKssssssKKTTK', 'KTTKsSSSSSSsKTTK'] as const;
+
+/**
+ * Faz o bonequinho virar o duende: as marcas da cabeça (e os braços cruzados, no corpo grande) por cima do mapa, antes
+ * da camiseta e do gorro. Quem chama tira a barba (o duende não tem).
+ */
+export function applyVillain(map: SpriteRows, grid: VillainGrid): SpriteRows {
+  const rows = map.map((line) => [...line]);
+  const put = (cells: readonly (readonly [number, number, string])[], ox: number) => {
+    for (const [x, y, c] of cells) {
+      const row = rows[y];
+      if (row && row[x + ox] !== undefined) row[x + ox] = c;
+    }
+  };
+  if (grid === 'sprite') put(GOBLIN_SPRITE, 0);
+  else {
+    put(GOBLIN_HEAD, grid === 'body-large' ? 2 : 0);
+    if (grid === 'body-large') {
+      CROSSED_ARMS.forEach((line, i) => {
+        if (rows[13 + i]) rows[13 + i] = [...line];
+      });
+    }
+  }
+  return rows.map((row) => row.join(''));
+}

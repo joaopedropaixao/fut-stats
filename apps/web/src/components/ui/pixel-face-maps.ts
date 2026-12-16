@@ -1,9 +1,16 @@
 import type { PlayerAvatar } from '@fut-stats/shared';
 import { shirtFor, type AvatarHair } from '../../lib/avatar';
-import { applyHat, hatKindOf, personalShirtPalette, type HatKind } from './pixel-avatar-parts';
+import {
+  applyHat,
+  applyVillain,
+  hatKindOf,
+  personalShirtPalette,
+  type HatKind,
+} from './pixel-avatar-parts';
 import {
   avatarPalette,
   layerAvatar,
+  noBeardOrRim,
   shadeHair,
   type SpriteMap,
   type SpriteTeam,
@@ -100,12 +107,15 @@ export function faceMap(
   avatar: PlayerAvatar,
   team: SpriteTeam | null = null,
   hat: boolean | HatKind = false,
+  villain = false,
 ): SpriteMap {
-  const map = shadeHair([
+  const base = shadeHair([
     ...FACE_TOP[avatar.hair],
     ...(avatar.hair === 'LONG' ? FACE_BOTTOM_LONG : FACE_BOTTOM_COMMON),
   ]);
-  const layered = layerAvatar(map, avatar, team, 'head12');
+  const layered = villain
+    ? layerAvatar(applyVillain(base, 'face'), noBeardOrRim(avatar), team, 'head12')
+    : layerAvatar(base, avatar, team, 'head12');
   const kind = hatKindOf(hat);
   return kind ? applyHat(layered, 'face', kind) : layered;
 }

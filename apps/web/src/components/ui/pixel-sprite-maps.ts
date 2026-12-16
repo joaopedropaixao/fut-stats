@@ -9,6 +9,7 @@ import {
   applyBeard,
   applyHat,
   applyShirt,
+  applyVillain,
   hatKindOf,
   personalShirtPalette,
   type BeardGrid,
@@ -185,13 +186,29 @@ export function layerAvatar(
   return applyShirt(rimmed, shirtFor(avatar, team));
 }
 
+/**
+ * O bonequinho do duende (`applyVillain`): sem barba e, sendo verde, sem o contorno claro que o preto precisa sobre a
+ * pele mais escura. A camiseta (`shirt`) segue a dele.
+ */
+export function noBeardOrRim(avatar: PlayerAvatar): PlayerAvatar {
+  return { ...avatar, beard: 'NONE', skin: 'LIGHT' };
+}
+
 /** Mapa do corpo já com barba, camiseta e a marcação do contorno (só quando o preto precisa dele). */
 export function playerSpriteMap(
   avatar: PlayerAvatar,
   team: SpriteTeam | null = null,
   hat: boolean | HatKind = false,
+  villain = false,
 ): SpriteMap {
-  const map = layerAvatar(bodySprite(avatar.hair), avatar, team, 'body8');
+  const map = villain
+    ? layerAvatar(
+        applyVillain(bodySprite(avatar.hair), 'sprite'),
+        noBeardOrRim(avatar),
+        team,
+        'body8',
+      )
+    : layerAvatar(bodySprite(avatar.hair), avatar, team, 'body8');
   const kind = hatKindOf(hat);
   return kind ? applyHat(map, 'sprite', kind) : map;
 }
