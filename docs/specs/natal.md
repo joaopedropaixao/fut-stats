@@ -108,6 +108,9 @@ Peças (todas `aria-hidden`, pixel art em degraus, `shape-rendering: crispEdges`
 | C41 | segredo certo, título vazio ou longo demais, `url` que não começa com "/" | chama a rota | 400 de validação, nada enviado | integração |
 | C42 | segredo certo, 3 assinaturas (uma morta, uma com falha) | chama a rota | envia às vivas com título, texto e `url`; apaga a morta; registra a falha; responde `{ sent, failed, removed }` certos | integração (sender falso) |
 | C43 | o workflow | lido | só `workflow_dispatch`; padrões de título e texto; para sem chamar nada se `confirmar` não for `ENVIAR`; usa `TICK_SECRET` e o endereço derivado do `PROD_TICK_URL` | leitura (QA) |
+| C44 | partida em 16 dez 2026 23h59 (Brasília), relógio no período | abre o resultado/pacote | pacote dourado, "Abrir pacote", sem selos, sem duende, frases de sempre (o gorro de Papai Noel dos bonequinhos segue) | unitário + Playwright |
+| C45 | partida em 17 dez 2026 00h00 (Brasília), relógio no período | abre o resultado/presente | presente, "Abrir presente", selos, duende, frases e imagem de Natal | unitário + Playwright |
+| C46 | partida no período, relógio depois de 6 jan | abre o resultado | como antes (pacote, sem selos nem duende) | unitário |
 | C26 | depois de 6 jan | as mesmas cartas e imagens | iguais às de hoje (selos e frases de hoje, sem gorro) | unitário + Playwright |
 | C27 | no período, no Perfil e na página de um jogador | toca em "Figurinha de Natal" | gera a figurinha 1080×1350 com bonequinho de gorro, apelido, posição, ranking, média e os números do perfil, e abre o compartilhar (ou baixa) | unitário (montagem dos números) + Playwright |
 | C28 | goleiro | gera a figurinha | números de goleiro no lugar de gols e assistências | unitário |
@@ -120,6 +123,15 @@ Console sem erros em todas as telas.
 
 ### Rodada 2 do dono (16 dez 2026, depois do teste em tela)
 O dono testou e aprovou o conjunto; pediu um diferencial a mais. Tudo só no período e só visual, como o resto.
+
+**Regra do resultado de Natal** (dono, 16 dez 2026; data de início escolhida pelo orquestrador, avisada ao dono). Tudo
+o que é do **resultado de uma rodada** (presente no lugar do pacote, ícone e textos "presente", selos "BOM MENINO" e
+"ESTRAGA-NATAL", duende, nuvem de chuva, frases de Natal e a imagem de compartilhar do Craque) só vale se a **partida**
+for a partir de **17 dez 2026, 00h00 de Brasília** (`CHRISTMAS_RESULTS_START` = `2026-12-17T03:00:00.000Z`, parâmetro
+com padrão, comparado com a data da partida da rodada, não com a do fechamento da votação) **e** o relógio ainda
+estiver no período (até 6 jan 23h59). Resultado de partida anterior fica exatamente como antes: pacote, textos, Perna
+de Pau e frases de sempre. O resto do tema (fundo, gorros nos bonequinhos, cenário, figurinha do Perfil, janela de
+novidades) continua global.
 
 **1. Craque "bom menino" e Perna de Pau "Estraga-Natal".** Vale no resultado da votação, na abertura do presente
 (cartas) e na imagem de compartilhar. Dados, deck, ordem e regras não mudam.
