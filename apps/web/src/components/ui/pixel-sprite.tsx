@@ -1,6 +1,8 @@
 import type { PlayerAvatar } from '@fut-stats/shared';
 import { useMemo, type CSSProperties } from 'react';
 import { DEFAULT_AVATAR } from '../../lib/avatar';
+import { useChristmas } from '../../lib/natal';
+import { HAT_PALETTE } from './pixel-avatar-parts';
 import {
   playerPalette,
   playerSpriteMap,
@@ -19,6 +21,8 @@ type PlayerSpriteProps = {
   scale?: number;
   className?: string;
   style?: CSSProperties;
+  /** Gorro de Natal; sem ele vale o período (`useChristmas`). */
+  hat?: boolean;
 };
 
 /** O bonequinho em pixel, decorativo (o nome do jogador vem sempre em texto ao lado). */
@@ -28,12 +32,19 @@ export function PlayerSprite({
   scale = 2,
   className,
   style,
+  hat: hatProp,
 }: PlayerSpriteProps) {
+  const christmas = useChristmas();
+  const hat = hatProp ?? christmas;
   const { skin, hair, hairColor, beard, shirt } = avatar;
   const paths = useMemo(() => {
     const value = { skin, hair, hairColor, beard, shirt };
-    return spritePaths(playerSpriteMap(value, team), playerPalette(value, team));
-  }, [skin, hair, hairColor, beard, shirt, team]);
+    const palette = playerPalette(value, team);
+    return spritePaths(
+      playerSpriteMap(value, team, hat),
+      hat ? { ...palette, ...HAT_PALETTE } : palette,
+    );
+  }, [skin, hair, hairColor, beard, shirt, team, hat]);
   return (
     <svg
       aria-hidden

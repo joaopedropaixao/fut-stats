@@ -1,6 +1,8 @@
 import type { PlayerAvatar } from '@fut-stats/shared';
 import { useMemo, type CSSProperties } from 'react';
 import { DEFAULT_AVATAR } from '../../lib/avatar';
+import { useChristmas } from '../../lib/natal';
+import { HAT_PALETTE } from './pixel-avatar-parts';
 import {
   BODY_LARGE_HEIGHT,
   BODY_LARGE_WIDTH,
@@ -17,6 +19,8 @@ type PixelBodyLargeProps = {
   scale?: number;
   className?: string;
   style?: CSSProperties;
+  /** Gorro de Natal; sem ele vale o período (`useChristmas`). */
+  hat?: boolean;
 };
 
 /**
@@ -30,12 +34,19 @@ export function PixelBodyLarge({
   scale = 4,
   className,
   style,
+  hat: hatProp,
 }: PixelBodyLargeProps) {
+  const christmas = useChristmas();
+  const hat = hatProp ?? christmas;
   const { skin, hair, hairColor, beard, shirt } = avatar;
   const paths = useMemo(() => {
     const value = { skin, hair, hairColor, beard, shirt };
-    return spritePaths(bodyLargeMap(value, team), bodyLargePalette(value, team));
-  }, [skin, hair, hairColor, beard, shirt, team]);
+    const palette = bodyLargePalette(value, team);
+    return spritePaths(
+      bodyLargeMap(value, team, hat),
+      hat ? { ...palette, ...HAT_PALETTE } : palette,
+    );
+  }, [skin, hair, hairColor, beard, shirt, team, hat]);
   return (
     <svg
       aria-hidden

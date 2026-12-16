@@ -1,4 +1,5 @@
 import type { PlayerAvatar } from '@fut-stats/shared';
+import { applyHat } from './pixel-avatar-parts';
 import { FACE_TOP } from './pixel-face-maps';
 import {
   avatarPalette,
@@ -53,8 +54,15 @@ const BODY_BELOW = [
   '..KbbbbKKbbbbK..',
 ] as const;
 
-/** O mapa do corpo grande (24 linhas de 16 colunas): cabelo com sombra, barba e camiseta (a do time vence). */
-export function bodyLargeMap(avatar: PlayerAvatar, team: SpriteTeam | null = null): SpriteMap {
+/**
+ * O mapa do corpo grande (24 linhas de 16 colunas): cabelo com sombra, barba e camiseta (a do time vence). Com `hat`,
+ * o gorro de Natal por cima.
+ */
+export function bodyLargeMap(
+  avatar: PlayerAvatar,
+  team: SpriteTeam | null = null,
+  hat = false,
+): SpriteMap {
   const long = avatar.hair === 'LONG';
   const map = shadeHair([
     ...FACE_TOP[avatar.hair].map(pad),
@@ -62,7 +70,8 @@ export function bodyLargeMap(avatar: PlayerAvatar, team: SpriteTeam | null = nul
     ...(long ? TORSO_LONG : TORSO_COMMON),
     ...BODY_BELOW,
   ]);
-  return layerAvatar(map, avatar, team, 'head12', 2);
+  const layered = layerAvatar(map, avatar, team, 'head12', 2);
+  return hat ? applyHat(layered, 'body-large') : layered;
 }
 
 /** Paleta do corpo grande: a do rosto (pele, cabelo, sombra, contorno) mais a camisa, o calção e a chuteira. */

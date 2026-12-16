@@ -203,3 +203,58 @@ export function personalShirtPalette(
   colors.forEach((color, i) => (palette[String(i + 1)] = color));
   return body ? { ...palette, k: shorts, b: 'var(--color-track)' } : palette;
 }
+
+/**
+ * O gorro de Papai Noel (edição de Natal, `lib/natal.ts`): a camada de acessório prevista na E2, sem coluna no banco.
+ * Letras próprias, para não bater com as de nenhum mapa: `X` contorno, `A` vermelho, `a` sombra do vermelho e `Z`
+ * pelúcia e pompom. Arte do protótipo `docs/design/prints/natal/prototipo/natal-inject.js` (opção A).
+ */
+export const HAT_PALETTE: Record<string, string> = {
+  X: 'var(--color-outline)',
+  A: 'var(--color-xmas-red)',
+  a: 'var(--color-xmas-red-shadow)',
+  Z: 'var(--color-snow)',
+};
+
+/** Onde o gorro vai: o rosto 12 x 12, o corpo grande 16 x 24, o corpo 8 x 12 e os ícones pixel de 12 x 12. */
+export type HatGrid = 'face' | 'body-large' | 'sprite' | 'icon';
+
+interface HatSpec {
+  /** Largura da grade (outra largura não ganha gorro). */
+  width: number;
+  /** Colunas à esquerda do desenho (o corpo grande tem 2 de folga de cada lado da cabeça). */
+  offsetX: number;
+  /** Quantas linhas de cima o gorro troca por inteiro; a seguinte é só a faixa, por cima do que estava. */
+  crown: number;
+  /** A copa (as `crown` primeiras linhas) e a faixa (a última); `.` é vazio, e na faixa deixa passar o que estava. */
+  rows: readonly string[];
+}
+
+const HAT_12 = ['...XXXXXXXZZ', '..XAAAAAAaZZ', '.XZZZZZZZZX.'] as const;
+
+const HATS: Record<HatGrid, HatSpec> = {
+  face: { width: 12, offsetX: 0, crown: 2, rows: HAT_12 },
+  'body-large': { width: 16, offsetX: 2, crown: 2, rows: HAT_12 },
+  icon: { width: 12, offsetX: 0, crown: 2, rows: HAT_12 },
+  sprite: { width: 8, offsetX: 0, crown: 1, rows: ['.AAAAAaZ', '.ZZZZZZ.'] },
+};
+
+/**
+ * Põe o gorro no mapa: as linhas da copa trocam o que havia (o topo da cabeça some embaixo dele) e a faixa pinta por
+ * cima da linha seguinte, mantendo o cabelo que escapa pelos lados. O resto do mapa não muda.
+ */
+export function applyHat(map: SpriteRows, grid: HatGrid): SpriteRows {
+  const { width, offsetX, crown, rows } = HATS[grid];
+  if (map[0]?.length !== width) return map;
+  return map.map((line, y) => {
+    const hat = rows[y];
+    if (hat === undefined) return line;
+    return [...line]
+      .map((c, x) => {
+        const h = hat[x - offsetX] ?? '.';
+        if (y < crown) return h;
+        return h === '.' ? c : h;
+      })
+      .join('');
+  });
+}

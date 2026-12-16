@@ -1,6 +1,6 @@
 import type { PlayerAvatar } from '@fut-stats/shared';
 import { shirtFor, type AvatarHair } from '../../lib/avatar';
-import { personalShirtPalette } from './pixel-avatar-parts';
+import { applyHat, personalShirtPalette } from './pixel-avatar-parts';
 import {
   avatarPalette,
   layerAvatar,
@@ -92,13 +92,21 @@ const FACE_BOTTOM_LONG = [
   'TTTTTTTTTTTT',
 ] as const;
 
-/** O mapa do rosto (12 linhas de 12 colunas): cabelo, barba e camiseta (a do time vence a pessoal). */
-export function faceMap(avatar: PlayerAvatar, team: SpriteTeam | null = null): SpriteMap {
+/**
+ * O mapa do rosto (12 linhas de 12 colunas): cabelo, barba e camiseta (a do time vence a pessoal). Com `hat`, o gorro
+ * de Natal por cima (a camada de acessório).
+ */
+export function faceMap(
+  avatar: PlayerAvatar,
+  team: SpriteTeam | null = null,
+  hat = false,
+): SpriteMap {
   const map = shadeHair([
     ...FACE_TOP[avatar.hair],
     ...(avatar.hair === 'LONG' ? FACE_BOTTOM_LONG : FACE_BOTTOM_COMMON),
   ]);
-  return layerAvatar(map, avatar, team, 'head12');
+  const layered = layerAvatar(map, avatar, team, 'head12');
+  return hat ? applyHat(layered, 'face') : layered;
 }
 
 /** Paleta do rosto: pele, cabelo, contorno e a camisa do time (ou o tom neutro, sem time). */

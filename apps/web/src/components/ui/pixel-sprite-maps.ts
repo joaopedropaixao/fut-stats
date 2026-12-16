@@ -5,7 +5,13 @@
 
 import type { PlayerAvatar, PostReaction } from '@fut-stats/shared';
 import { DEFAULT_AVATAR, shirtFor, type AvatarHair } from '../../lib/avatar';
-import { applyBeard, applyShirt, personalShirtPalette, type BeardGrid } from './pixel-avatar-parts';
+import {
+  applyBeard,
+  applyHat,
+  applyShirt,
+  personalShirtPalette,
+  type BeardGrid,
+} from './pixel-avatar-parts';
 
 /** Mapa de pixels: uma letra por cor, `.` é vazio. */
 export type SpriteMap = readonly string[];
@@ -162,8 +168,8 @@ export function playerPalette(
 
 /**
  * As camadas do boneco, de baixo para cima: corpo (o mapa) → barba → contorno do preto → camiseta → acessório
- * (a camada vazia: a E2 entra aqui, depois da camiseta, sem mexer nas de baixo). `team` decide a camiseta: com
- * time, vale a do time e a pessoal fica de fora.
+ * (o gorro de Natal, `applyHat`, é aplicado depois por quem chama, depois da camiseta, sem mexer nas de baixo).
+ * `team` decide a camiseta: com time, vale a do time e a pessoal fica de fora.
  */
 export function layerAvatar(
   body: SpriteMap,
@@ -178,8 +184,13 @@ export function layerAvatar(
 }
 
 /** Mapa do corpo já com barba, camiseta e a marcação do contorno (só quando o preto precisa dele). */
-export function playerSpriteMap(avatar: PlayerAvatar, team: SpriteTeam | null = null): SpriteMap {
-  return layerAvatar(bodySprite(avatar.hair), avatar, team, 'body8');
+export function playerSpriteMap(
+  avatar: PlayerAvatar,
+  team: SpriteTeam | null = null,
+  hat = false,
+): SpriteMap {
+  const map = layerAvatar(bodySprite(avatar.hair), avatar, team, 'body8');
+  return hat ? applyHat(map, 'sprite') : map;
 }
 
 /** Caminhos SVG por cor: `{ cor: 'M0 0h2v1h-2z...' }`. Letra fora da paleta (e `.`) fica vazia. */
@@ -291,6 +302,12 @@ export const REACTION_SPRITES = {
     '...KKKKKK...',
   ],
 } as const satisfies Record<PostReaction, SpriteMap>;
+
+/** O mapa do ícone de reação; com `hat`, o gorro de Natal (só nos de 12 colunas: o OSS!, de texto, fica como está). */
+export function reactionSpriteMap(reaction: PostReaction, hat = false): SpriteMap {
+  const map = REACTION_SPRITES[reaction];
+  return hat ? applyHat(map, 'icon') : map;
+}
 
 /** As cores de cada ícone de reação (tokens do DS). O amarelo só entra no cartão amarelo, por decisão do dono. */
 export const REACTION_PALETTES = {
