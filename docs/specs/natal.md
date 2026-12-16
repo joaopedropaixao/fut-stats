@@ -39,7 +39,9 @@ Todo mundo que abre o app (jogador, admin, convidado com conta). Não há interr
   (`features/pack/pack-opening.tsx`) mostra um **presente de Natal** no lugar do pacote dourado: fechado, tremendo e
   abrindo, com a mesma força e os mesmos tempos de hoje. Só visual: o deck, a revelação das cartas, os dados, o
   resultado e o compartilhar não mudam. Depois de 6 jan, volta o pacote de hoje. Com reduzir movimento, segue o mesmo
-  caminho curto de hoje.
+  caminho curto de hoje. Em volta, também no período: o ícone do aviso "O resultado saiu" no Feed vira o presente,
+  a tecla vira **"ABRIR PRESENTE"**, "Toque para abrir" fica igual e o nome para leitor de tela do presente fechado
+  vira **"Abrir o presente da rodada N"**. Fora do período, tudo volta a "pacote".
 - **Reduzir movimento:** nada natalino anima (neve parada, pisca-pisca aceso e parado).
 - Cores de time (anel branco e preto, camisa do time), tecla amarela, cores de identidade dos avisos do Feed e o
   vermelho de perigo (Ausência, remover) **não mudam**. O vermelho de Natal fica em decoração, nunca em controle.
@@ -90,6 +92,7 @@ Peças (todas `aria-hidden`, pixel art em degraus, `shape-rendering: crispEdges`
 | C19 | no período, resultado saiu | toca em Abrir pacote | o palco mostra o presente fechado (com a etiqueta CRAQUE / RODADA N); ao tocar, treme, a tampa com laço sai girando e a luz sai; depois, as mesmas cartas de hoje, na mesma ordem | Playwright |
 | C20 | depois de 6 jan (`page.clock`) | abre o pacote | o pacote dourado de hoje | Playwright |
 | C21 | no período, reduzir movimento | abre o presente | o mesmo caminho curto de hoje (sem tremer nem girar) | Playwright |
+| C22 | no período, resultado saiu | abre o Feed | o aviso "O resultado saiu" tem o ícone do presente e a tecla "ABRIR PRESENTE"; no palco, o botão se chama "Abrir o presente da rodada N" e o texto "Toque para abrir" segue igual; depois de 6 jan, ícone e textos de "pacote" de hoje | Playwright |
 | C16 | leitor de tela | percorre o Feed | nenhuma peça natalina é lida (todas `aria-hidden`); nomes dos avatares iguais aos de hoje | Playwright |
 
 Console sem erros em todas as telas.
@@ -147,6 +150,8 @@ Sem mudança no `packages/domain`. No front:
 - Fundo para todos? → **Sim**, por cima da escolha de cada um, que volta depois de 6 jan (16 dez 2026).
 - Início? → **A partir do deploy**, termina em 6 jan às 23h59 de Brasília (16 dez 2026).
 - Presente no lugar do pacote na abertura? → **Sim**, no período; só visual (16 dez 2026).
+- Textos e ícone em volta do presente? → **Sim** (opção 1): ícone do aviso vira o presente, "ABRIR PRESENTE",
+  "Abrir o presente da rodada N" para leitor de tela; "Toque para abrir" igual; fora do período, "pacote" (16 dez 2026).
 - Selo do Feed? → **"FELIZ NATAL!"** no lugar de "EDIÇÃO DE NATAL" (16 dez 2026).
 - Gorrinho nos ícones, reações e selos? → **Sim, fica** (16 dez 2026).
 - Aprovação? → o design agradou; o dono **testa o app em tela** antes da aprovação final; sem merge antes (16 dez 2026).
