@@ -97,6 +97,7 @@ Peças (todas `aria-hidden`, pixel art em degraus, `shape-rendering: crispEdges`
 | C24 | no período, resultado com Perna de Pau | abre o presente e a página do resultado | carta do Perna de Pau com o selo "ESTRAGA-NATAL", gorro murcho e remendado sem pompom, nuvenzinha de chuva e uma das frases de Natal | unitário (mapa e frase) + Playwright |
 | C25 | no período | gera a imagem de compartilhar do Craque | sai com o selo "BOM MENINO", a frase de Natal e o gorro vermelho (o Perna de Pau não tem imagem de compartilhar, decisão do dono de 20 nov) | unitário + Playwright |
 | C32 | no período, várias rodadas | resultado de cada rodada | frase de Natal da lista certa (Craque / Perna de Pau), igual para todo jogador e no compartilhar da mesma rodada, variando entre rodadas; cabe inteira em 320 px e na imagem | unitário + Playwright |
+| C33 | no período, resultado com Perna de Pau | abre a página do resultado e a abertura do presente | o bonequinho do Perna de Pau é o duende (pele verde, orelhas, olhos vermelhos, sobrancelha fechada, boca emburrada, braços cruzados no corpo grande, cabelo do jogador, gorro murcho, sem barba), legível como vilão em escala 2 e 3; o avatar dele em outras telas segue normal; fora do período, o de hoje | unitário (mapas) + Playwright |
 | C26 | depois de 6 jan | as mesmas cartas e imagens | iguais às de hoje (selos e frases de hoje, sem gorro) | unitário + Playwright |
 | C27 | no período, no Perfil e na página de um jogador | toca em "Figurinha de Natal" | gera a figurinha 1080×1350 com bonequinho de gorro, apelido, posição, ranking, média e os números do perfil, e abre o compartilhar (ou baixa) | unitário (montagem dos números) + Playwright |
 | C28 | goleiro | gera a figurinha | números de goleiro no lugar de gols e assistências | unitário |
@@ -124,6 +125,14 @@ O dono testou e aprovou o conjunto; pediu um diferencial a mais. Tudo só no per
     remendo marrom `#b07a35` de 2 px, ponta caída de 2 px **sem pompom**; cores ajustadas depois do QA para ficar legível
     em escala 2), e uma **nuvenzinha de chuva pixel** cinza em cima da carta (no lugar de estrelas), parada com reduzir
     movimento. A madeira da carta de hoje fica.
+- **Duende rabugento** (dono, 16 dez 2026, opção A, desenho aprovado em
+  `docs/design/prints/natal/prototipo/portao-duende.png`, gerado por `gen-duende.mjs`): no período, o bonequinho do
+  Perna de Pau, **só no resultado e na abertura do presente** (todas as escalas), vira um duende nosso. Pele verde
+  `#5fa040` com sombra `#3d7a2a`, orelhas pontudas nas colunas da borda, olhos vermelhos `#ff3b3b`, sobrancelha fechada
+  (barra que desce no meio), boca emburrada (cantos para baixo) e, no corpo grande, braços cruzados no peito. Fica o
+  cabelo do jogador e o gorro murcho e remendado; a barba sai; a camiseta é a da carta de hoje. Sem pelo, sem focinho,
+  sem sorriso, sem gorro vermelho, sem nome ou fala de personagem de terceiros. Critério: quem olha vê um **vilão de
+  cara**, sem ler o selo, inclusive na escala 2 da página do resultado. O avatar dele no resto do app não muda.
 - **Frases de Natal** (dono, 16 dez 2026: "algumas frases especiais de natal [...] quando sai o resultado"), só no
   resultado (página do resultado, abertura do presente e imagem de compartilhar do Craque); a votação não muda. Tom de
   resenha, leve, sem ofender. Escolha estável pela rodada e pelo jogador, como hoje: a mesma rodada mostra a mesma frase
