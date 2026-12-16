@@ -5,7 +5,7 @@
 | **Fatia** | `natal` (#25 da Trilha) |
 | **Modo** | Front |
 | **Parte de** | — |
-| **Status** | rascunho |
+| **Status** | design aprovado em 16 dez 2026; aprovação final só depois de o dono testar o app em tela (sem merge antes) |
 | **Base** | develop @ac067ee |
 | **Depende de** | — |
 | **Toca em** | `apps/web/src/lib/natal.ts`, `apps/web/src/components/ui/pixel-*`, `apps/web/src/components/ui/tab-bar.tsx`, `apps/web/src/components/ui/alert-frame.tsx`, `apps/web/src/app/shell.tsx`, `apps/web/src/lib/theme.ts`, `apps/web/src/index.css`, `apps/web/src/styles/theme.css`, `docs/design/tokens.css`, `apps/web/src/features/{feed,ranking,group,history,pack}`, `apps/web/src/pages/feed` |
@@ -14,7 +14,8 @@
 
 ### Objetivo
 Edição de fim de ano, só visual: durante o período, o app fica natalino (fundo Noite com vermelho, pelúcia e
-pisca-pisca no topo, neve) e **todo bonequinho usa um gorro de Papai Noel**. Depois do período, tudo volta sozinho
+pisca-pisca no topo, neve), **todo bonequinho usa um gorro de Papai Noel** e os **ícones pixel de 12×12** (reações do
+Feed e selos de recorde) também ganham um gorrinho. Depois do período, tudo volta sozinho
 ao normal, sem deploy.
 
 ### Quem usa
@@ -28,7 +29,10 @@ Todo mundo que abre o app (jogador, admin, convidado com conta). Não há interr
   cada um (a escolha não é apagada e volta sozinha depois de 6 jan). Hoje a escolha só existe na vitrine de
   componentes (`/dev/componentes`); nenhuma tela do app muda por isso.
 - **Gorro:** opção A, dentro do desenho, nos três desenhos do bonequinho (rosto 12×12, corpo 8×12 e corpo grande
-  16×24) e em todos os tamanhos e lugares, inclusive a imagem de compartilhar do pacote. É a camada de acessório
+  16×24) e em todos os tamanhos e lugares, inclusive a imagem de compartilhar do pacote. O mesmo gorro vai nos
+  **ícones pixel de 12×12**: as reações do Feed (Bola, Bagre, Cartão amarelo, Pipocou e as demais da grade 12×12) e os
+  selos de recorde do Ranking e do Perfil (Artilheiro, Garçom, Paredão...). Dono, 16 dez 2026: "só de colocar o
+  gorrinho já dá um ar de edição especial". É a camada de acessório
   prevista na E2 ([CONTEXT.md › Bonequinho](../../CONTEXT.md#bonequinho-playeravatar-)), sem coluna no banco.
 - **Reduzir movimento:** nada natalino anima (neve parada, pisca-pisca aceso e parado).
 - Cores de time (anel branco e preto, camisa do time), tecla amarela, cores de identidade dos avisos do Feed e o
@@ -48,12 +52,12 @@ Peças (todas `aria-hidden`, pixel art em degraus, `shape-rendering: crispEdges`
 | Faixa do topo | Moldura do app logado (`AppShell`), acima do conteúdo, **rola com a página** | Faixa vermelha de 10 px, pelúcia em gomos arredondados (grade de 3 px, sombra creme na ponta) e pisca-pisca em curva (vermelho, ouro, verde, creme) piscando em degraus. O conteúdo desce 26 px |
 | Holofote vermelho | Fundo do app | Token `--color-floodlight` vira `rgb(210 0 31 / 44%)` no período |
 | Neve caindo | Camada fixa **atrás** do conteúdo | ~34 flocos de 2 e 4 px, opacidade 0,4 a 0,7, queda lenta (9 a 19 s); só aparece nos vãos entre os cards |
-| Neve assentada | Um "grande momento" por tela: aviso grande do Feed, card VOCÊ do Ranking, figurinha do Perfil, primeiro card do Histórico | Montinhos em escada (vizinhas variam no máximo 1 degrau, grade de 2 px), base reta em cima da borda, cheios nos cantos, vãos onde a moldura aparece, sombra azul-acinzentada (`#a9b8cc`) embaixo e pingentes de 1 px (`#dbe7f5`) descendo pela borda, sem invadir o título |
+| Neve assentada | Um "grande momento" por tela: aviso grande do Feed, card VOCÊ do Ranking, figurinha do Perfil, primeiro card do Histórico | Fica **fora** do card (o VOCÊ do Ranking tem `overflow: hidden` e cortaria a neve) e não acompanha a animação de entrada. Montinhos em escada (vizinhas variam no máximo 1 degrau, grade de 2 px), base reta em cima da borda, cheios nos cantos, vãos onde a moldura aparece, sombra azul-acinzentada (`#a9b8cc`) embaixo e pingentes de 1 px (`#dbe7f5`) descendo pela borda, sem invadir o título |
 | Chão | Fixo atrás da barra de abas, 30 px | Duas camadas de dunas baixas (a de trás na sombra azulada); não cobre conteúdo nem a tecla amarela |
 | Mini gorro na aba ativa | Barra de abas | Gorro 8×3 em escala 3 no canto da pílula ativa; o resto da barra não muda |
-| Selo "EDIÇÃO DE NATAL" | Só no Feed, ao lado do título (quebra para a linha de baixo em 320 px) | Vermelho, contorno preto de 2 px, texto branco em Silkscreen 16, estrelinhas pixel |
+| Selo "FELIZ NATAL!" | Só no Feed, ao lado do título (quebra para a linha de baixo em 320 px) | Vermelho, contorno preto de 2 px, texto branco em Silkscreen 16, estrelinhas pixel |
 | Árvore e presentes | Fim do Feed (depois da última resenha) | Árvore 11×14 em escala 4, presentes 8×7 em escala 3 |
-| Gorro | Todo bonequinho | Rosto e corpo grande: troca as linhas 0 e 1 da cabeça pela copa (`...KKKKKKKww`, `..KRRRRRRrww`) e pinta a faixa na linha 2 (`.KWWWWWWWWK.`), mantendo o cabelo que escapa pelos lados. Corpo 8×12: linha 0 `.RRRRRrw`, linha 1 `.WWWWWW.`. Cores: vermelho `#d2001f`, sombra `#8f0016`, pelúcia e pompom `#ffffff` |
+| Gorro | Todo bonequinho e os ícones pixel 12×12 (reações, selos de recorde) | Rosto e corpo grande: troca as linhas 0 e 1 da cabeça pela copa (`...KKKKKKKww`, `..KRRRRRRrww`) e pinta a faixa na linha 2 (`.KWWWWWWWWK.`), mantendo o cabelo que escapa pelos lados. Corpo 8×12: linha 0 `.RRRRRrw`, linha 1 `.WWWWWW.`. Ícone 12×12: o mesmo do rosto (linhas 0 e 1 só o gorro, faixa na linha 2). Cores: vermelho `#d2001f`, sombra `#8f0016`, pelúcia e pompom `#ffffff` |
 
 ### Cenários
 
@@ -74,6 +78,8 @@ Peças (todas `aria-hidden`, pixel art em degraus, `shape-rendering: crispEdges`
 | C13 | no período | gera a imagem de compartilhar do pacote | a carta sai com o gorro | Playwright |
 | C14 | `prefers-reduced-motion: reduce` | abre o Feed | nenhum elemento natalino com animação | Playwright |
 | C15 | 320, 390 e 430 px | Feed, presença, Times, Ranking, Perfil | sem sobreposição: faixa do topo não cobre título, neve não cobre texto de card, chão não cobre a tecla amarela | Playwright |
+| C17 | no período | Feed (reações) e Ranking/Perfil (selos de recorde) | cada ícone 12×12 tem o gorrinho; o nome do ícone para leitor de tela e a contagem não mudam; fora do período, sem gorro | unitário (mapa) + Playwright |
+| C18 | 320 px | abre o Feed | selo "FELIZ NATAL!" inteiro (quebra para a linha de baixo do título, sem cortar) | Playwright |
 | C16 | leitor de tela | percorre o Feed | nenhuma peça natalina é lida (todas `aria-hidden`); nomes dos avatares iguais aos de hoje | Playwright |
 
 Console sem erros em todas as telas.
@@ -91,9 +97,9 @@ Sem mudança no `packages/domain`. No front:
 - `apps/web/src/lib/natal.ts`: `CHRISTMAS_END = new Date('2027-01-07T02:59:59.999Z')`;
   `isChristmasSeason(now: Date, config = { end: CHRISTMAS_END }): boolean`; hook `useChristmas()` (lê o relógio uma
   vez ao abrir; não precisa virar o tema no meio da sessão).
-- `pixel-avatar-parts.ts`: `applyHat(map, grid: 'face' | 'body-large' | 'sprite')` e a paleta do gorro; `faceMap`,
+- `pixel-avatar-parts.ts`: `applyHat(map, grid: 'face' | 'body-large' | 'sprite' | 'icon')` e a paleta do gorro; `faceMap`,
   `bodyLargeMap` e `playerSpriteMap` ganham `hat = false` (padrão: igual a hoje). `PixelFace`, `PixelBodyLarge`,
-  `PlayerSprite` e o `share-draw` passam `hat` a partir de `useChristmas()` (ou de um parâmetro, no canvas).
+  `PlayerSprite`, os ícones de reação (`REACTION_SPRITE_SIZE = 12`) e de selo de recorde, e o `share-draw` passam `hat` a partir de `useChristmas()` (ou de um parâmetro, no canvas).
 - `theme.ts`: `applyBackground` aplica `data-theme="night"` e `data-natal` no período, sem regravar a escolha.
 
 ### Tela
@@ -130,6 +136,9 @@ Sem mudança no `packages/domain`. No front:
 - Qual tema? → **Noite com vermelho** (2ª rodada), com mais vermelho e cara de edição especial (16 dez 2026).
 - Fundo para todos? → **Sim**, por cima da escolha de cada um, que volta depois de 6 jan (16 dez 2026).
 - Início? → **A partir do deploy**, termina em 6 jan às 23h59 de Brasília (16 dez 2026).
+- Selo do Feed? → **"FELIZ NATAL!"** no lugar de "EDIÇÃO DE NATAL" (16 dez 2026).
+- Gorrinho nos ícones, reações e selos? → **Sim, fica** (16 dez 2026).
+- Aprovação? → o design agradou; o dono **testa o app em tela** antes da aprovação final; sem merge antes (16 dez 2026).
 - Neve e passada geral → o dono pediu o impeccable no design de Natal inteiro (16 dez 2026); resultado em
   `portao-1-v3.png`.
 

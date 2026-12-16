@@ -147,13 +147,27 @@ window.__natal = function natal() {
     return `<svg width="${n * U}" height="${(max + 3) * U}" shape-rendering="crispEdges">${rects(cells)}</svg>`;
   }
   const frame = document.querySelector('main .moment-frame');
-  if (frame && !frame.querySelector('.natal-cap')) {
-    if (getComputedStyle(frame).position === 'static') frame.style.position = 'relative';
+  if (frame && !frame.querySelector('.natal-cap') && !frame.parentElement.classList.contains('natal-cap-host')) {
+    // card que corta o que passa da borda (overflow hidden, ex.: VOCÊ do Ranking): a neve vai num invólucro por fora
+    let host = frame;
+    if (getComputedStyle(frame).overflow !== 'visible') {
+      host = document.createElement('div');
+      host.className = 'natal-cap-host';
+      frame.parentNode.insertBefore(host, frame);
+      host.appendChild(frame);
+    }
+    if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
     const cap = document.createElement('span');
     cap.className = 'natal-cap';
     cap.setAttribute('aria-hidden', 'true');
     cap.innerHTML = snowCap(frame.getBoundingClientRect().width + 6, 7);
-    frame.prepend(cap);
+    host.prepend(cap);
+    if (host !== frame) {
+      // offsetTop/Left: não muda com a animação de entrada do card (que recomeça ao mudar o card de lugar)
+      cap.style.top = `${frame.offsetTop - 14}px`;
+      cap.style.left = `${frame.offsetLeft - 3}px`;
+      cap.style.right = 'auto';
+    }
   }
 
   // 5. Chão: dunas baixas só atrás da barra de abas (não cobre conteúdo nem a tecla amarela)
@@ -174,7 +188,7 @@ window.__natal = function natal() {
     document.body.appendChild(g);
   }
 
-  // 6. Feed: selo "EDIÇÃO DE NATAL" ao lado do título e, no fim da página, a árvore com os presentes
+  // 6. Feed: selo "FELIZ NATAL!" ao lado do título e, no fim da página, a árvore com os presentes
   const TREE = [
     '.....Y.....',
     '....YYY....',
@@ -221,7 +235,7 @@ window.__natal = function natal() {
     const rb = document.createElement('span');
     rb.className = 'natal-ribbon';
     rb.setAttribute('aria-hidden', 'true');
-    rb.innerHTML = `${sprite(STAR, 2)}EDIÇÃO DE NATAL${sprite(STAR, 2)}`;
+    rb.innerHTML = `${sprite(STAR, 2)}FELIZ NATAL!${sprite(STAR, 2)}`;
     h1.appendChild(rb);
     const main = document.querySelector('main');
     const end = document.createElement('div');
