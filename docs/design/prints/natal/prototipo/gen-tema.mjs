@@ -119,6 +119,126 @@ function snow(w, h, n, seed) {
   return `<div class="snow">${out}</div>`;
 }
 
+
+// ---- Neve, 3ª rodada (refinamento): montinhos, gomos e dunas em vez de colunas sorteadas soltas ----
+const SNOW = '#ffffff';
+const SNOW_SHADE = '#a9b8cc'; // sombra azul-acinzentada embaixo de todo montinho
+const ICE = '#dbe7f5';
+const FUR_SHADE = '#d9d2c3';
+
+/** Perfil de montinhos: pontos de controle espaçados e interpolados, vizinhas variam no máximo 1 degrau. */
+function moundProfile(n, seed, { max, spacing, gapChance = 0, cornerFull = true }) {
+  const r = rng(seed);
+  const ctrl = [];
+  for (let x = 0; x <= n + spacing; x += spacing) {
+    let h = 1 + Math.floor(r() * max);
+    if (gapChance && r() < gapChance) h = 0;
+    ctrl.push(h);
+  }
+  if (cornerFull) {
+    ctrl[0] = max;
+    const last = Math.floor((n - 1) / spacing);
+    ctrl[last] = Math.max(ctrl[last], max - 1);
+    ctrl[last + 1] = max;
+  }
+  const h = [];
+  for (let x = 0; x < n; x++) {
+    const i = Math.floor(x / spacing);
+    const t = (x % spacing) / spacing;
+    h.push(Math.round(ctrl[i] + (ctrl[i + 1] - ctrl[i]) * t));
+  }
+  // garante a escada: no máximo 1 degrau entre vizinhas (duas passadas)
+  for (let k = 0; k < 2; k++)
+    for (let x = 1; x < n; x++) {
+      if (h[x] > h[x - 1] + 1) h[x] = h[x - 1] + 1;
+      if (h[n - x - 1] > h[n - x] + 1) h[n - x - 1] = h[n - x] + 1;
+    }
+  return h;
+}
+
+/** Neve assentada em cima da borda de um card: base reta colada na borda, pingentes de 1 px descendo por ela. */
+function snowCap(width, seed, { max = 6, icicleMax = 4 } = {}) {
+  const U = 2;
+  const n = Math.round(width / U);
+  const h = moundProfile(n, seed, { max, spacing: 7, gapChance: 0.15 });
+  const r = rng(seed + 99);
+  let d = '';
+  for (let x = 0; x < n; x++) {
+    if (h[x] <= 0) continue;
+    d += `<rect x="${x * U}" y="${(max - h[x]) * U}" width="${U}" height="${(h[x] - 1) * U + 1}" fill="${SNOW}"/>`;
+    d += `<rect x="${x * U}" y="${max * U - 1}" width="${U}" height="1" fill="${SNOW_SHADE}"/>`;
+    if (h[x] >= 2 && x > 2 && x < n - 3 && r() < 0.07) {
+      const len = 2 + Math.floor(r() * (icicleMax - 1));
+      d += `<rect x="${x * U}" y="${max * U}" width="1" height="${len}" fill="${ICE}"/>`;
+    }
+  }
+  return `<svg width="${n * U}" height="${(max + icicleMax) * U}" shape-rendering="crispEdges" style="display:block">${d}</svg>`;
+}
+
+/** Pelúcia da faixa do topo: gomos arredondados em escada, pendurados, com a sombra creme na ponta. */
+function furTrim(width, seed) {
+  const U = 3;
+  const n = Math.ceil(width / U);
+  const r = rng(seed);
+  const lobe = [1, 2, 3, 3, 3, 3, 2, 1];
+  let d = '';
+  let x = 0;
+  while (x < n) {
+    const extra = r() < 0.35 ? 1 : 0;
+    const w = lobe.length + Math.floor(r() * 3) - 1;
+    for (let i = 0; i < w && x < n; i++, x++) {
+      const base = lobe[Math.min(i, lobe.length - 1)];
+      const hh = base + (base >= 3 ? extra : 0);
+      d += `<rect x="${x}" y="0" width="1" height="${hh - 1}" fill="${SNOW}"/>`;
+      d += `<rect x="${x}" y="${hh - 1}" width="1" height="1" fill="${FUR_SHADE}"/>`;
+    }
+  }
+  return `<svg width="${width}" height="${5 * U}" viewBox="0 0 ${width / U} 5" shape-rendering="crispEdges" style="display:block">${d}</svg>`;
+}
+
+/** Chão: dunas baixas em duas camadas (a de trás na sombra azulada); sobe só à esquerda, onde a árvore afunda. */
+export const DUNE_U = 3;
+function duneHeights(n) {
+  const front = [];
+  const back = [];
+  for (let x = 0; x < n; x++) {
+    const t = Math.min(1, Math.max(0, (x - 26) / 26)); // 0 até a coluna 26, 1 da 52 em diante
+    const hill = 26 - 18 * (t * t * (3 - 2 * t)); // morro suave da esquerda
+    front.push(Math.round(hill + 1.2 * Math.sin(x / 6)));
+    back.push(Math.round(hill + 3 + 1.5 * Math.sin(x / 8 + 2)));
+  }
+  return { front, back };
+}
+function duneLayer(width, which) {
+  const U = DUNE_U;
+  const n = Math.ceil(width / U);
+  const H = 32;
+  const hs = duneHeights(n)[which];
+  let d = '';
+  for (let x = 0; x < n; x++)
+    d += `<rect x="${x}" y="${H - hs[x]}" width="1" height="${hs[x]}" fill="${which === 'back' ? SNOW_SHADE : SNOW}"/>`;
+  if (which === 'front')
+    for (let x = 1; x < n; x++)
+      if (hs[x] !== hs[x - 1]) {
+        const lo = hs[x] < hs[x - 1] ? x : x - 1; // degrau: uma sombra no pé
+        d += `<rect x="${lo}" y="${H - hs[lo]}" width="1" height="1" fill="#e6edf5"/>`;
+      }
+  return `<svg width="${n * U}" height="${H * U}" viewBox="0 0 ${n} ${H}" shape-rendering="crispEdges" style="display:block">${d}</svg>`;
+}
+const frontAt = (col) => duneHeights(col + 1).front[col] * DUNE_U;
+
+/** Neve caindo: flocos de 2 e 4 px, discretos, atrás dos cards (no app: queda em degraus, parada com reduzir movimento). */
+function snowFall(w, h, n, seed) {
+  const r = rng(seed);
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    const big = r() < 0.3;
+    const z = big ? 4 : 2;
+    out += `<i style="left:${Math.floor(r() * w)}px;top:${Math.floor(r() * h)}px;width:${z}px;height:${z}px;opacity:${big ? 0.75 : 0.4}"></i>`;
+  }
+  return `<div class="snow">${out}</div>`;
+}
+
 const combos = [
   { skin: 'FAIR', hair: 'SHORT', hairColor: 'BLOND', beard: 'NONE' },
   { skin: 'DARK', hair: 'AFRO', hairColor: 'BLACK', beard: 'GOATEE' },
@@ -127,35 +247,36 @@ const combos = [
 ];
 const N = SHIRTS[0];
 
-function phone(v, seed) {
+function phone(v, seed, mode = 'v3', label = v.name, note = v.note) {
   const players = [
     ['ZÉ', combos[0], 'white'],
     ['TIÃO', combos[1], 'black'],
     ['GORDO', combos[2], 'white'],
     ['BIEL', combos[3], 'black'],
   ];
-  return `<div class="col"><b class="vt">${v.name}</b><small class="vn">${v.note}</small>
-<div class="phone" style="--bg:${v.bg};--surface:${v.surface};--frame:${v.frame};background:radial-gradient(ellipse 120% 45% at 50% 0%, ${v.glow}, transparent 70%), ${v.bg}">
-  ${snow(390, 760, 90, seed)}
+  const v3 = mode === 'v3';
+  return `<div class="col"><b class="vt">${label}</b><small class="vn">${note}</small>
+<div class="phone ${mode}" style="--bg:${v.bg};--surface:${v.surface};--frame:${v.frame};background:radial-gradient(ellipse 120% 45% at 50% 0%, ${v.glow}, transparent 70%), ${v.bg}">
+  ${v3 ? snowFall(390, 760, 60, seed) : snow(390, 760, 90, seed)}
   <div class="band">
     <div class="bandin">
       <span class="logo"><span class="lh">${svg(MINI_HAT, pal, 3)}</span><b class="px">FUT STATS</b></span>
       <span class="holly">${svg(HOLLY, pal, 3)}</span>
     </div>
-    ${fluff(390, seed + 1)}
+    ${v3 ? furTrim(390, seed + 1) : fluff(390, seed + 1)}
   </div>
   <div class="lights">${lights(390)}</div>
   <div class="ribbon px">${svg(STAR, pal, 2)} EDIÇÃO DE NATAL ${svg(STAR, pal, 2)}</div>
 
   <div class="card alert">
-    <div class="cap">${fluff(360, seed + 2, '#ffffff', 3, true)}</div>
+    <div class="cap">${v3 ? snowCap(358, seed + 2, { icicleMax: 2 }) : fluff(360, seed + 2, '#ffffff', 3, true)}</div>
     <div class="head px">OS TIMES SAÍRAM</div>
     <div class="row">${players.map(([, a, t]) => disc(a, N, 3, 'A', t, v.surface)).join('')}</div>
     <div class="key px">VER OS TIMES</div>
   </div>
 
   <div class="card">
-    <div class="cap">${fluff(360, seed + 3, '#ffffff', 3, true)}</div>
+    <div class="cap">${v3 ? snowCap(358, seed + 7) : fluff(360, seed + 3, '#ffffff', 3, true)}</div>
     <div class="px small">RANKING</div>
     ${players
       .map(
@@ -166,9 +287,10 @@ function phone(v, seed) {
   </div>
 
   <div class="ground">
-    <span class="tree">${svg(TREE, pal, 4)}</span>
-    <span class="gifts">${svg(GIFT, pal, 3)}${svg(GIFT_GOLD, pal, 3)}</span>
-    <div class="drift">${fluff(392, seed + 4, '#ffffff', 4, true)}<div style="height:40px;background:#fff"></div></div>
+    ${v3 ? `<div class="drift">${duneLayer(390, 'back')}</div>` : ''}
+    <span class="tree" ${v3 ? `style="bottom:${frontAt(10) - 8}px"` : ''}>${svg(TREE, pal, 4)}</span>
+    <span class="gifts" ${v3 ? `style="bottom:${frontAt(30) - 5}px"` : ''}>${svg(GIFT, pal, 3)}${svg(GIFT_GOLD, pal, 3)}</span>
+    <div class="drift">${v3 ? duneLayer(390, 'front') : fluff(392, seed + 4, '#ffffff', 4, true) + '<div style="height:40px;background:#fff"></div>'}</div>
   </div>
   <div class="tabs"><span class="pill px"><span class="ph">${svg(MINI_HAT, pal, 2)}</span>FEED</span><span>◻</span><span>◻</span><span>◻</span><span>◻</span></div>
 </div></div>`;
@@ -193,6 +315,7 @@ ul.note{padding-left:18px}ul.note li{margin:2px 0}
 .ribbon{position:relative;display:flex;gap:10px;align-items:center;justify-content:center;margin:4px auto 0;width:max-content;padding:4px 12px;background:${RED_DEEP};border:2px solid #000;box-shadow:3px 3px 0 #000;color:#fff}
 .card{position:relative;margin:22px 16px 0;padding:12px;background:var(--surface);border:2px solid var(--frame)}
 .card .cap{position:absolute;left:-3px;top:-14px;line-height:0}
+.v3 .card .cap{left:-2px;top:-14px}.v3 .card.alert .cap{left:-3px;top:-15px}
 .alert{border:3px solid #fff;box-shadow:4px 4px 0 #000;background:var(--surface)}
 .alert .head{color:#000;mix-blend-mode:normal;height:30px;display:flex;align-items:center;background:linear-gradient(110deg,#fff 0 58%,#111 58%);margin:-12px -12px 8px;padding:0 12px}
 .row{display:flex;gap:14px;align-items:flex-end;justify-content:center;padding:6px 0}
@@ -216,7 +339,22 @@ ul.note{padding-left:18px}ul.note li{margin:2px 0}
 <li><b>Holofote vermelho</b> no lugar do verde e <b>neve pixel</b> caindo (tamanhos variados).</li>
 <li><b>Aba ativa vermelha</b> com um mini gorro. Tecla amarela, cores de time (anel branco e preto) e o aviso "Os times saíram" não mudam.</li>
 </ul>
-<div class="cols">${phone(VARIANTS.noite, 11)}${phone(VARIANTS.vinho, 23)}</div>`;
+<div class="cols">${phone(VARIANTS.noite, 11, 'v2')}${phone(VARIANTS.vinho, 23, 'v2')}</div>`;
 
 writeFileSync(new URL('./tema.html', import.meta.url), html);
+
+// Neve, antes e depois (390 px e zoom de 3x nos três pontos: faixa, card e chão)
+const zoom = (mode, x, y, label) =>
+  `<div class="zcell"><small class="vn">${label}</small><div class="zoom"><div style="zoom:3;margin-left:-${x}px;margin-top:-${y}px">${phone(VARIANTS.noite, 11, mode, '', '')}</div></div></div>`;
+const head = html.slice(0, html.indexOf('<h1>')).replace('Natal: tema v2', 'Natal: neve');
+const neve = `${head.replace('</style>', '.zoom{width:390px;height:210px;overflow:hidden;border:3px solid #000}.zoom .col>b,.zoom .col>small{display:none}.zrow{display:flex;gap:40px;margin-top:16px}.zcell{display:flex;flex-direction:column;gap:4px}</style>')}
+<h1>Natal: a neve, antes e depois</h1>
+<p class="note">Só a neve mudou; o resto é o aprovado (Noite com vermelho). Montinhos em escada (vizinhas variam no máximo 1 degrau) com a base reta assentada em cima da borda, mais cheios nos cantos e com vãos em que a moldura aparece, um desenho por card, sombra azul-acinzentada embaixo e pingentes de 1 px descendo pela borda. A pelúcia da faixa virou gomos arredondados. O chão virou duas camadas de dunas baixas, com a árvore e os presentes afundados. A neve caindo ficou menor e mais rala, atrás dos cards; no app ela cai em degraus e para com "reduzir movimento".</p>
+<div class="cols">${phone(VARIANTS.noite, 11, 'v2', 'Antes (2ª rodada)', 'Colunas sorteadas soltas: código de barras.')}${phone(VARIANTS.noite, 11, 'v3', 'Depois', 'Montinhos, gomos e dunas.')}</div>
+<h2 style="color:#f2b705;font-size:16px;margin-top:28px">ZOOM 3x</h2>
+<div class="zrow">${zoom('v2', 0, 50, 'Antes: pelúcia da faixa')}${zoom('v3', 0, 50, 'Depois: pelúcia da faixa')}</div>
+<div class="zrow">${zoom('v2', 0, 140, 'Antes: neve no card')}${zoom('v3', 0, 140, 'Depois: neve no card')}</div>
+<div class="zrow">${zoom('v2', 130, 318, 'Antes: neve no card do Ranking')}${zoom('v3', 130, 318, 'Depois: neve no card do Ranking (vãos e pingentes)')}</div>
+<div class="zrow">${zoom('v2', 0, 660, 'Antes: chão')}${zoom('v3', 0, 660, 'Depois: chão')}</div>`;
+writeFileSync(new URL('./neve.html', import.meta.url), neve);
 console.log('ok');
