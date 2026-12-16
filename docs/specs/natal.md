@@ -136,6 +136,19 @@ Sem mudança no `packages/domain`. No front:
 - Vermelho de Natal só em decoração; a aba ativa continua creme com mini gorro, para não confundir com o vermelho de
   perigo (Ausência, remover) nem com o vermelho de derrota.
 - Sem interruptor do admin e sem migration (dono, 16 dez 2026): por isso a fatia é Front.
+- Tela do jogo (`/rodadas/:id/jogo`) sem a faixa do topo: ela tem altura de tela com rolagem interna e a faixa
+  mexeria no layout medido. Neve e chão ficam.
+- No período o fundo e o holofote vão para o `<html>` e o `body` fica transparente, para a neve caindo
+  (`z-index: -1`) aparecer; o `index.html` pinta o `html`.
+- Chão com `z-index: 5`, abaixo da barra de abas (`--z-nav` = 10).
+- "OSS!" (figurinha de texto de 21 colunas, fora da grade 12×12) fica sem gorro.
+- Etiqueta do presente: "CRAQUE / RODADA N" com entrelinha de 16 px, para caber no miolo de 4 linhas.
+- No período também viram "presente": "Abrir o presente de novo" (página do resultado) e "Preparando o presente"
+  (esqueleto). Coerente com a resposta do dono sobre os textos em volta.
+- O editor do bonequinho (boneco grande e amostras) fica **sem gorro**: ali a pessoa escolhe o cabelo, e o gorro
+  esconde o topo dele. A figurinha do Perfil e o resto têm gorro.
+- Testes: `test-setup.ts` desliga o Natal por padrão (`useChristmas` falso), para a suíte não depender do dia; os
+  testes de Natal ligam explicitamente. O protótipo em `docs/design/prints/natal/prototipo` fica fora do prettier.
 
 ## Fora do escopo
 - `melhores-do-ano` (#26) e qualquer coisa da confraternização.
