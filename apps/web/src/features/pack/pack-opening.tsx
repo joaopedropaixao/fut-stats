@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObjec
 import { PixelText } from '../../components/ui/pixel-text';
 import { Button } from '../../components/ui/button';
 import { cn } from '../../lib/cn';
+import { useChristmas } from '../../lib/natal';
 import { CraqueCard } from '../voting/craque-card';
 import { buildDeck, type PackCard } from './deck';
 import { CraqueNumbers, PhraseBanner } from './craque-extras';
@@ -219,13 +220,16 @@ function Stage({
   }
 }
 
-/** O pacote fechado: o botão que abre ("Abrir o pacote da rodada 12"), em ouro. */
-function ClosedPack({ number, onOpen }: { number: number; onOpen: () => void }) {
+/**
+ * O pacote fechado: o botão que abre ("Abrir o pacote da rodada 12"), em ouro. No Natal é o presente ("Abrir o presente
+ * da rodada 12"); o "Toque para abrir" é o mesmo.
+ */
+export function ClosedPack({ number, onOpen }: { number: number; onOpen: () => void }) {
   return (
     <button
       type="button"
       onClick={onOpen}
-      aria-label={`Abrir o pacote da rodada ${number}`}
+      aria-label={`Abrir o ${useChristmas() ? 'presente' : 'pacote'} da rodada ${number}`}
       className="flex min-h-11 flex-col items-center gap-4 outline-offset-8"
     >
       <span aria-hidden className="animate-moment-in">
@@ -249,8 +253,16 @@ function PackWithLabel({ number }: { number: number }) {
 }
 
 function PackLabel({ number }: { number: number }) {
+  // No Natal o texto vai na etiqueta do presente (linhas 17 a 20 de 8 px, dentro do contorno): as duas linhas
+  // ficam coladas, com entrelinha de 16 px, para caberem nos 32 px do miolo
+  const gift = useChristmas();
   return (
-    <div className="absolute inset-x-0 top-[132px] flex flex-col items-center gap-0.5 text-on-accent">
+    <div
+      className={cn(
+        'absolute inset-x-0 flex flex-col items-center text-on-accent',
+        gift ? 'top-[136px] h-8 justify-center [&>*]:leading-4' : 'top-[132px] gap-0.5',
+      )}
+    >
       <PixelText>Craque</PixelText>
       <PixelText>{`Rodada ${number}`}</PixelText>
     </div>

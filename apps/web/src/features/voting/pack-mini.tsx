@@ -1,4 +1,6 @@
 import { cn } from '../../lib/cn';
+import { useChristmas } from '../../lib/natal';
+import { GIFT_COLORS, GIFT_MINI } from './gift-mini-maps';
 
 /**
  * O pacote fechado em miniatura (11 x 13, a folha: Momento/Pacote) para o card do início: ouro com a estrela
@@ -27,18 +29,22 @@ const COLORS: Record<string, string> = {
   D: 'var(--color-gold-shadow)',
 };
 
-const PATHS = (() => {
+function pathsOf(map: readonly string[], colors: Record<string, string>) {
   const byColor: Record<string, string> = {};
-  MAP.forEach((row, y) =>
+  map.forEach((row, y) =>
     [...row].forEach((c, x) => {
-      const color = COLORS[c];
+      const color = colors[c];
       if (color) byColor[color] = `${byColor[color] ?? ''}M${x} ${y}h1v1h-1z`;
     }),
   );
   return Object.entries(byColor);
-})();
+}
+
+const PACK_PATHS = pathsOf(MAP, COLORS);
+const GIFT_PATHS = pathsOf(GIFT_MINI, GIFT_COLORS);
 
 export function PackMini({ scale = 5, className }: { scale?: number; className?: string }) {
+  const paths = useChristmas() ? GIFT_PATHS : PACK_PATHS;
   return (
     <svg
       aria-hidden
@@ -48,7 +54,7 @@ export function PackMini({ scale = 5, className }: { scale?: number; className?:
       shapeRendering="crispEdges"
       className={cn('shrink-0', className)}
     >
-      {PATHS.map(([color, d]) => (
+      {paths.map(([color, d]) => (
         <path key={color} d={d} fill={color} />
       ))}
     </svg>

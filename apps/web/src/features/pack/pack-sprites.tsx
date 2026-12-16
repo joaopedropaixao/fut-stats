@@ -1,4 +1,6 @@
 import { spritePaths, type SpriteMap } from '../../components/ui/pixel-sprite-maps';
+import { useChristmas } from '../../lib/natal';
+import { GIFT_MAP, GIFT_PALETTE } from './gift-maps';
 
 /**
  * Pixel art do pacote (folha: Momento/Pacote, `build.py`): o pacote fechado (22 x 28) com a tampa serrilhada, o
@@ -123,17 +125,26 @@ function Sprite({
   );
 }
 
+/** O que ocupa o palco da abertura: o pacote dourado de sempre e, no período do Natal, o presente (mesmo tamanho). */
+function useBox() {
+  return useChristmas()
+    ? { map: GIFT_MAP, palette: GIFT_PALETTE }
+    : { map: PACK_MAP, palette: PACK_PALETTE };
+}
+
 /** O pacote inteiro, fechado (176 x 224 na escala 8). */
 export function PackSprite({ scale = 8, className }: SpriteProps) {
-  return <Sprite map={PACK_MAP} palette={PACK_PALETTE} scale={scale} className={className} />;
+  const { map, palette } = useBox();
+  return <Sprite map={map} palette={palette} scale={scale} className={className} />;
 }
 
 /** A tampa do pacote (a parte que sai no rasgo). */
 export function PackFlap({ scale = 8, className }: SpriteProps) {
+  const { map, palette } = useBox();
   return (
     <Sprite
-      map={PACK_MAP}
-      palette={PACK_PALETTE}
+      map={map}
+      palette={palette}
       scale={scale}
       className={className}
       rows={[0, PACK_FLAP_ROWS]}
@@ -143,13 +154,14 @@ export function PackFlap({ scale = 8, className }: SpriteProps) {
 
 /** O resto do pacote, sem a tampa. */
 export function PackBody({ scale = 8, className }: SpriteProps) {
+  const { map, palette } = useBox();
   return (
     <Sprite
-      map={PACK_MAP}
-      palette={PACK_PALETTE}
+      map={map}
+      palette={palette}
       scale={scale}
       className={className}
-      rows={[PACK_FLAP_ROWS, PACK_MAP.length]}
+      rows={[PACK_FLAP_ROWS, map.length]}
     />
   );
 }

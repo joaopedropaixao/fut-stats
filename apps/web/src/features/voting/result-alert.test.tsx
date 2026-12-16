@@ -1,6 +1,7 @@
 import { renderToString } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { useChristmas } from '../../lib/natal';
 import { ResultAlert } from './result-alert';
 
 const render = (hasPack?: boolean) =>
@@ -30,6 +31,43 @@ describe('aviso grande do resultado (ouro de identidade e tecla amarela)', () =>
     expect(html).toContain('moment-frame');
     expect(html).toContain('animate-moment-in');
     expect(html).toContain('5px 5px 0 var(--color-shadow)');
+  });
+});
+
+describe('aviso grande do resultado no período do Natal (C22)', () => {
+  const season = (on: boolean) => vi.mocked(useChristmas).mockReturnValue(on);
+
+  it('o ícone vira o presente e a tecla diz "Abrir presente"', () => {
+    season(true);
+    try {
+      const html = render(true);
+      expect(html).toContain('Abrir presente');
+      expect(html).not.toContain('Abrir pacote');
+      expect(html).toContain('animate-pack-wobble');
+      // o presente em miniatura: o vermelho de Natal no lugar do ouro do pacote
+      expect(html.match(/<svg[^>]*viewBox="0 0 11 13"[\s\S]*?<\/svg>/)?.[0]).toContain(
+        'var(--color-xmas-red)',
+      );
+      expect(html).toContain('href="/rodadas/r8/resultado"');
+    } finally {
+      season(false);
+    }
+  });
+
+  it('sem pacote, segue "Ver resultado" (não há presente para abrir)', () => {
+    season(true);
+    try {
+      expect(render(false)).toContain('Ver resultado');
+    } finally {
+      season(false);
+    }
+  });
+
+  it('fora do período, o pacote dourado e "Abrir pacote" de hoje', () => {
+    const html = render(true);
+    expect(html).toContain('Abrir pacote');
+    expect(html).not.toContain('Abrir presente');
+    expect(html.match(/<svg[^>]*viewBox="0 0 11 13"[\s\S]*?<\/svg>/)?.[0]).not.toContain('xmas');
   });
 });
 

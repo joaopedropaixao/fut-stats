@@ -3,6 +3,7 @@ import { AlertBand, AlertFrame } from '../../components/ui/alert-frame';
 import { Icon } from '../../components/ui/icons';
 import { PixelText } from '../../components/ui/pixel-text';
 import { RouteButton } from '../rounds/route-button';
+import { useChristmas } from '../../lib/natal';
 import { PackMini } from './pack-mini';
 
 type ResultAlertProps = {
@@ -22,6 +23,8 @@ type ResultAlertProps = {
  */
 export function ResultAlert({ roundId, number, hasPack: pack = false }: ResultAlertProps) {
   const to = `/rodadas/${roundId}/resultado`;
+  // No Natal o pacote é um presente (o ícone e a tecla); sem Craque com nota segue "Ver resultado"
+  const gift = useChristmas();
   return (
     <AlertFrame tone="RESULT" label="O resultado saiu">
       <AlertBand tone="RESULT" nowrap>
@@ -53,7 +56,7 @@ export function ResultAlert({ roundId, number, hasPack: pack = false }: ResultAl
         </p>
         <RouteButton
           to={to}
-          label={pack ? 'Abrir pacote' : 'Ver resultado'}
+          label={pack ? (gift ? 'Abrir presente' : 'Abrir pacote') : 'Ver resultado'}
           icon="pack"
           block
           className="animate-row-in [--moment-delay:220ms]"
