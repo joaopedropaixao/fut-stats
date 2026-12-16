@@ -3,7 +3,9 @@ import type { PackCard } from './deck';
 import {
   cardAnnouncement,
   frameAnnouncement,
+  cardsHeading,
   openAgainLabel,
+  packSectionLabel,
   preparingLabel,
   shareFileName,
   shareText,
@@ -100,5 +102,17 @@ describe('textos em volta da abertura (Natal)', () => {
   it('no período: presente', () => {
     expect(openAgainLabel(true)).toBe('Abrir o presente de novo');
     expect(preparingLabel(true)).toBe('Preparando o presente');
+  });
+});
+
+describe('título e seção da abertura (Natal)', () => {
+  it('fora do período: pacote, como hoje', () => {
+    expect(packSectionLabel(false, 8)).toBe('Pacote da rodada 8');
+    expect(cardsHeading(false)).toBe('Cartas do pacote');
+  });
+
+  it('no período: presente', () => {
+    expect(packSectionLabel(true, 8)).toBe('Presente da rodada 8');
+    expect(cardsHeading(true)).toBe('Cartas do presente');
   });
 });

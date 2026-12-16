@@ -9,7 +9,7 @@ import { buildDeck, type PackCard } from './deck';
 import { CraqueNumbers, PhraseBanner } from './craque-extras';
 import { buildFrames, clueTimes, cluesAt, frameDuration, type Frame } from './frames';
 import { FlopPackCard, MinePackCard } from './pack-cards';
-import { frameAnnouncement } from './pack-text';
+import { cardsHeading, frameAnnouncement, packSectionLabel } from './pack-text';
 import { BurstSprite, PackBody, PackFlap, PackSprite, StarSprite } from './pack-sprites';
 import { ShareButton } from './share-button';
 
@@ -38,6 +38,7 @@ function prefersReducedMotion(): boolean {
  */
 export default function PackOpening({ result, onFinish, onDone }: PackOpeningProps) {
   const deck = useMemo(() => buildDeck(result), [result]);
+  const gift = useChristmas();
   const [reduced] = useState(prefersReducedMotion);
   const frames = useMemo<Frame[]>(() => {
     const all = buildFrames(deck);
@@ -83,7 +84,7 @@ export default function PackOpening({ result, onFinish, onDone }: PackOpeningPro
   return (
     <section
       ref={root}
-      aria-label={`Pacote da rodada ${result.number}`}
+      aria-label={packSectionLabel(gift, result.number)}
       className="relative scroll-mt-3"
     >
       <p role="status" className="sr-only">
@@ -478,6 +479,7 @@ function Finals({
   onDone: () => void;
   reduced: boolean;
 }) {
+  const gift = useChristmas();
   return (
     <div
       className={cn(
@@ -493,7 +495,7 @@ function Finals({
         <span className="sr-only">{`Cartas da rodada ${roundNumber}`}</span>
         <span aria-hidden className="flex flex-col items-center gap-1">
           <PixelText size={24} wrap>
-            Cartas do pacote
+            {cardsHeading(gift)}
           </PixelText>
           <PixelText className="text-gold">{`Rodada ${roundNumber}`}</PixelText>
         </span>

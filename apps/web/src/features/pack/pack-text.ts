@@ -63,3 +63,13 @@ export function openAgainLabel(gift: boolean): string {
 export function preparingLabel(gift: boolean): string {
   return gift ? 'Preparando o presente' : 'Preparando o pacote';
 }
+
+/** O nome da seção da abertura para leitor de tela. */
+export function packSectionLabel(gift: boolean, roundNumber: number): string {
+  return `${gift ? 'Presente' : 'Pacote'} da rodada ${roundNumber}`;
+}
+
+/** O título do fim da abertura, em cima das cartas. */
+export function cardsHeading(gift: boolean): string {
+  return gift ? 'Cartas do presente' : 'Cartas do pacote';
+}
