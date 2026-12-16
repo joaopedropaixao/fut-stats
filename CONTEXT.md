@@ -997,7 +997,8 @@ abas, mini gorro na aba ativa, selo "FELIZ NATAL!" e árvore no Feed; **gorro de
 (reações, selos de recorde); o **presente de Natal** no lugar do pacote do Craque, com "ABRIR PRESENTE", "Abrir o
 presente da rodada N", "Abrir o presente de novo", "Preparando o presente" e "Cartas do presente"; no resultado
 (página, abertura e imagem do Craque), o Craque ganha o selo "BOM MENINO" e o Perna de Pau vira o "ESTRAGA-NATAL"
-(vilão original: o bonequinho com gorro murcho e remendado e uma nuvem de chuva), cada um com frases de Natal
+(vilão original: o bonequinho vira um duende rabugento verde, com o cabelo do jogador, gorro murcho e remendado e
+uma nuvem de chuva; só no resultado e na abertura), cada um com frases de Natal
 (`CRAQUE_XMAS_PHRASES`, `FLOP_XMAS_PHRASES`, escolha estável por rodada e jogador); a "Figurinha de Natal 2026"
 (imagem 1080×1350 com os números do perfil, no Perfil e na página do jogador); cena de rodapé com pinheiros e boneco
 de neve no fim do Feed, Ranking e Histórico, e trenó na faixa do topo. Fora do período,

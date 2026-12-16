@@ -258,7 +258,7 @@ Sem mudança no `packages/domain`. No front:
   `portao-1-v3.png`.
 
 ## QA
-Quatro voltas (1–2 na rodada 1; 3–4 na rodada 2 do dono). **VEREDITO: APROVADO** (16 dez 2026). Álbum: `docs/design/prints/natal/album/README.md`.
+Cinco voltas (1–2 na rodada 1; 3–4 na rodada 2 do dono; 5 no duende). **VEREDITO: APROVADO** (16 dez 2026). Álbum: `docs/design/prints/natal/album/README.md`.
 
 | Cenário | Resultado | Evidência |
 |---|---|---|
@@ -283,5 +283,7 @@ Quatro voltas (1–2 na rodada 1; 3–4 na rodada 2 do dono). **VEREDITO: APROVA
 | C23–C32 (rodada 2) | ✅ na volta 4 | `album/r2-*` (README, seções Volta 3 e Volta 4); testes em `impact-phrase.test.ts`, `pixel-hat.test.ts`, `xmas-cards.test.tsx`, `share-legend.test.ts`, `features/natal/sticker-*.test.ts`, `christmas-art.test.ts` |
 | Volta 3, falha 1: gorro murcho ilegível em escala 2 no resultado | ✅ na volta 4 | `842ea16`; `album/r2-c24-gorro-escala2-*.png` |
 | Volta 3, falha 2: til do apelido na neve da figurinha | ✅ na volta 4 | `8c4b4ed`; `album/r2-c27-til-inteiro-*.png` |
+
+| C33 (duende) | ✅ na volta 5 | `af6ae0a`; `pixel-villain.test.ts`, `xmas-cards.test.tsx`; `album/r3-c33-*` (README, seção Volta 5) |
 
 Rodada 1: "pronto" na raiz verde: web 1088, domain 545, shared 18, api 952 testes; JS inicial 123,1 kB (limite 150).

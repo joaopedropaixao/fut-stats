@@ -131,3 +131,31 @@ mesmas frases por rodada para Carlão e Bruninho (rodada 6, 7 e 8), cena de roda
 320/390/430/1280, trenó fora do título e ausente com reduzir movimento, chão com a largura da barra em 431/768/1280.
 Os prints `r2-c24-gorro-murcho-zoom.png`, `r2-c24-resultado-perna-390.png`, `r2-c24-dudu-resultado-390.png` e
 `r2-c24-presente-perna-390.png` da volta 3 mostram as cores antigas do gorro murcho; os desta volta valem.
+
+## Volta 5
+
+Commit conferido: `af6ae0a` (Estraga-Natal como duende rabugento). No período (16 dez 2026) e com `clock` em 7 jan
+2027. Comparado com o desenho aprovado `prototipo/portao-duende.png`: pele verde, orelhas pontudas, olhos vermelhos,
+sobrancelha fechada, boca emburrada, braços cruzados no peito, cabelo do jogador, gorro murcho cinza e sem barba. Sem
+pelo, focinho, sorriso ou gorro vermelho. Só o Perna de Pau do resultado e da abertura vira duende (um único desenho
+verde por página do resultado; zero no Feed, Ranking, Histórico, Elenco, presença, Perfil, página do jogador e Times).
+
+| Print | Cenário | O que olhar |
+|---|---|---|
+| `r3-c33-luquinha-presente-390.png`, `r3-c33-luquinha-presente-zoom.png` | C33 | Rodada 7, abertura (escala 3): duende de cara, olhos vermelhos, braços cruzados, gorro murcho; a barba (cavanhaque) sai |
+| `r3-c33-luquinha-resultado-390.png`, `r3-c33-luquinha-resultado-zoom.png` | C33 | Rodada 7, página do resultado (escala 2): o verde e os olhos vermelhos se leem no quadradinho |
+| `r3-c33-tavinho-presente-390.png`, `r3-c33-tavinho-presente-zoom.png` | C33 | Rodada 4 (cabelo comprido ruivo): o cabelo segue dos lados do rosto verde; o bigode sai |
+| `r3-c33-tavinho-resultado-390.png`, `r3-c33-tavinho-resultado-zoom.png` | C33 | Rodada 4, escala 2 |
+| `r3-c33-dudu-presente-390.png`, `r3-c33-dudu-presente-zoom.png` | C33 | Rodada 8 (grisalho, barba cheia): cabelo cinza segue, barba sai, o verde se separa do cinza |
+| `r3-c33-dudu-resultado-390.png`, `r3-c33-dudu-resultado-zoom.png` | C33 | Rodada 8, escala 2 |
+| `r3-c33-presente-320.png`, `r3-c33-presente-desktop.png` | C33, sobreposição | Abertura da rodada 7 em 320 e 1280 |
+| `r3-c33-resultado-320.png`, `r3-c33-resultado-desktop.png` | C33, sobreposição | Página do resultado da rodada 7 em 320 e 1280 |
+| `r3-c33-avatar-ranking-390.png`, `r3-c33-avatar-historico-390.png`, `r3-c33-avatar-elenco-390.png`, `r3-c33-avatar-presenca-390.png`, `r3-c33-avatar-jogador-390.png` | C33 | O mesmo Luquinha no resto do app: avatar de sempre, com gorro de Papai Noel |
+| `r3-c33-depois-luquinha-presente-390.png`, `r3-c33-depois-dudu-presente-390.png`, `r3-c33-depois-luquinha-resultado-390.png`, `r3-c33-depois-dudu-resultado-390.png` | C33 | 7 jan 2027: Perna de Pau de hoje (Dudu com a barba), sem selo, sem duende, "pacote" |
+
+Regressão (C9, C19, C22, C23, C24, C25, C27, C30, C31, C32, chão no desktop, reduzir movimento) sem mudança em relação
+à volta 4: mesma sequência da abertura (Craque, Perna de Pau, sua carta), mesmas frases por rodada (rodada 7 "Foi pra
+lista dos malcriados", rodada 8 "Jogou igual pisca-pisca: só funcionou metade"), imagem de compartilhar do Craque com
+"BOM MENINO" e gorro vermelho, figurinha do Carlão e do Luquinha com o bonequinho normal de gorro, 0 animações com
+reduzir movimento. Sobreposição no resultado e na abertura das rodadas 7 e 8 (320/390/430/1280): sem rolagem
+horizontal; os únicos cruzamentos são os de antes (rótulos da barra de abas, carimbos de gols e assistências do Craque).
