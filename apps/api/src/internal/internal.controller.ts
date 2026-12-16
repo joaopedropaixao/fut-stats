@@ -1,13 +1,19 @@
-import { Controller, HttpCode, HttpStatus, Post, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Post, Res, UseGuards } from '@nestjs/common';
 import {
+  announcePushInputSchema,
+  announcePushResultSchema,
   sentryCheckResultSchema,
   tickResultSchema,
+  type AnnouncePushInput,
+  type AnnouncePushResult,
   type SentryCheckResult,
   type TickResult,
 } from '@fut-stats/shared';
 import type { Response } from 'express';
 import { Public } from '../auth/public.decorator';
 import { sendMonitoringCheck } from '../common/monitoring';
+import { ZodValidationPipe } from '../common/zod-validation.pipe';
+import { PushService } from '../push/push.service';
 import { VotingService } from '../voting/voting.service';
 import { TickSecretGuard } from './tick-secret.guard';
 
@@ -19,7 +25,10 @@ import { TickSecretGuard } from './tick-secret.guard';
 @UseGuards(TickSecretGuard)
 @Controller('internal')
 export class InternalController {
-  constructor(private readonly voting: VotingService) {}
+  constructor(
+    private readonly voting: VotingService,
+    private readonly push: PushService,
+  ) {}
 
   /**
    * Webhook do despertador (GitHub Actions, de 30 em 30 minutos, só em produção). Fecha as votações vencidas de todos
@@ -41,5 +50,17 @@ export class InternalController {
   @HttpCode(200)
   sentryCheck(): SentryCheckResult {
     return sentryCheckResultSchema.parse({ sent: sendMonitoringCheck() });
+  }
+
+  /**
+   * Aviso geral da release (natal): manda um push curto a todos os aparelhos ligados. Só à mão (workflow "Aviso da
+   * release", com confirmação); nunca é chamado pelo app nem por agenda.
+   */
+  @Post('announce')
+  @HttpCode(200)
+  async announce(
+    @Body(new ZodValidationPipe(announcePushInputSchema)) body: AnnouncePushInput,
+  ): Promise<AnnouncePushResult> {
+    return announcePushResultSchema.parse(await this.push.announce(body));
   }
 }
