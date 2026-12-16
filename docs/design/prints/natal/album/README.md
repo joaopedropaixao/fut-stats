@@ -159,3 +159,27 @@ lista dos malcriados", rodada 8 "Jogou igual pisca-pisca: só funcionou metade")
 "BOM MENINO" e gorro vermelho, figurinha do Carlão e do Luquinha com o bonequinho normal de gorro, 0 animações com
 reduzir movimento. Sobreposição no resultado e na abertura das rodadas 7 e 8 (320/390/430/1280): sem rolagem
 horizontal; os únicos cruzamentos são os de antes (rótulos da barra de abas, carimbos de gols e assistências do Craque).
+
+## Volta 6 (janela de novidades e aviso da release)
+
+Commits conferidos: `e7cff27`, `21c1537` (janela de novidades), `6b7ee3a`..`ce36337` (aviso da release) e `f35bbbe`
+(tempo do Perna de Pau). Cada cenário num contexto de navegador novo (sem `fut-stats:novidades-vistas`), logado como
+Diegão. Nenhum push de verdade: o C42 é o teste de integração com sender falso.
+
+| Print | Cenário | O que olhar |
+|---|---|---|
+| `r4-c34-janela-390.png` | C34 | Primeira abertura no Feed: Papai Noel pixel, título, texto do dono com "Figurinha de Natal", tecla amarela "BORA!" e o X; sem duende |
+| `r4-c37-depois-6jan-390.png` | C37 | `clock` em 8 jan 2027, aparelho que nunca viu: sem janela e sem tema de Natal |
+| `r4-c38-resultado-sem-janela-390.png`, `r4-c38-resultado-depois-390.png` | C38 | Quem chega direto no resultado da rodada 8 vê a abertura sem a janela; ao tocar em Feed, a janela aparece |
+| `r4-c38-jogo-sem-janela-390.png`, `r4-c38-jogo-depois-390.png` | C38 | O mesmo na tela do jogo (`/rodadas/:id/jogo`) |
+| `r4-c39-janela-320x568.png` | C39 | 320×568: desenho e texto menores, tudo cabe; X e BORA! à vista |
+| `r4-c39-janela-320x640.png`, `r4-c39-janela-320x640-rolado.png` | C39 | 320×640: o texto rola dentro da janela até "Feliz Natal!"; título, X e BORA! fixos |
+| `r4-c39-janela-375x667.png`, `r4-c39-janela-430.png` | C39 | 375 e 430 |
+| `r4-c39-janela-desktop.png` | C39 | 1280×800: janela centralizada com a largura do app |
+
+Medidas (320×568, 320×640, 375×667, 390×844, 430×932, 1280×800): sem rolagem horizontal, janela inteira na tela, X 44×44
+e BORA! 56 px de altura sempre visíveis, nenhum cruzamento entre título, texto e teclas, nada cortado. Foco vai para a
+janela, Tab e Shift+Tab ficam entre X e BORA!; BORA!, X e Esc fecham, e ela não volta ao navegar nem ao recarregar.
+Com reduzir movimento, nenhuma animação (sem `moment-in`); leitor de tela: `dialog "HO HO HO! O NATAL CHEGOU NO APP!"`,
+desenho `aria-hidden`. Tempo do Perna de Pau na abertura da rodada 8 (Diegão, nem Craque nem Perna de Pau): 4.758 ms
+(Craque 4,75 s; sua carta 2.024 ms). Console sem erros.
