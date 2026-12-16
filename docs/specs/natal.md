@@ -145,6 +145,10 @@ Sem mudança no `packages/domain`. No front:
 - Etiqueta do presente: "CRAQUE / RODADA N" com entrelinha de 16 px, para caber no miolo de 4 linhas.
 - No período também viram "presente": "Abrir o presente de novo" (página do resultado) e "Preparando o presente"
   (esqueleto). Coerente com a resposta do dono sobre os textos em volta.
+- No fim da abertura, no período, "CARTAS DO PACOTE" vira "CARTAS DO PRESENTE" e a seção se chama "Presente da
+  rodada N" para leitor de tela.
+- Chão do tamanho da barra de abas (centralizado): em tela larga, de ponta a ponta, ele cobria o texto que rola dos
+  lados da barra (QA volta 1).
 - O editor do bonequinho (boneco grande e amostras) fica **sem gorro**: ali a pessoa escolhe o cabelo, e o gorro
   esconde o topo dele. A figurinha do Perfil e o resto têm gorro.
 - Testes: `test-setup.ts` desliga o Natal por padrão (`useChristmas` falso), para a suíte não depender do dia; os
