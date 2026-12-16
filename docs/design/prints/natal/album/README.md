@@ -107,3 +107,27 @@ Checagem de sobreposição (Feed, Ranking, Histórico, Perfil, jogador, resultad
 rolado até o fim): sem rolagem horizontal; cena de rodapé `static`, sempre depois do último conteúdo e acima da barra
 de abas; selos, nuvem e faixa sem cruzar texto ou controle. Os únicos cruzamentos são os de antes (chão atrás da barra,
 neve assentada na borda do primeiro card do Histórico).
+
+## Volta 4
+
+Commits conferidos: `842ea16` (gorro murcho em escala 2) e `8c4b4ed` (apelido da figurinha abaixo da neve e texto de
+compartilhar por jogador). No período (16 dez 2026) e com `clock` em 8 jan 2027. As duas falhas da volta 3 refeitas,
+agora certas (os prints `r2-c24-falha-*` e `r2-c27-falha-*` ficam como registro do antes).
+
+| Print | Cenário | O que olhar |
+|---|---|---|
+| `r2-c24-gorro-escala2-luquinha.png`, `r2-c24-gorro-escala2-luquinha-zoom.png` | C24 | Página do resultado da rodada 7 (escala 2): gorro murcho com contorno preto, copa cinza, remendo, faixa creme e ponta caída à direita, destacado do fundo escuro |
+| `r2-c24-gorro-escala2-tavinho.png`, `r2-c24-gorro-escala2-tavinho-zoom.png` | C24 | Rodada 4 (cabelo ruivo): o gorro se lê como gorro, não como tiara |
+| `r2-c24-gorro-escala2-dudu-grisalho.png`, `r2-c24-gorro-escala2-dudu-grisalho-zoom.png` | C24 | Rodada 8 (cabelo grisalho): a faixa creme separa o gorro do cabelo |
+| `r2-c24-presente-perna-luquinha-390.png`, `r2-c24-presente-gorro-luquinha-zoom.png`, `r2-c24-presente-perna-dudu-390.png` | C24 | Abertura do presente: Estraga-Natal com nuvem e o gorro novo, em escala 3 |
+| `r2-c27-figurinha-carlao.png`, `r2-c27-til-inteiro-carlao.png` | C27 | Figurinha do Carlão (substitui a da volta 3): o til de "CARLÃO" inteiro abaixo da neve, sem encostar em "MEIA / RANKING 8" |
+| `r2-c27-figurinha-paredao.png`, `r2-c27-til-inteiro-paredao.png` | C27, C28 | Figurinha do Paredão (goleiro, página do jogador): til inteiro, números de goleiro |
+
+Texto de compartilhar da figurinha: no Perfil e na própria página do jogador, "Minha figurinha de Natal 2026 no Fut
+Stats: Carlão"; na página de outro jogador, "Figurinha de Natal 2026 do Paredão no Fut Stats".
+
+Regressão (C9, C12, C19, C22, C23, C25, C26, C29, C30, C31, C32 e chão no desktop) sem mudança em relação à volta 3:
+mesmas frases por rodada para Carlão e Bruninho (rodada 6, 7 e 8), cena de rodapé `static` acima da barra em
+320/390/430/1280, trenó fora do título e ausente com reduzir movimento, chão com a largura da barra em 431/768/1280.
+Os prints `r2-c24-gorro-murcho-zoom.png`, `r2-c24-resultado-perna-390.png`, `r2-c24-dudu-resultado-390.png` e
+`r2-c24-presente-perna-390.png` da volta 3 mostram as cores antigas do gorro murcho; os desta volta valem.

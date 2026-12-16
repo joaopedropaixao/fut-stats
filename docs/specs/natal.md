@@ -249,7 +249,7 @@ Sem mudança no `packages/domain`. No front:
   `portao-1-v3.png`.
 
 ## QA
-Duas voltas. **VEREDITO: APROVADO** (16 dez 2026). Álbum: `docs/design/prints/natal/album/README.md`.
+Quatro voltas (1–2 na rodada 1; 3–4 na rodada 2 do dono). **VEREDITO: APROVADO** (16 dez 2026). Álbum: `docs/design/prints/natal/album/README.md`.
 
 | Cenário | Resultado | Evidência |
 |---|---|---|
@@ -271,4 +271,8 @@ Duas voltas. **VEREDITO: APROVADO** (16 dez 2026). Álbum: `docs/design/prints/n
 | C22 | ✅ | `closed-pack.test.tsx`, `result-alert.test.tsx`, `pack-text.test.ts` |
 | Volta 1, falha 1: chão cobria texto no desktop | ✅ na volta 2 | `88fc63c`; medido em 431, 768, 1000 e 1280 px (correção só de CSS; o web não tem suíte de ponta a ponta, a prova são as medidas e os prints) |
 
-"Pronto" na raiz verde: web 1088, domain 545, shared 18, api 952 testes; JS inicial 123,1 kB (limite 150).
+| C23–C32 (rodada 2) | ✅ na volta 4 | `album/r2-*` (README, seções Volta 3 e Volta 4); testes em `impact-phrase.test.ts`, `pixel-hat.test.ts`, `xmas-cards.test.tsx`, `share-legend.test.ts`, `features/natal/sticker-*.test.ts`, `christmas-art.test.ts` |
+| Volta 3, falha 1: gorro murcho ilegível em escala 2 no resultado | ✅ na volta 4 | `842ea16`; `album/r2-c24-gorro-escala2-*.png` |
+| Volta 3, falha 2: til do apelido na neve da figurinha | ✅ na volta 4 | `8c4b4ed`; `album/r2-c27-til-inteiro-*.png` |
+
+Rodada 1: "pronto" na raiz verde: web 1088, domain 545, shared 18, api 952 testes; JS inicial 123,1 kB (limite 150).
