@@ -83,6 +83,17 @@
   pointer-events: none;
 }
 
+/* Em tela larga o chão fica só atrás da barra de abas (390 px, centralizada, a largura máxima dela): inteiro, ele
+   cobriria a base do texto que rola nas faixas ao lado da barra */
+@media (min-width: 431px) {
+  .xmas-ground {
+    right: auto;
+    left: 50%;
+    width: 390px;
+    translate: -50% 0;
+  }
+}
+
 /* Mini gorro no canto da pílula da aba ativa */
 .xmas-hat-mini {
   position: absolute;
