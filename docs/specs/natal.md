@@ -96,6 +96,7 @@ Peças (todas `aria-hidden`, pixel art em degraus, `shape-rendering: crispEdges`
 | C23 | no período, resultado com Craque | abre o presente e a página do resultado | carta do Craque com o selo "BOM MENINO" e uma das frases de Natal; a mesma frase em todo aparelho | unitário (frase) + Playwright |
 | C24 | no período, resultado com Perna de Pau | abre o presente e a página do resultado | carta do Perna de Pau com o selo "ESTRAGA-NATAL", gorro murcho e remendado sem pompom, nuvenzinha de chuva e uma das frases de Natal | unitário (mapa e frase) + Playwright |
 | C25 | no período | gera a imagem de compartilhar do Craque | sai com o selo "BOM MENINO", a frase de Natal e o gorro vermelho (o Perna de Pau não tem imagem de compartilhar, decisão do dono de 20 nov) | unitário + Playwright |
+| C32 | no período, várias rodadas | resultado de cada rodada | frase de Natal da lista certa (Craque / Perna de Pau), igual para todo jogador e no compartilhar da mesma rodada, variando entre rodadas; cabe inteira em 320 px e na imagem | unitário + Playwright |
 | C26 | depois de 6 jan | as mesmas cartas e imagens | iguais às de hoje (selos e frases de hoje, sem gorro) | unitário + Playwright |
 | C27 | no período, no Perfil e na página de um jogador | toca em "Figurinha de Natal" | gera a figurinha 1080×1350 com bonequinho de gorro, apelido, posição, ranking, média e os números do perfil, e abre o compartilhar (ou baixa) | unitário (montagem dos números) + Playwright |
 | C28 | goleiro | gera a figurinha | números de goleiro no lugar de gols e assistências | unitário |
@@ -112,18 +113,26 @@ O dono testou e aprovou o conjunto; pediu um diferencial a mais. Tudo só no per
 **1. Craque "bom menino" e Perna de Pau "Estraga-Natal".** Vale no resultado da votação, na abertura do presente
 (cartas) e na imagem de compartilhar. Dados, deck, ordem e regras não mudam.
 - **Craque:** a carta ganha o selo **"BOM MENINO"** (vermelho, contorno preto, Silkscreen 16) e a frase de impacto vira
-  uma destas, escolhida de forma estável como hoje: "Foi um bom menino e ganhou presente", "Papai Noel viu tudo",
-  "Presente merecido". O gorro vermelho de sempre.
+  uma das **frases de Natal do Craque** (abaixo). O gorro vermelho de sempre.
 - **Perna de Pau:** vira o **"ESTRAGA-NATAL"**, um vilão de Natal **original** (nome e desenho nossos; nada de personagem
   de terceiros, nem nome, falas, cor de pele ou traços reconhecíveis de algum). Proposta de nome e texto, para o dono
   vetar no teste:
   - rótulo da carta "PERNA DE PAU" segue, com o selo **"ESTRAGA-NATAL"** (cinza-chumbo `#3b4047`, texto creme);
-  - frases (no lugar das de hoje, mesmo tom de zoeira, nunca de humilhação): "Foi pra lista dos malcriados",
-    "Estragou a ceia da pelada", "Esse ganhou meia furada";
+  - frase: uma das **frases de Natal do Perna de Pau** (abaixo), além do selo;
   - desenho: o próprio bonequinho do jogador com um **gorro murcho e remendado** no lugar do vermelho (copa cinza-chumbo
     `#4a4f57` com sombra `#2c3036`, faixa cinza-suja `#9aa0a6`, remendo marrom `#7a5a2e` de 1 px, ponta caída **sem
     pompom**), e uma **nuvenzinha de chuva pixel** cinza em cima da carta (no lugar de estrelas), parada com reduzir
     movimento. A madeira da carta de hoje fica.
+- **Frases de Natal** (dono, 16 dez 2026: "algumas frases especiais de natal [...] quando sai o resultado"), só no
+  resultado (página do resultado, abertura do presente e imagem de compartilhar do Craque); a votação não muda. Tom de
+  resenha, leve, sem ofender. Escolha estável pela rodada e pelo jogador, como hoje: a mesma rodada mostra a mesma frase
+  para todo mundo, inclusive no compartilhar; varia entre rodadas. Todas cabem em 320 px e na imagem.
+  - Perna de Pau: "Ganhou arroz com uva-passa" (do dono), "Ganhou um par de meias", "Jogou igual pisca-pisca: só
+    funcionou metade", "Tirou o próprio nome no amigo secreto", "Sobrou pra lavar a louça da ceia", "Foi pra lista dos
+    malcriados".
+  - Craque: "Ficou com a coxa do peru", "Ganhou o primeiro pedaço da rabanada", "Foi o presente do time", "Papai Noel
+    está orgulhoso", "Foi um bom menino e ganhou presente", "Presente merecido".
+  - "Chester" da sugestão virou "peru" (é nome de marca).
 - Leitor de tela: os nomes das cartas seguem os de hoje ("Craque", "Perna de Pau"), com o selo lido junto.
 
 **2. Figurinha de Natal "Natal 2026".** Edição limitada para mandar no WhatsApp, com os números que a API já entrega
