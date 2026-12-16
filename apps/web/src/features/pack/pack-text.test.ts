@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { PackCard } from './deck';
-import { cardAnnouncement, frameAnnouncement, shareFileName, shareText } from './pack-text';
+import {
+  cardAnnouncement,
+  frameAnnouncement,
+  openAgainLabel,
+  preparingLabel,
+  shareFileName,
+  shareText,
+} from './pack-text';
 import { player } from './fixtures';
 
 const card = (
@@ -81,5 +88,17 @@ describe('textos do pacote', () => {
     expect(frameAnnouncement(card('flop', 'Zagueirão', 4.2, 'bronze'), false, 12)).toContain(
       'Perna de pau',
     );
+  });
+});
+
+describe('textos em volta da abertura (Natal)', () => {
+  it('fora do período: pacote, como hoje', () => {
+    expect(openAgainLabel(false)).toBe('Abrir o pacote de novo');
+    expect(preparingLabel(false)).toBe('Preparando o pacote');
+  });
+
+  it('no período: presente', () => {
+    expect(openAgainLabel(true)).toBe('Abrir o presente de novo');
+    expect(preparingLabel(true)).toBe('Preparando o presente');
   });
 });

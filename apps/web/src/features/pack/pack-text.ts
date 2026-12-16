@@ -53,3 +53,13 @@ export function frameAnnouncement(card: PackCard, faceShown: boolean, roundNumbe
   if (card.kind === 'craque' && !faceShown) return '';
   return cardAnnouncement(card, roundNumber);
 }
+
+/** A tecla da página do resultado que abre a abertura outra vez: no período do Natal o pacote é um presente. */
+export function openAgainLabel(gift: boolean): string {
+  return gift ? 'Abrir o presente de novo' : 'Abrir o pacote de novo';
+}
+
+/** O texto do esqueleto enquanto o pedaço da abertura chega. */
+export function preparingLabel(gift: boolean): string {
+  return gift ? 'Preparando o presente' : 'Preparando o pacote';
+}

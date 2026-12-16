@@ -20,6 +20,8 @@ import { flopPhrase } from '../../features/pack/impact-phrase';
 import { useMatch } from '../../features/match/queries';
 import { ShareButton } from '../../features/pack/share-button';
 import { ApiError } from '../../lib/api';
+import { useChristmas } from '../../lib/natal';
+import { openAgainLabel, preparingLabel } from '../../features/pack/pack-text';
 import { CRAQUE_ROW, craqueColumn } from '../../features/voting/craque-stage-layout';
 import { CraqueCard } from '../../features/voting/craque-card';
 import { FlopCard } from '../../features/voting/flop-card';
@@ -179,6 +181,7 @@ function CraqueStage({ result, cards }: { result: RoundResult; cards: PackCard[]
 
 function Loaded({ result }: { result: RoundResult }) {
   const { roundId } = result;
+  const gift = useChristmas();
   const myId = result.me.membershipId;
   const deck = buildDeck(result);
   const hasPack = deck.length > 0;
@@ -220,7 +223,7 @@ function Loaded({ result }: { result: RoundResult }) {
   if (view === 'pack') {
     return (
       <div className="flex flex-col gap-6 pb-4">
-        <Suspense fallback={<SkeletonList rows={4} label="Preparando o pacote" />}>
+        <Suspense fallback={<SkeletonList rows={4} label={preparingLabel(gift)} />}>
           <PackOpening
             result={result}
             onFinish={markOpened}
@@ -238,7 +241,7 @@ function Loaded({ result }: { result: RoundResult }) {
     <div className="flex flex-col gap-6 pb-4">
       {hasPack && (
         <Button
-          label="Abrir o pacote de novo"
+          label={openAgainLabel(gift)}
           icon="pack"
           variant="outline"
           size={48}
