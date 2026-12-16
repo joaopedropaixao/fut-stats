@@ -285,6 +285,10 @@ Sem mudança no `packages/domain`. No front:
 - Janela de novidades: o "já vi" fica em `fut-stats:novidades-vistas` (lista de ids) e é gravado ao mostrar (recarregar
   com a janela aberta não a traz de volta); a página do resultado e a tela do jogo bloqueiam a janela pela rota (quem
   chega direto no resultado vê a janela na próxima tela livre); a janela e o Papai Noel carregam num pedaço separado.
+- Aviso da release: o push ganha o tipo `ANNOUNCEMENT`; o `url` também recusa `//` e `/\` (máx. 500); sem VAPID a
+  rota responde 503 `PUSH_DISABLED` (o job fica vermelho em vez de fingir que mandou); o POST do workflow não tem
+  retry, para o aviso não chegar em dobro; o botão "Run workflow" só aparece com o workflow na branch padrão do
+  GitHub (passo R7d do `docs/deploy.md`).
 - Chão do tamanho da barra de abas (centralizado): em tela larga, de ponta a ponta, ele cobria o texto que rola dos
   lados da barra (QA volta 1).
 - O editor do bonequinho (boneco grande e amostras) fica **sem gorro**: ali a pessoa escolhe o cabelo, e o gorro
