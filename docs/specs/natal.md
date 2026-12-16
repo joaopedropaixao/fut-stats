@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Fatia** | `natal` (#25 da Trilha) |
-| **Modo** | Front |
+| **Modo** | Front (+ um item de back: o aviso push da release, item 6) |
 | **Parte de** | — |
 | **Status** | design aprovado em 16 dez 2026; 1º teste do dono ok com pedidos (rodada 2); aprovação final só depois do novo teste em tela (sem merge antes) |
 | **Base** | develop @ac067ee |
@@ -104,6 +104,10 @@ Peças (todas `aria-hidden`, pixel art em degraus, `shape-rendering: crispEdges`
 | C37 | depois de 6 jan (`clock`), nunca viu | abre o app | a janela não aparece | unitário + Playwright |
 | C38 | outra janela/gaveta ou a abertura do presente na tela, ou tela do jogo | abre o app | a janela não abre por cima; aparece na próxima tela livre | Playwright |
 | C39 | 320/390/430 e desktop, reduzir movimento | abre a janela | cabe sem cortar, tecla e X com alvo de 44 px, sem animar com reduzir movimento; leitor de tela anuncia o título | Playwright |
+| C40 | sem segredo ou com segredo errado | `POST /api/internal/announce` | 401, nada enviado | integração |
+| C41 | segredo certo, título vazio ou longo demais, `url` que não começa com "/" | chama a rota | 400 de validação, nada enviado | integração |
+| C42 | segredo certo, 3 assinaturas (uma morta, uma com falha) | chama a rota | envia às vivas com título, texto e `url`; apaga a morta; registra a falha; responde `{ sent, failed, removed }` certos | integração (sender falso) |
+| C43 | o workflow | lido | só `workflow_dispatch`; padrões de título e texto; para sem chamar nada se `confirmar` não for `ENVIAR`; usa `TICK_SECRET` e o endereço derivado do `PROD_TICK_URL` | leitura (QA) |
 | C26 | depois de 6 jan | as mesmas cartas e imagens | iguais às de hoje (selos e frases de hoje, sem gorro) | unitário + Playwright |
 | C27 | no período, no Perfil e na página de um jogador | toca em "Figurinha de Natal" | gera a figurinha 1080×1350 com bonequinho de gorro, apelido, posição, ranking, média e os números do perfil, e abre o compartilhar (ou baixa) | unitário (montagem dos números) + Playwright |
 | C28 | goleiro | gera a figurinha | números de goleiro no lugar de gols e assistências | unitário |
@@ -198,6 +202,25 @@ itch.io): todos os mapas desenhados do zero, sem baixar, copiar ou decalcar nada
   sem rolar a página por trás; entrada em degraus; com reduzir movimento, aparece sem animar.
 - **Acessibilidade:** `role="dialog"` com `aria-modal` e título ligado; foco vai para a janela e volta ao fechar;
   Esc fecha; o desenho é `aria-hidden`.
+
+**6. Aviso push da release (manual)** (dono, 16 dez 2026; desenho do orquestrador, avisado ao dono). Uma notificação
+curta, disparada **só à mão**, para convidar o pessoal a abrir o app quando a release entrar. Sem migration.
+- **Rota interna** `POST /api/internal/announce`, protegida pelo `TickSecretGuard` (o mesmo `TICK_SECRET` das outras
+  rotas internas). Corpo validado pelo schema `announcePushInputSchema` do `shared`: `{ title: string (1–60),
+  body: string (1–160), url?: string (caminho interno começando com "/", padrão "/") }`. Manda para **todos** os
+  aparelhos com avisos ligados (`PushSubscription`), pelo caminho de push que já existe (o mesmo sender), apaga
+  assinatura morta (404/410) e registra falhas como os outros envios. Responde `{ sent, failed, removed }`.
+  Tocar no aviso abre o app no `url` (lá aparece a janela de Natal).
+  - Erros: sem segredo ou segredo errado → 401 (como as outras internas); corpo inválido → 400 com o código de
+    validação de sempre.
+- **Workflow do GitHub** `.github/workflows/aviso-release.yml`, **só `workflow_dispatch`**, com entradas `titulo`
+  (padrão "Ho ho ho! O Natal chegou"), `texto` (padrão "Tem novidade no app. Entra pra dar uma olhada!") e
+  `confirmar` (tem que digitar `ENVIAR`, senão o job para sem chamar nada). Usa os segredos que o despertador já usa
+  (`TICK_SECRET`; o endereço sai do `PROD_TICK_URL` trocando `/tick` por `/announce`). Nada automático: não roda em
+  push, deploy, staging, preview nem CI.
+- **Roteiro de release** (`docs/deploy.md`): depois que a release estiver no ar e a API respondendo, rodar o
+  workflow "Aviso da release" **uma vez**.
+- Ninguém envia aviso de verdade (nem no desenvolvimento, nem em produção) sem o ok do dono. No teste, o sender é falso.
 
 **4. Retrospectiva** (tipo Spotify/YouTube): fica para depois, junto do `melhores-do-ano` (#26). Só registrada no
 roadmap.
