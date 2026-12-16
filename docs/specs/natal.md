@@ -98,6 +98,12 @@ Peças (todas `aria-hidden`, pixel art em degraus, `shape-rendering: crispEdges`
 | C25 | no período | gera a imagem de compartilhar do Craque | sai com o selo "BOM MENINO", a frase de Natal e o gorro vermelho (o Perna de Pau não tem imagem de compartilhar, decisão do dono de 20 nov) | unitário + Playwright |
 | C32 | no período, várias rodadas | resultado de cada rodada | frase de Natal da lista certa (Craque / Perna de Pau), igual para todo jogador e no compartilhar da mesma rodada, variando entre rodadas; cabe inteira em 320 px e na imagem | unitário + Playwright |
 | C33 | no período, resultado com Perna de Pau | abre a página do resultado e a abertura do presente | o bonequinho do Perna de Pau é o duende (pele verde, orelhas, olhos vermelhos, sobrancelha fechada, boca emburrada, braços cruzados no corpo grande, cabelo do jogador, gorro murcho, sem barba), legível como vilão em escala 2 e 3; o avatar dele em outras telas segue normal; fora do período, o de hoje | unitário (mapas) + Playwright |
+| C34 | aparelho que nunca viu o `natal-2026`, no período, logado | abre o app | a janela aparece uma vez, com o Papai Noel, o título, o texto e "BORA!"; foco na janela | Playwright |
+| C35 | a janela aberta | toca em "BORA!", no X ou aperta Esc | fecha, o foco volta, e ao recarregar ou navegar ela não volta | unitário + Playwright |
+| C36 | dois avisos não vistos e valendo | abre o app | só o mais novo aparece; os dois ficam vistos | unitário |
+| C37 | depois de 6 jan (`clock`), nunca viu | abre o app | a janela não aparece | unitário + Playwright |
+| C38 | outra janela/gaveta ou a abertura do presente na tela, ou tela do jogo | abre o app | a janela não abre por cima; aparece na próxima tela livre | Playwright |
+| C39 | 320/390/430 e desktop, reduzir movimento | abre a janela | cabe sem cortar, tecla e X com alvo de 44 px, sem animar com reduzir movimento; leitor de tela anuncia o título | Playwright |
 | C26 | depois de 6 jan | as mesmas cartas e imagens | iguais às de hoje (selos e frases de hoje, sem gorro) | unitário + Playwright |
 | C27 | no período, no Perfil e na página de um jogador | toca em "Figurinha de Natal" | gera a figurinha 1080×1350 com bonequinho de gorro, apelido, posição, ranking, média e os números do perfil, e abre o compartilhar (ou baixa) | unitário (montagem dos números) + Playwright |
 | C28 | goleiro | gera a figurinha | números de goleiro no lugar de gols e assistências | unitário |
@@ -168,6 +174,29 @@ itch.io): todos os mapas desenhados do zero, sem baixar, copiar ou decalcar nada
 - Tudo `aria-hidden`; com reduzir movimento, nada anda (o trenó não aparece); sem sobreposição em 320/390/430 e
   desktop; não cobre texto nem a tecla amarela; JS inicial dentro do limite (as peças novas carregam com o pedaço do
   Natal).
+
+**5. Janela de novidades (reaproveitável) com o recado do Papai Noel** (dono, 16 dez 2026, antes do merge).
+- **Molde para as próximas releases:** um aviso é um dado em `apps/web/src/features/news/announcements.ts`:
+  `{ id, title, body, art, cta, until? }` (`art` é o desenho pixel; `until` é a data final opcional). Para a próxima
+  release, basta acrescentar um aviso com outro `id`. Fica documentado no `CONTEXT.md` ("Janela de novidades").
+- **Quando aparece:** uma vez por aparelho, na primeira abertura do app logado depois do deploy (o "já vi" de cada
+  `id` fica no `localStorage`; só front, decisão do orquestrador avisada ao dono). Fecha no botão ou no X (e no Esc) e
+  não volta. Com mais de um aviso não visto e ainda valendo, só o mais novo aparece (os outros ficam como vistos).
+  Aviso com `until` vencido não aparece.
+- **Não briga:** não abre por cima de outra janela, gaveta ou da abertura do presente/pacote, nem na tela do jogo ao
+  vivo; espera a próxima tela livre.
+- **Este aviso (`natal-2026`):** `until` = fim do Natal (`CHRISTMAS_END`). Desenho: um **Papai Noel pixel nosso**, do zero,
+  no traço dos bonequinhos (corpo grande 16×24), com cara de quem está dando um recado (mão levantada, boca aberta).
+  Rascunho do dono, que ele vai refinar:
+  - título: "HO HO HO! O NATAL CHEGOU NO APP!";
+  - texto: "Passei aqui pra avisar: o Fut Stats entrou no clima. Todo mundo ganhou gorro, o pacote virou presente e tem
+    figurinha de Natal pra mandar no grupo. Só um cuidado: quem for o Perna de Pau da rodada vira o Estraga-Natal.
+    Estou de olho na lista. Feliz Natal!";
+  - botão: "BORA!" (tecla amarela, a única da janela).
+- **Visual:** janela no estilo das gavetas e grandes momentos do app (contorno de 3 px, sombra dura), cabe em 320 px
+  sem rolar a página por trás; entrada em degraus; com reduzir movimento, aparece sem animar.
+- **Acessibilidade:** `role="dialog"` com `aria-modal` e título ligado; foco vai para a janela e volta ao fechar;
+  Esc fecha; o desenho é `aria-hidden`.
 
 **4. Retrospectiva** (tipo Spotify/YouTube): fica para depois, junto do `melhores-do-ano` (#26). Só registrada no
 roadmap.
