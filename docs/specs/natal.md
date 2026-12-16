@@ -119,9 +119,10 @@ O dono testou e aprovou o conjunto; pediu um diferencial a mais. Tudo só no per
   vetar no teste:
   - rótulo da carta "PERNA DE PAU" segue, com o selo **"ESTRAGA-NATAL"** (cinza-chumbo `#3b4047`, texto creme);
   - frase: uma das **frases de Natal do Perna de Pau** (abaixo), além do selo;
-  - desenho: o próprio bonequinho do jogador com um **gorro murcho e remendado** no lugar do vermelho (copa cinza-chumbo
-    `#4a4f57` com sombra `#2c3036`, faixa cinza-suja `#9aa0a6`, remendo marrom `#7a5a2e` de 1 px, ponta caída **sem
-    pompom**), e uma **nuvenzinha de chuva pixel** cinza em cima da carta (no lugar de estrelas), parada com reduzir
+  - desenho: o próprio bonequinho do jogador com um **gorro murcho e remendado** no lugar do vermelho (copa cinza
+    `#737a84` com contorno preto e sombra `#454a52`, faixa creme-suja `#d8cdb0` para contrastar com cabelo grisalho,
+    remendo marrom `#b07a35` de 2 px, ponta caída de 2 px **sem pompom**; cores ajustadas depois do QA para ficar legível
+    em escala 2), e uma **nuvenzinha de chuva pixel** cinza em cima da carta (no lugar de estrelas), parada com reduzir
     movimento. A madeira da carta de hoje fica.
 - **Frases de Natal** (dono, 16 dez 2026: "algumas frases especiais de natal [...] quando sai o resultado"), só no
   resultado (página do resultado, abertura do presente e imagem de compartilhar do Craque); a votação não muda. Tom de

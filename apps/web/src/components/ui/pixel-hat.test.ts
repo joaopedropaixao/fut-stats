@@ -158,8 +158,8 @@ describe('C17: gorro nos ícones pixel de 12 x 12', () => {
  * `X` contorno, `M` copa cinza-chumbo, `m` sombra, `N` faixa cinza-suja e `Q` o remendo marrom de 1 px; a ponta cai
  * pelo lado direito.
  */
-const SAD_12 = ['....XXXXX...', '..XXMMQMMmXm', '.XNNNNNNNNXm'] as const;
-const SAD_8 = ['..MMQMm.', '.NNNNNNm'] as const;
+const SAD_12 = ['...XXXXXXXX.', '..XMMMQQMmMM', '.XNNNNNNNNXM'] as const;
+const SAD_8 = ['.XMQQMMM', '.NNNNNNM'] as const;
 
 describe('C24: gorro murcho do Estraga-Natal', () => {
   it.each(avatars)('$name: rosto 12 x 12 com o gorro murcho e o resto igual', ({ avatar }) => {
@@ -188,14 +188,37 @@ describe('C24: gorro murcho do Estraga-Natal', () => {
     expect(sad.slice(2)).toEqual(plain.slice(2));
   });
 
-  it('não tem pompom nem vermelho de Natal: só o cinza, com um único pixel de remendo marrom', () => {
-    const sad = faceMap(DEFAULT_AVATAR, null, 'sad').slice(0, 3).join('');
-    expect(sad).not.toMatch(/[AaZ]/);
-    expect(sad.match(/Q/g)).toHaveLength(1);
-    expect(HAT_PALETTE.M).toBe('#4a4f57');
-    expect(HAT_PALETTE.m).toBe('#2c3036');
-    expect(HAT_PALETTE.N).toBe('#9aa0a6');
-    expect(HAT_PALETTE.Q).toBe('#7a5a2e');
+  it('não tem pompom nem vermelho de Natal: copa cinza com contorno preto, remendo de 2 px e ponta caída de 2 px', () => {
+    const sad = faceMap(DEFAULT_AVATAR, null, 'sad').slice(0, 3);
+    expect(sad.join('')).not.toMatch(/[AaZ]/);
+    expect(sad.join('').match(/Q/g)).toHaveLength(2);
+    // contorno preto em volta da copa (como o gorro vermelho): em cima e nas pontas da faixa
+    expect(sad[0]).toMatch(/^\.\.\.X{8}\.$/);
+    expect(sad[2]![1]).toBe('X');
+    expect(sad[2]![10]).toBe('X');
+    // a ponta cai pelo lado direito, 2 px para baixo da copa (linhas 1 e 2 na coluna 11)
+    expect([sad[1]![11], sad[2]![11]]).toEqual(['M', 'M']);
+  });
+
+  it('é legível em escala pequena: a copa se destaca do fundo escuro e a faixa do cabelo grisalho', () => {
+    const lum = (hex: string) => {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+      const f = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+      return 0.2126 * f(r!) + 0.7152 * f(g!) + 0.0722 * f(b!);
+    };
+    const contrast = (a: string, b: string) => {
+      const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+      return (hi! + 0.05) / (lo! + 0.05);
+    };
+    const HAIR_GRAY = '#8896a6';
+    const CARD_BG = '#1a3f29';
+    expect(contrast(HAT_PALETTE.M!, CARD_BG)).toBeGreaterThan(2.7);
+    expect(contrast(HAT_PALETTE.N!, HAIR_GRAY)).toBeGreaterThan(1.7);
+    expect(contrast(HAT_PALETTE.N!, '#111111')).toBeGreaterThan(8);
+    expect(HAT_PALETTE.M).toBe('#737a84');
+    expect(HAT_PALETTE.m).toBe('#454a52');
+    expect(HAT_PALETTE.N).toBe('#d8cdb0');
+    expect(HAT_PALETTE.Q).toBe('#b07a35');
   });
 
   it('hat: true é o gorro de Papai Noel de sempre', () => {

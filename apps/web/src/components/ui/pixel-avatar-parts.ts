@@ -214,12 +214,13 @@ export const HAT_PALETTE: Record<string, string> = {
   A: 'var(--color-xmas-red)',
   a: 'var(--color-xmas-red-shadow)',
   Z: 'var(--color-snow)',
-  // O gorro murcho do Estraga-Natal (o Perna de Pau do período): cinza-chumbo, sem vermelho nem pompom. Os hex são os
-  // do spec (o desenho é só deste vilão, não viram token): `M` copa, `m` sombra, `N` faixa e `Q` o remendo de 1 px.
-  M: '#4a4f57',
-  m: '#2c3036',
-  N: '#9aa0a6',
-  Q: '#7a5a2e',
+  // O gorro murcho do Estraga-Natal (o Perna de Pau do período): cinza, sem vermelho nem pompom. Os hex são os do
+  // spec (o desenho é só deste vilão, não viram token): `M` copa (clara o bastante para se destacar do fundo escuro em escala
+  // 2), `m` sombra, `N` faixa creme-suja (contrasta com o cabelo grisalho) e `Q` o remendo de 2 px.
+  M: '#737a84',
+  m: '#454a52',
+  N: '#d8cdb0',
+  Q: '#b07a35',
 };
 
 /**
@@ -259,8 +260,8 @@ interface HatSpec {
 
 const HAT_12 = ['...XXXXXXXZZ', '..XAAAAAAaZZ', '.XZZZZZZZZX.'] as const;
 
-/** O murcho: a copa cai para o lado direito (a ponta, sem pompom) e leva um remendo de 1 px. */
-const SAD_12 = ['....XXXXX...', '..XXMMQMMmXm', '.XNNNNNNNNXm'] as const;
+/** O murcho: contorno preto em volta da copa, remendo de 2 px e a ponta caída de 2 px pelo lado direito, sem pompom. */
+const SAD_12 = ['...XXXXXXXX.', '..XMMMQQMmMM', '.XNNNNNNNNXM'] as const;
 
 const HATS: Record<HatKind, Record<HatGrid, HatSpec>> = {
   santa: {
@@ -273,7 +274,7 @@ const HATS: Record<HatKind, Record<HatGrid, HatSpec>> = {
     face: { width: 12, offsetX: 0, crown: 2, rows: SAD_12 },
     'body-large': { width: 16, offsetX: 2, crown: 2, rows: SAD_12 },
     icon: { width: 12, offsetX: 0, crown: 2, rows: SAD_12 },
-    sprite: { width: 8, offsetX: 0, crown: 1, rows: ['..MMQMm.', '.NNNNNNm'] },
+    sprite: { width: 8, offsetX: 0, crown: 1, rows: ['.XMQQMMM', '.NNNNNNM'] },
   },
 };
 

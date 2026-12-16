@@ -24,7 +24,7 @@ function inSeason<T>(run: () => T): T {
   }
 }
 
-const SAD_COPA = '#4a4f57';
+const SAD_COPA = '#737a84';
 const RED = 'var(--color-xmas-red)';
 
 describe('cartas do Natal (C23, C24, C26)', () => {

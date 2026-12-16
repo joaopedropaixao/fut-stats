@@ -375,3 +375,10 @@ function buildSleigh(): string[] {
 }
 
 export const SLEIGH = buildSleigh();
+
+/** As cores da nuvem de chuva (cinza-chumbo, as do spec; o gorro murcho ficou mais claro para ler em escala 2). */
+export const RAIN_CLOUD_PALETTE: Record<string, string> = {
+  m: '#2c3036',
+  N: '#9aa0a6',
+  M: '#4a4f57',
+};

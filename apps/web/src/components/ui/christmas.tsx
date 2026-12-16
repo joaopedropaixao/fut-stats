@@ -16,6 +16,7 @@ import {
   GROUND_ROWS,
   HAT_MINI,
   RAIN_CLOUD,
+  RAIN_CLOUD_PALETTE,
   lightsCells,
   PINE_STAR,
   pineMap,
@@ -269,7 +270,7 @@ export function XmasRainCloud() {
         viewBox={`0 0 ${RAIN_CLOUD[0]!.length} ${RAIN_CLOUD.length}`}
         shapeRendering="crispEdges"
       >
-        <Paths paths={spritePaths(RAIN_CLOUD, HAT_PALETTE)} />
+        <Paths paths={spritePaths(RAIN_CLOUD, RAIN_CLOUD_PALETTE)} />
       </svg>
       {[16, 30, 46].map((left, i) => (
         <i key={left} className={`xmas-drop xmas-drop-${i}`} style={{ left }} />
