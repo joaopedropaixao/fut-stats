@@ -1,0 +1,73 @@
+# Aviso da release: manda UM push curto a todos os aparelhos com avisos ligados na PRODUÇÃO ("Tem novidade no app").
+# Só à mão: Actions > Aviso da release > Run workflow, e digitar ENVIAR em "confirmar". Não roda em push, PR, agenda,
+# deploy, staging nem CI. Usa os mesmos segredos do despertador: TICK_SECRET e PROD_TICK_URL
+# (https://<api-de-producao>.onrender.com/api/internal/tick); aqui o final `/tick` vira `/announce`.
+# Roteiro em docs/deploy.md (R7d): rodar uma vez, depois que a release estiver no ar e a API respondendo.
+name: Aviso da release
+
+on:
+  workflow_dispatch:
+    inputs:
+      titulo:
+        description: 'Título do aviso (1 a 60 caracteres)'
+        required: true
+        type: string
+        default: 'Ho ho ho! O Natal chegou'
+      texto:
+        description: 'Texto do aviso (1 a 160 caracteres)'
+        required: true
+        type: string
+        default: 'Tem novidade no app. Entra pra dar uma olhada!'
+      confirmar:
+        description: 'Digite ENVIAR para mandar o aviso de verdade'
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  anunciar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      # Entradas e segredos chegam como variáveis de ambiente (nunca interpolados no script), o JSON sai do `jq` e
+      # não há `-v` nem `set -x`: o segredo nunca vai para o log. A confirmação é a primeira coisa: sem `ENVIAR`
+      # exato, nada é chamado.
+      - name: Mandar o aviso à API de produção
+        env:
+          TITULO: ${{ inputs.titulo }}
+          TEXTO: ${{ inputs.texto }}
+          CONFIRMAR: ${{ inputs.confirmar }}
+          TICK_SECRET: ${{ secrets.TICK_SECRET }}
+          PROD_TICK_URL: ${{ secrets.PROD_TICK_URL }}
+        run: |
+          set -eu
+          if [ "$CONFIRMAR" != "ENVIAR" ]; then
+            echo "Nada foi enviado: para mandar o aviso, digite exatamente ENVIAR em \"confirmar\"." >&2
+            exit 1
+          fi
+          if [ -z "$TICK_SECRET" ] || [ -z "$PROD_TICK_URL" ]; then
+            echo "Faltam os segredos TICK_SECRET e PROD_TICK_URL (ver docs/deploy.md)." >&2
+            exit 1
+          fi
+          case "$PROD_TICK_URL" in
+            */tick) ANNOUNCE_URL="${PROD_TICK_URL%/tick}/announce" ;;
+            *)
+              echo "PROD_TICK_URL deve terminar em /tick (ver docs/deploy.md)." >&2
+              exit 1
+              ;;
+          esac
+          BODY=$(jq -n --arg title "$TITULO" --arg body "$TEXTO" '{title: $title, body: $body, url: "/"}')
+          # A API pode estar dormindo (cerca de 1 minuto para acordar): espera até 2 minutos. Sem repetir o POST:
+          # um aviso repetido chegaria em dobro. Qualquer resposta diferente de 200 falha o job (e o GitHub avisa o
+          # dono por e-mail). Depois imprime { sent, failed, removed }.
+          if ! curl --silent --show-error --fail --max-time 120 -o response.json \
+            -X POST -H "Authorization: Bearer $TICK_SECRET" -H "Content-Type: application/json" \
+            --data "$BODY" "$ANNOUNCE_URL"; then
+            echo "A API não aceitou o aviso (veja o código acima)." >&2
+            exit 1
+          fi
+          cat response.json
+          echo
+          jq -e '.sent != null and .failed != null and .removed != null' response.json > /dev/null
+          echo "Enviados: $(jq .sent response.json). Falhas: $(jq .failed response.json). Assinaturas apagadas: $(jq .removed response.json)."
