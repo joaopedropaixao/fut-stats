@@ -194,7 +194,7 @@ itch.io): todos os mapas desenhados do zero, sem baixar, copiar ou decalcar nada
   Rascunho do dono, que ele vai refinar:
   - título: "HO HO HO! O NATAL CHEGOU NO APP!";
   - texto: "Passei aqui pra avisar: o Fut Stats entrou no clima! Todo mundo ganhou gorro, o pacote virou presente e
-    ainda tem figurinha de Natal pra mandar no grupo. Ah, e quem for o próximo Perna de Pau que se prepare... Pra quem
+    ainda tem figurinha de Natal pra mandar no grupo: é só ir no Perfil e tocar em "Figurinha de Natal". Ah, e quem for o próximo Perna de Pau que se prepare... Pra quem
     não foi bonzinho, não vai ter presente. Eu trouxe outra coisa. Feliz Natal!" (texto final do dono, 16 dez 2026);
   - botão: "BORA!" (tecla amarela, a única da janela).
   - a janela **não mostra o duende nem cita "Estraga-Natal"**: a surpresa fica para o resultado (dono, 16 dez 2026).
