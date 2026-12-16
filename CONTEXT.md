@@ -1092,6 +1092,27 @@ movimento; a janela e o desenho carregam fora do JS inicial.
 
 **Não faz:** não segmenta por grupo ou pessoa, não vem da API e não conta quem viu (só o aparelho sabe).
 
+### Aviso geral da release: `announcePushInputSchema` / `POST /api/internal/announce` ✅
+
+**O que é:** um push curto, **só à mão**, para todos os aparelhos com avisos ligados (`PushSubscription`), convidando a
+abrir o app quando a release entra (dono, 16 dez 2026; fatia `natal`; spec em `docs/specs/natal.md`, item 6). A rota fica
+no módulo `internal` (mesmo `TickSecretGuard` e mesmo `TICK_SECRET`; sem o segredo no ambiente a rota nem existe: 404).
+Corpo `{ title (1 a 60), body (1 a 160), url? }`, validado por `announcePushInputSchema` (`packages/shared/src/push.ts`):
+`url` é um caminho do app que começa com `/` (nunca `//`), padrão `/`; título e texto são aparados. O envio é do
+`PushService.announce`, pelo mesmo `PushSender` e o mesmo `sendToSubscriptions` dos avisos da pelada: o payload tem
+`type: 'ANNOUNCEMENT'` e `tag: 'ANNOUNCEMENT'` (um aviso novo troca o antigo na bandeja); assinatura morta (403, 404 ou
+410) é apagada; erro de um aparelho não impede os outros e é registrado como nos outros envios (log `push-announce-failed`
+e Sentry com `source: push-announce`, sem o endereço do aparelho). Responde `{ sent, failed, removed }`
+(`announcePushResultSchema`). Sem VAPID (push desligado) responde 503 `PUSH_DISABLED`: um aviso que não saiu não pode
+parecer enviado. Sem migration.
+
+**Como dispara:** `.github/workflows/aviso-release.yml` ("Aviso da release"), só `workflow_dispatch`, com `titulo`, `texto` e
+`confirmar` (tem que ser `ENVIAR`). Roteiro: `docs/deploy.md`, R7d (depois da release no ar, uma vez).
+
+**Não faz:** não é automático (nada o chama em push, deploy, agenda ou CI); não tem tela de admin; não escolhe destinatário
+(vai a todos os aparelhos, de qualquer grupo); não registra quem foi avisado; e o aviso dura só o que o serviço de push
+guarda (12 h).
+
 ### Feed: avisos e resenhas: `feedAlerts` / `validatePostInput` / `validateCommentText` ✅
 
 **O que é:** a tela inicial do app (`packages/domain/src/feed`): em cima, os **avisos** do que está acontecendo (um
@@ -1243,7 +1264,7 @@ erro de verdade: o 500 não tratado e qualquer resposta com status >= 500 (o `Al
 padrão `NODE_ENV`); nunca email, nome, cookie, cabeçalho, corpo, query nem IP (`dataCollection` fechado e `beforeSend`, que
 deixa só o id do usuário). Sem rastreamento de desempenho; `release` = `RENDER_GIT_COMMIT`. Erro de trabalho de fundo, que o
 filtro HTTP não vê, vai por `reportBackgroundError` com a tag `source` (`voting-close`, `voting-closer`, `push-send`,
-`push-test`, `round-event-emit`, `round-event-listener`, `live-write`) e, quando há, `groupId`/`roundId`; o do push vai sem
+`push-test`, `push-announce`, `round-event-emit`, `round-event-listener`, `live-write`) e, quando há, `groupId`/`roundId`; o do push vai sem
 o endereço do aparelho. A API **não** manda nada ao subir (no Render gratuito cada tick é uma partida a frio e gastaria a
 cota): a conferência é o `sentry-check`. No web, o Sentry entra por `import()` depois da primeira tela, só com `VITE_SENTRY_DSN`.
 
