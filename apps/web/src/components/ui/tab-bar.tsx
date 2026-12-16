@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { matchPath, NavLink, useNavigation } from 'react-router';
 import { cn } from '../../lib/cn';
+import { ChristmasTabHat } from './christmas-lazy';
 import { Icon, type IconName } from './icons';
 import { PixelText } from './pixel-text';
 
@@ -68,7 +69,7 @@ function tabClasses(active: boolean) {
     'flex h-12 min-w-11 items-center justify-center rounded-nav-pill',
     'transition-[background-color] duration-(--duration-normal) ease-out',
     active
-      ? 'shrink-0 bg-text/12 px-3.5 text-text max-[380px]:shrink max-[380px]:flex-1 max-[380px]:px-0'
+      ? 'relative shrink-0 bg-text/12 px-3.5 text-text max-[380px]:shrink max-[380px]:flex-1 max-[380px]:px-0'
       : 'flex-1 text-text-muted',
   );
 }
@@ -76,6 +77,7 @@ function tabClasses(active: boolean) {
 function TabContent({ tab, active }: { tab: Tab; active: boolean }) {
   return (
     <>
+      {active && <ChristmasTabHat />}
       <Icon name={tab.icon} size={24} filled={active} strokeLinejoin="round" />
       <span
         className={cn(

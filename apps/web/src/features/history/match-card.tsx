@@ -7,6 +7,7 @@ import {
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { Badge } from '../../components/ui/badge';
+import { SnowCapHost } from '../../components/ui/christmas-lazy';
 import { MemberAvatar } from '../rounds/member-avatar';
 import { PlayerSprite } from '../../components/ui/pixel-sprite';
 import { PixelText } from '../../components/ui/pixel-text';
@@ -37,7 +38,7 @@ type MatchCardProps = {
 export function MatchCard({ item, avatar, index }: MatchCardProps) {
   const { kind, text } = listResultText(item.me);
   const stage = item.status === 'POST_MATCH' || item.status === 'VOTING';
-  return (
+  const card = (
     <Link
       to={`/historico/${item.roundId}`}
       aria-label={cardAriaLabel(item)}
@@ -105,4 +106,6 @@ export function MatchCard({ item, avatar, index }: MatchCardProps) {
       )}
     </Link>
   );
+  // A neve assentada é do primeiro card da lista (um grande momento por tela)
+  return index === 0 ? <SnowCapHost>{card}</SnowCapHost> : card;
 }

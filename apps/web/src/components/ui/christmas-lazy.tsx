@@ -1,0 +1,76 @@
+import { lazy, Suspense, type ReactNode } from 'react';
+import { useChristmas } from '../../lib/natal';
+
+/**
+ * A porta de entrada da edição de Natal (lib/natal.ts) para as telas: cada peça só existe no período e vem do
+ * pedaço `christmas.tsx`, carregado sob demanda, para a decoração não pesar no JS inicial fora do período.
+ * Fora do período todas devolvem o que já havia (nada, ou os filhos sem invólucro).
+ */
+const Top = lazy(() => import('./christmas').then((m) => ({ default: m.ChristmasTop })));
+const Snow = lazy(() => import('./christmas').then((m) => ({ default: m.ChristmasSnow })));
+const Ground = lazy(() => import('./christmas').then((m) => ({ default: m.ChristmasGround })));
+const Cap = lazy(() => import('./christmas').then((m) => ({ default: m.SnowCap })));
+const Ribbon = lazy(() => import('./christmas').then((m) => ({ default: m.ChristmasRibbon })));
+const End = lazy(() => import('./christmas').then((m) => ({ default: m.ChristmasEnd })));
+const MiniHat = lazy(() => import('./christmas').then((m) => ({ default: m.ChristmasMiniHat })));
+
+/** Neve caindo e chão (sempre) e a faixa do topo (`top`: some na tela do jogo, que não rola a página). */
+export function ChristmasLayers({ top = true }: { top?: boolean }) {
+  if (!useChristmas()) return null;
+  return (
+    <Suspense fallback={null}>
+      {top && <Top />}
+      <Snow />
+      <Ground />
+    </Suspense>
+  );
+}
+
+/**
+ * Põe neve assentada na borda de cima do card. O invólucro fica FORA do card: o `overflow: hidden` dele (o VOCÊ do
+ * Ranking) não corta a neve e a animação de entrada dele não a leva junto. Fora do período, devolve só o card.
+ */
+export function SnowCapHost({ children }: { children: ReactNode }) {
+  if (!useChristmas()) return children;
+  return (
+    <div className="relative">
+      <Suspense fallback={null}>
+        <Cap />
+      </Suspense>
+      {children}
+    </div>
+  );
+}
+
+/** O título do Feed com o selo "FELIZ NATAL!" ao lado (quebra para a linha de baixo em 320 px). */
+export function ChristmasTitle({ children }: { children: ReactNode }) {
+  if (!useChristmas()) return children;
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      {children}
+      <Suspense fallback={null}>
+        <Ribbon />
+      </Suspense>
+    </div>
+  );
+}
+
+/** A árvore e os presentes, no fim do Feed. */
+export function ChristmasEndOfFeed() {
+  if (!useChristmas()) return null;
+  return (
+    <Suspense fallback={null}>
+      <End />
+    </Suspense>
+  );
+}
+
+/** O mini gorro no canto da aba ativa. */
+export function ChristmasTabHat() {
+  if (!useChristmas()) return null;
+  return (
+    <Suspense fallback={null}>
+      <MiniHat />
+    </Suspense>
+  );
+}
