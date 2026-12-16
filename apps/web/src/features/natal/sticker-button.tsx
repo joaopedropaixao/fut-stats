@@ -2,7 +2,12 @@ import type { PlayerProfile } from '@fut-stats/shared';
 import { useState } from 'react';
 import { Button } from '../../components/ui/button';
 import { useChristmas } from '../../lib/natal';
-import { stickerData, stickerFileName, stickerShareText } from './sticker-data';
+import {
+  stickerData,
+  stickerFileName,
+  STICKER_BUTTON_LABEL,
+  stickerShareText,
+} from './sticker-data';
 import { downloadFile, shareOrDownload } from './sticker-share';
 
 /**
@@ -39,7 +44,7 @@ export function StickerButton({ profile, mine }: { profile: PlayerProfile; mine:
   return (
     <div>
       <Button
-        label="Figurinha de Natal"
+        label={STICKER_BUTTON_LABEL}
         variant="outline"
         size={48}
         block

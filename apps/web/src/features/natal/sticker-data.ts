@@ -1,6 +1,9 @@
 import { POSITION_LABELS, type PlayerAvatar, type PlayerProfile } from '@fut-stats/shared';
 import { formatAverage } from '../ranking/ranking-text';
 
+/** O nome do botão no Perfil e na página do jogador (a janela de novidades manda tocar nele pelo nome). */
+export const STICKER_BUTTON_LABEL = 'Figurinha de Natal';
+
 /** O selo da figurinha de Natal. */
 export const STICKER_EDITION = 'Edição limitada · Natal 2026';
 

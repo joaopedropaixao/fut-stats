@@ -24,7 +24,7 @@ export const ANNOUNCEMENTS: readonly Announcement[] = [
   {
     id: 'natal-2026',
     title: 'HO HO HO! O NATAL CHEGOU NO APP!',
-    body: 'Passei aqui pra avisar: o Fut Stats entrou no clima! Todo mundo ganhou gorro, o pacote virou presente e ainda tem figurinha de Natal pra mandar no grupo. Ah, e quem for o próximo Perna de Pau que se prepare... Pra quem não foi bonzinho, não vai ter presente. Eu trouxe outra coisa. Feliz Natal!',
+    body: 'Passei aqui pra avisar: o Fut Stats entrou no clima! Todo mundo ganhou gorro, o pacote virou presente e ainda tem figurinha de Natal pra mandar no grupo: é só ir no Perfil e tocar em "Figurinha de Natal". Ah, e quem for o próximo Perna de Pau que se prepare... Pra quem não foi bonzinho, não vai ter presente. Eu trouxe outra coisa. Feliz Natal!',
     art: 'santa',
     cta: 'BORA!',
     until: CHRISTMAS_END,

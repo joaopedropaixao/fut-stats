@@ -85,7 +85,7 @@ export default function NewsWindow({
   }, []);
 
   return createPortal(
-    <div className="fixed inset-0 z-(--z-sheet) flex items-start justify-center overflow-y-auto overscroll-contain p-4 min-[480px]:items-center">
+    <div className="fixed inset-0 z-(--z-sheet) flex items-center justify-center p-4">
       <div aria-hidden className="fixed inset-0 bg-scrim" />
       <div
         ref={ref}
@@ -93,9 +93,9 @@ export default function NewsWindow({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="moment-frame motion-safe:animate-moment-in relative my-auto flex w-full max-w-mobile flex-col bg-surface-raised outline-none"
+        className="moment-frame motion-safe:animate-moment-in relative flex max-h-full w-full max-w-mobile flex-col bg-surface-raised outline-none"
       >
-        <div className="flex justify-center bg-track px-4 pt-5 pb-0 shadow-[inset_0_-3px_0_0_var(--color-border-strong)]">
+        <div className="flex shrink-0 justify-center bg-track px-4 pt-5 pb-0 shadow-[inset_0_-3px_0_0_var(--color-border-strong)]">
           <Art art={announcement.art} />
         </div>
         <button
@@ -106,14 +106,19 @@ export default function NewsWindow({
         >
           <Icon name="x" size={22} strokeWidth={2.6} />
         </button>
-        <div className="flex flex-col gap-3 p-4">
-          <PixelText as="h2" id={titleId} size={24} wrap>
+        {/* O texto rola dentro da janela em tela baixa; o título, o X e a tecla ficam sempre à vista */}
+        <div className="flex min-h-0 flex-1 flex-col gap-3 px-4 pt-4">
+          <PixelText as="h2" id={titleId} size={24} wrap className="shrink-0">
             {announcement.title}
           </PixelText>
-          <p className="text-base text-text-muted [@media(max-height:620px)]:text-sm">
-            {announcement.body}
-          </p>
-          <Button label={announcement.cta} block onClick={onClose} className="mt-1" />
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+            <p className="text-base text-text-muted [@media(max-height:620px)]:text-sm">
+              {announcement.body}
+            </p>
+          </div>
+        </div>
+        <div className="shrink-0 p-4">
+          <Button label={announcement.cta} block onClick={onClose} />
         </div>
       </div>
     </div>,

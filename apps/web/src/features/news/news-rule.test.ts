@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CHRISTMAS_END } from '../../lib/natal';
+import { STICKER_BUTTON_LABEL } from '../natal/sticker-data';
 import { ANNOUNCEMENTS, type Announcement } from './announcements';
 import { pickAnnouncement } from './news-rule';
 
@@ -61,9 +62,11 @@ describe('o primeiro aviso: natal-2026', () => {
     expect(natal.until?.getTime()).toBe(CHRISTMAS_END.getTime());
     expect(natal.title).toBe('HO HO HO! O NATAL CHEGOU NO APP!');
     expect(natal.body).toBe(
-      'Passei aqui pra avisar: o Fut Stats entrou no clima! Todo mundo ganhou gorro, o pacote virou presente e ainda tem figurinha de Natal pra mandar no grupo. Ah, e quem for o próximo Perna de Pau que se prepare... Pra quem não foi bonzinho, não vai ter presente. Eu trouxe outra coisa. Feliz Natal!',
+      'Passei aqui pra avisar: o Fut Stats entrou no clima! Todo mundo ganhou gorro, o pacote virou presente e ainda tem figurinha de Natal pra mandar no grupo: é só ir no Perfil e tocar em "Figurinha de Natal". Ah, e quem for o próximo Perna de Pau que se prepare... Pra quem não foi bonzinho, não vai ter presente. Eu trouxe outra coisa. Feliz Natal!',
     );
     expect(natal.cta).toBe('BORA!');
+    // o nome do botão que a janela manda tocar é o do botão do Perfil
+    expect(natal.body).toContain(`tocar em "${STICKER_BUTTON_LABEL}"`);
     expect(natal.art).toBe('santa');
   });
 
