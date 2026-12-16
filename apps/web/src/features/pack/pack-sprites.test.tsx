@@ -1,6 +1,6 @@
 import { renderToString } from 'react-dom/server';
-import { describe, expect, it, vi } from 'vitest';
-import { useChristmas } from '../../lib/natal';
+import { describe, expect, it } from 'vitest';
+import { ChristmasResultProvider } from '../../lib/natal-result-provider';
 import { GIFT_FLAP_ROWS, GIFT_MAP, GIFT_PALETTE } from './gift-maps';
 import { PackBody, PackFlap, PackSprite } from './pack-sprites';
 
@@ -63,7 +63,7 @@ describe('presente de Natal no lugar do pacote (C19)', () => {
 describe('PackSprite, PackFlap e PackBody', () => {
   const gold = 'var(--color-gold-shadow)';
 
-  it('fora do período, o pacote dourado de hoje', () => {
+  it('sem o resultado de Natal, o pacote dourado de hoje', () => {
     for (const el of [<PackSprite />, <PackFlap />, <PackBody />]) {
       const html = renderToString(el);
       expect(html).toContain(gold);
@@ -71,16 +71,13 @@ describe('PackSprite, PackFlap e PackBody', () => {
     }
   });
 
-  it('no período, o presente, nos mesmos tamanhos (176 x 224; tampa 176 x 48; corpo 176 x 176)', () => {
-    vi.mocked(useChristmas).mockReturnValue(true);
-    try {
-      const sprite = renderToString(<PackSprite />);
-      expect(sprite).toContain('var(--color-xmas-red)');
-      expect(sprite).toContain('width="176" height="224"');
-      expect(renderToString(<PackFlap />)).toContain('width="176" height="48"');
-      expect(renderToString(<PackBody />)).toContain('width="176" height="176"');
-    } finally {
-      vi.mocked(useChristmas).mockReturnValue(false);
-    }
+  it('no resultado de Natal, o presente, nos mesmos tamanhos (176 x 224; tampa 176 x 48; corpo 176 x 176)', () => {
+    const inGift = (el: React.ReactElement) =>
+      renderToString(<ChristmasResultProvider value>{el}</ChristmasResultProvider>);
+    const sprite = inGift(<PackSprite />);
+    expect(sprite).toContain('var(--color-xmas-red)');
+    expect(sprite).toContain('width="176" height="224"');
+    expect(inGift(<PackFlap />)).toContain('width="176" height="48"');
+    expect(inGift(<PackBody />)).toContain('width="176" height="176"');
   });
 });

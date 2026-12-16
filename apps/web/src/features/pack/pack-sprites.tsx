@@ -1,5 +1,5 @@
 import { spritePaths, type SpriteMap } from '../../components/ui/pixel-sprite-maps';
-import { useChristmas } from '../../lib/natal';
+import { useIsChristmasResult } from '../../lib/natal-result';
 import { GIFT_MAP, GIFT_PALETTE } from './gift-maps';
 
 /**
@@ -127,7 +127,7 @@ function Sprite({
 
 /** O que ocupa o palco da abertura: o pacote dourado de sempre e, no período do Natal, o presente (mesmo tamanho). */
 function useBox() {
-  return useChristmas()
+  return useIsChristmasResult()
     ? { map: GIFT_MAP, palette: GIFT_PALETTE }
     : { map: PACK_MAP, palette: PACK_PALETTE };
 }

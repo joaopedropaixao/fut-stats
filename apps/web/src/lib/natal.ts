@@ -20,6 +20,34 @@ export function isChristmasSeason(
   return now.getTime() <= config.end.getTime();
 }
 
+/**
+ * O começo do resultado de Natal: 17 dez 2026, 00h00 de Brasília. Tudo o que é do resultado de uma rodada (o presente no
+ * lugar do pacote, os textos de "presente", os selos, o duende, as frases de Natal e a imagem do Craque) só vale para
+ * partida a partir daqui; resultado de partida anterior fica como sempre foi.
+ */
+export const CHRISTMAS_RESULTS_START = new Date('2026-12-17T03:00:00.000Z');
+
+export type ChristmasResultConfig = {
+  /** A primeira partida que ganha o resultado de Natal. */
+  start: Date;
+  /** O fim do período (o relógio precisa estar nele). */
+  end: Date;
+};
+
+/**
+ * O resultado desta rodada é de Natal? A **partida** (a data da rodada, não a do fechamento da votação) é a partir de
+ * `start` **e** o relógio (`now`) ainda está no período. `matchDate` pode vir em texto ISO, como a API manda.
+ */
+export function isChristmasResult(
+  matchDate: Date | string,
+  now: Date,
+  config: ChristmasResultConfig = { start: CHRISTMAS_RESULTS_START, end: CHRISTMAS_END },
+): boolean {
+  const match = new Date(matchDate).getTime();
+  if (Number.isNaN(match)) return false;
+  return match >= config.start.getTime() && isChristmasSeason(now, { end: config.end });
+}
+
 let atOpen: boolean | undefined;
 
 /**

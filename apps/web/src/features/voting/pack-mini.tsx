@@ -1,5 +1,4 @@
 import { cn } from '../../lib/cn';
-import { useChristmas } from '../../lib/natal';
 import { GIFT_COLORS, GIFT_MINI } from './gift-mini-maps';
 
 /**
@@ -43,8 +42,17 @@ function pathsOf(map: readonly string[], colors: Record<string, string>) {
 const PACK_PATHS = pathsOf(MAP, COLORS);
 const GIFT_PATHS = pathsOf(GIFT_MINI, GIFT_COLORS);
 
-export function PackMini({ scale = 5, className }: { scale?: number; className?: string }) {
-  const paths = useChristmas() ? GIFT_PATHS : PACK_PATHS;
+export function PackMini({
+  scale = 5,
+  className,
+  gift = false,
+}: {
+  scale?: number;
+  className?: string;
+  /** O presente no lugar do pacote (resultado de partida de Natal). */
+  gift?: boolean;
+}) {
+  const paths = gift ? GIFT_PATHS : PACK_PATHS;
   return (
     <svg
       aria-hidden

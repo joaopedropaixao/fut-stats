@@ -9,7 +9,12 @@ export const SHARE_WIDTH = 1080;
 export const SHARE_HEIGHT = 1350;
 
 /** Desenha a carta (a mesma da tela) e devolve o PNG. */
-export async function renderCardPng(card: PackCard, roundNumber: number): Promise<Blob> {
+export async function renderCardPng(
+  card: PackCard,
+  roundNumber: number,
+  /** O resultado é de Natal (partida a partir de 17 dez, no período): o Craque sai com o selo "BOM MENINO". */
+  christmas = false,
+): Promise<Blob> {
   // Quem não compartilha (`canShareCard`: o Perna de pau e a carta comum do Perna de pau da rodada) leva o erro em vez de
   // um PNG sem moldura de madeira ou de uma carta que não deveria sair
   if (!canShareCard(card)) throw new Error('Esta carta não é compartilhável');
@@ -40,7 +45,7 @@ export async function renderCardPng(card: PackCard, roundNumber: number): Promis
   ctx.save();
   ctx.translate(ox, oy);
   ctx.scale(scale, scale);
-  if (legend) drawLegendCard(ctx, card, roundNumber);
+  if (legend) drawLegendCard(ctx, card, roundNumber, christmas);
   else drawCard(ctx, card, roundNumber);
   ctx.restore();
 

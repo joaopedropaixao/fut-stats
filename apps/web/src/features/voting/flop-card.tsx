@@ -4,7 +4,7 @@ import { ChristmasCardSeal, ChristmasRainCloud } from '../../components/ui/chris
 import { PixelBodyLarge } from '../../components/ui/pixel-body-large';
 import { PixelDigits } from '../../components/ui/pixel-digits';
 import { PixelText } from '../../components/ui/pixel-text';
-import { useChristmas } from '../../lib/natal';
+import { useIsChristmasResult } from '../../lib/natal-result';
 import { formatRating } from '../../lib/rating-format';
 import { EdgeCrack, FootSprite, TierSeal } from '../pack/flop-sprites';
 import { TIER_LABELS } from '../pack/tier';
@@ -27,7 +27,7 @@ export function FlopCard({
 }) {
   const tier = player.score !== null ? cardTier(player.score) : null;
   // No Natal o Perna de Pau é o Estraga-Natal: selo, gorro murcho e a nuvem de chuva
-  const christmas = useChristmas();
+  const christmas = useIsChristmasResult();
   return (
     <article
       aria-label={`Perna de pau: ${player.nickname}`}

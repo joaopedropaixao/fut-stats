@@ -1,37 +1,45 @@
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { useChristmas } from '../../lib/natal';
+import { ChristmasResultProvider } from '../../lib/natal-result-provider';
 import { player } from '../pack/fixtures';
 import { FlopPackCard } from '../pack/pack-cards';
 import { CraqueCard } from './craque-card';
 import { FlopCard } from './flop-card';
 
-const craque = () =>
-  renderToString(<CraqueCard player={player('a', 'Dudu', 9.1)} roundNumber={8} tier="gold" />);
-const flopPack = () =>
-  renderToString(<FlopPackCard player={player('b', 'Zagueirão', 4.2)} tier="bronze" phrase="x" />);
-const flopPage = () =>
-  renderToString(
-    <FlopCard player={player('b', 'Zagueirão', 4.2)} phrase="Estragou a ceia da pelada" />,
-  );
+const craque = () => <CraqueCard player={player('a', 'Dudu', 9.1)} roundNumber={8} tier="gold" />;
+const flopPack = () => (
+  <FlopPackCard player={player('b', 'Zagueirão', 4.2)} tier="bronze" phrase="x" />
+);
+const flopPage = () => (
+  <FlopCard player={player('b', 'Zagueirão', 4.2)} phrase="Estragou a ceia da pelada" />
+);
 
-function inSeason<T>(run: () => T): T {
-  vi.mocked(useChristmas).mockReturnValue(true);
+/**
+ * `season`: o relógio está no período (o gorro dos bonequinhos e o resto do tema são globais). `result`: o resultado
+ * desta rodada é de Natal (partida a partir de 17 dez, no período): é o que a tela de resultado põe no provedor.
+ */
+function render(el: React.ReactElement, { season, result }: { season: boolean; result: boolean }) {
+  vi.mocked(useChristmas).mockReturnValue(season);
   try {
-    return run();
+    return renderToString(<ChristmasResultProvider value={result}>{el}</ChristmasResultProvider>);
   } finally {
     vi.mocked(useChristmas).mockReturnValue(false);
   }
 }
+
+const NATAL = { season: true, result: true };
+const OLD_MATCH_IN_SEASON = { season: true, result: false };
+const AFTER_SEASON = { season: false, result: false };
 
 const SAD_COPA = '#737a84';
 const RED = 'var(--color-xmas-red)';
 const GOBLIN_SKIN = '#5fa040';
 const GOBLIN_EYE = '#ff3b3b';
 
-describe('cartas do Natal (C23, C24, C26)', () => {
-  it('no período, o Craque é o "bom menino": marcado para o selo e o gorro vermelho de sempre', () => {
-    const html = inSeason(craque);
+describe('cartas do resultado de Natal (C23, C24, C26, C33)', () => {
+  it('o Craque é o "bom menino": marcado para o selo e o gorro vermelho de sempre', () => {
+    const html = render(craque(), NATAL);
     expect(html).toContain('data-xmas="craque"');
     expect(html).toContain(RED);
     expect(html).not.toContain(SAD_COPA);
@@ -39,16 +47,16 @@ describe('cartas do Natal (C23, C24, C26)', () => {
     expect(html).toContain('aria-label="Craque da rodada 8: Dudu"');
   });
 
-  it('no período, o Perna de Pau da abertura é o Estraga-Natal: gorro murcho cinza, sem o vermelho de Natal', () => {
-    const html = inSeason(flopPack);
+  it('o Perna de Pau da abertura é o Estraga-Natal: gorro murcho cinza, sem o vermelho de Natal', () => {
+    const html = render(flopPack(), NATAL);
     expect(html).toContain('data-xmas="flop"');
     expect(html).toContain(SAD_COPA);
     expect(html).not.toContain(RED);
     expect(html).toContain('aria-label="Perna de pau: Zagueirão"');
   });
 
-  it('no período, o Perna de Pau da página do resultado também', () => {
-    const html = inSeason(flopPage);
+  it('o Perna de Pau da página do resultado também', () => {
+    const html = render(flopPage(), NATAL);
     expect(html).toContain('data-xmas="flop"');
     expect(html).toContain(SAD_COPA);
     expect(html).not.toContain(RED);
@@ -56,24 +64,47 @@ describe('cartas do Natal (C23, C24, C26)', () => {
     expect(html).toContain('aria-label="Perna de pau: Zagueirão"');
   });
 
-  it('depois de 6 jan, as cartas iguais às de hoje: sem selo, sem gorro (nenhum, nem o murcho)', () => {
-    for (const html of [craque(), flopPack(), flopPage()]) {
-      expect(html).not.toContain('data-xmas');
-      expect(html).not.toContain(RED);
-      expect(html).not.toContain(SAD_COPA);
-    }
-  });
-
-  it('C33: no período, o Perna de Pau é o duende rabugento (pele verde e olhos vermelhos) na abertura e no resultado', () => {
-    for (const html of inSeason(() => [flopPack(), flopPage()])) {
+  it('C33: o Perna de Pau é o duende rabugento (pele verde e olhos vermelhos) na abertura e no resultado', () => {
+    for (const html of [render(flopPack(), NATAL), render(flopPage(), NATAL)]) {
       expect(html).toContain(GOBLIN_SKIN);
       expect(html).toContain(GOBLIN_EYE);
     }
   });
 
-  it('C33: o Craque e o resto do app não viram duende, e fora do período ninguém vira', () => {
-    expect(inSeason(craque)).not.toContain(GOBLIN_SKIN);
-    for (const html of [craque(), flopPack(), flopPage()]) {
+  it('o Craque não vira duende', () => {
+    expect(render(craque(), NATAL)).not.toContain(GOBLIN_SKIN);
+  });
+});
+
+describe('resultado de partida anterior a 17 dez, mesmo no período: como sempre foi (C44)', () => {
+  it('sem selo, sem duende, sem gorro murcho: o Perna de Pau de hoje (o gorro dos bonequinhos segue global)', () => {
+    for (const html of [
+      render(flopPack(), OLD_MATCH_IN_SEASON),
+      render(flopPage(), OLD_MATCH_IN_SEASON),
+    ]) {
+      expect(html).not.toContain('data-xmas');
+      expect(html).not.toContain(GOBLIN_SKIN);
+      expect(html).not.toContain(GOBLIN_EYE);
+      expect(html).not.toContain(SAD_COPA);
+      // o bonequinho segue com o gorro de Papai Noel do tema, que é global
+      expect(html).toContain(RED);
+    }
+  });
+
+  it('o Craque da partida anterior fica sem o selo "bom menino", com o gorro do tema', () => {
+    const html = render(craque(), OLD_MATCH_IN_SEASON);
+    expect(html).not.toContain('data-xmas');
+    expect(html).toContain(RED);
+  });
+});
+
+describe('depois de 6 jan: as cartas iguais às de hoje (C26, C45)', () => {
+  it('sem selo, sem gorro (nenhum, nem o murcho) e sem duende', () => {
+    for (const el of [craque(), flopPack(), flopPage()]) {
+      const html = render(el, AFTER_SEASON);
+      expect(html).not.toContain('data-xmas');
+      expect(html).not.toContain(RED);
+      expect(html).not.toContain(SAD_COPA);
       expect(html).not.toContain(GOBLIN_SKIN);
       expect(html).not.toContain(GOBLIN_EYE);
     }

@@ -1052,15 +1052,23 @@ período: fundo Noite com holofote vermelho para todos (sem regravar a escolha G
 topo do app logado, neve caindo atrás do conteúdo, neve assentada num grande momento por tela, chão atrás da barra de
 abas, mini gorro na aba ativa, selo "FELIZ NATAL!" e árvore no Feed; **gorro de Papai Noel** como camada do desenho
 (`applyHat`) em todo bonequinho (rosto, corpo 8×12, corpo 16×24, imagem de compartilhar) e nos ícones pixel 12×12
-(reações, selos de recorde); o **presente de Natal** no lugar do pacote do Craque, com "ABRIR PRESENTE", "Abrir o
-presente da rodada N", "Abrir o presente de novo", "Preparando o presente" e "Cartas do presente"; no resultado
-(página, abertura e imagem do Craque), o Craque ganha o selo "BOM MENINO" e o Perna de Pau vira o "ESTRAGA-NATAL"
-(vilão original: o bonequinho vira um duende rabugento verde, com o cabelo do jogador, gorro murcho e remendado e
-uma nuvem de chuva; só no resultado e na abertura), cada um com frases de Natal
-(`CRAQUE_XMAS_PHRASES`, `FLOP_XMAS_PHRASES`, escolha estável por rodada e jogador); a "Figurinha de Natal 2026"
+(reações, selos de recorde); a "Figurinha de Natal 2026"
 (imagem 1080×1350 com os números do perfil, no Perfil e na página do jogador); cena de rodapé com pinheiros e boneco
 de neve no fim do Feed, Ranking e Histórico, e trenó na faixa do topo. Fora do período,
 tudo como antes.
+
+**Resultado de Natal (por partida):** tudo o que é do **resultado de uma rodada** só vale se a **partida** da rodada
+(`scheduledAt`, a data que o front já recebe no resultado e no aviso do Feed; não a do fechamento da votação) é a partir
+de `CHRISTMAS_RESULTS_START` = 17 dez 2026, 00h00 de Brasília (`2026-12-17T03:00:00.000Z`) **e** o relógio ainda está no
+período: `isChristmasResult(partida, agora, { start, end })` (hook `useChristmasResult(scheduledAt)`; as telas de resultado
+põem o valor no `ChristmasResultProvider`, e quem não tem o provedor é "de hoje"). Vale para: o **presente de Natal** no
+lugar do pacote do Craque, com "ABRIR PRESENTE" (e o ícone do aviso), "Abrir o presente da rodada N", "Abrir o presente de
+novo", "Preparando o presente", "Cartas do presente" e "Presente da rodada N"; o Craque com o selo "BOM MENINO" e o Perna
+de Pau como "ESTRAGA-NATAL" (vilão original: o bonequinho vira um duende rabugento verde, com o cabelo do jogador, gorro
+murcho e remendado e uma nuvem de chuva; só no resultado e na abertura); as frases de Natal
+(`CRAQUE_XMAS_PHRASES`, `FLOP_XMAS_PHRASES`, escolha estável por rodada e jogador) e o selo na imagem de compartilhar do
+Craque. Resultado de partida anterior fica exatamente como antes (pacote, textos, Perna de Pau e frases de sempre). O
+resto do tema (fundo, gorro nos bonequinhos, cenário, figurinha do Perfil, janela de novidades) segue global pelo relógio.
 
 **Não faz:** não é regra de negócio nem vai à API; não tem interruptor de admin nem de jogador; não muda deck,
 cartas nem dados; o Perna de Pau continua sem imagem de compartilhar; não anima com reduzir movimento; não põe gorro no editor do bonequinho (lá se escolhe

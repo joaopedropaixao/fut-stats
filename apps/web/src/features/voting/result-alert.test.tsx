@@ -4,10 +4,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { useChristmas } from '../../lib/natal';
 import { ResultAlert } from './result-alert';
 
-const render = (hasPack?: boolean) =>
+// A partida de Natal começa em 17 dez 2026, 00h00 de Brasília
+const NATAL_MATCH = '2026-12-17T23:00:00.000Z';
+const BEFORE_MATCH = '2026-12-16T22:00:00.000Z';
+
+const render = (hasPack?: boolean, scheduledAt = BEFORE_MATCH) =>
   renderToString(
     <MemoryRouter>
-      <ResultAlert roundId="r8" number={8} hasPack={hasPack} />
+      <ResultAlert roundId="r8" number={8} scheduledAt={scheduledAt} hasPack={hasPack} />
     </MemoryRouter>,
   );
 
@@ -34,13 +38,13 @@ describe('aviso grande do resultado (ouro de identidade e tecla amarela)', () =>
   });
 });
 
-describe('aviso grande do resultado no período do Natal (C22)', () => {
+describe('aviso grande do resultado no período do Natal (C22, C44, C45)', () => {
   const season = (on: boolean) => vi.mocked(useChristmas).mockReturnValue(on);
 
-  it('o ícone vira o presente e a tecla diz "Abrir presente"', () => {
+  it('no período, partida de Natal: o ícone vira o presente e a tecla diz "Abrir presente"', () => {
     season(true);
     try {
-      const html = render(true);
+      const html = render(true, NATAL_MATCH);
       expect(html).toContain('Abrir presente');
       expect(html).not.toContain('Abrir pacote');
       expect(html).toContain('animate-pack-wobble');
@@ -54,17 +58,29 @@ describe('aviso grande do resultado no período do Natal (C22)', () => {
     }
   });
 
-  it('sem pacote, segue "Ver resultado" (não há presente para abrir)', () => {
+  it('C44: no período, mas partida anterior a 17 dez: o pacote e "Abrir pacote" de sempre', () => {
     season(true);
     try {
-      expect(render(false)).toContain('Ver resultado');
+      const html = render(true, BEFORE_MATCH);
+      expect(html).toContain('Abrir pacote');
+      expect(html).not.toContain('Abrir presente');
+      expect(html.match(/<svg[^>]*viewBox="0 0 11 13"[\s\S]*?<\/svg>/)?.[0]).not.toContain('xmas');
     } finally {
       season(false);
     }
   });
 
-  it('fora do período, o pacote dourado e "Abrir pacote" de hoje', () => {
-    const html = render(true);
+  it('sem pacote, segue "Ver resultado" (não há presente para abrir)', () => {
+    season(true);
+    try {
+      expect(render(false, NATAL_MATCH)).toContain('Ver resultado');
+    } finally {
+      season(false);
+    }
+  });
+
+  it('C45: fora do período (depois de 6 jan), até a partida de Natal vê o pacote dourado e "Abrir pacote"', () => {
+    const html = render(true, NATAL_MATCH);
     expect(html).toContain('Abrir pacote');
     expect(html).not.toContain('Abrir presente');
     expect(html.match(/<svg[^>]*viewBox="0 0 11 13"[\s\S]*?<\/svg>/)?.[0]).not.toContain('xmas');

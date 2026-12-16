@@ -3,7 +3,8 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObjec
 import { PixelText } from '../../components/ui/pixel-text';
 import { Button } from '../../components/ui/button';
 import { cn } from '../../lib/cn';
-import { useChristmas } from '../../lib/natal';
+import { useChristmasResult, useIsChristmasResult } from '../../lib/natal-result';
+import { ChristmasResultProvider } from '../../lib/natal-result-provider';
 import { CraqueCard } from '../voting/craque-card';
 import { buildDeck, type PackCard } from './deck';
 import { CraqueNumbers, PhraseBanner } from './craque-extras';
@@ -37,7 +38,8 @@ function prefersReducedMotion(): boolean {
  * (aria-hidden); cada carta é anunciada em texto e o foco vai para o título das cartas finais.
  */
 export default function PackOpening({ result, onFinish, onDone }: PackOpeningProps) {
-  const gift = useChristmas();
+  // O presente no lugar do pacote (e os selos, frases e o duende) só vale para partida de Natal e no período
+  const gift = useChristmasResult(result.scheduledAt);
   const deck = useMemo(() => buildDeck(result, { christmas: gift }), [result, gift]);
   const [reduced] = useState(prefersReducedMotion);
   const frames = useMemo<Frame[]>(() => {
@@ -82,61 +84,63 @@ export default function PackOpening({ result, onFinish, onDone }: PackOpeningPro
     frame.kind === 'card' ? frameAnnouncement(frame.card, faceAt === index, result.number) : '';
 
   return (
-    <section
-      ref={root}
-      aria-label={packSectionLabel(gift, result.number)}
-      className="relative scroll-mt-3"
-    >
-      <p role="status" className="sr-only">
-        {announcement}
-      </p>
-      {atEnd ? (
-        <Finals
-          deck={deck}
-          roundNumber={result.number}
-          heading={heading}
-          onDone={onDone}
-          reduced={reduced}
-        />
-      ) : (
-        <div
-          className={cn(
-            'moment-frame animate-moment-in relative flex items-center justify-center overflow-hidden px-3 pt-[72px] pb-6',
-            // As cartas de 240 px (Craque, Perna de pau e o empate) pedem o palco mais alto; o pacote fechado e a sua carta, não
-            tall ? 'min-h-[500px]' : 'min-h-[440px]',
-            onStage ? 'craque-stage' : 'bg-track',
-            frame.kind !== 'closed' && 'cursor-pointer',
-          )}
-          style={
-            onStage
-              ? undefined
-              : {
-                  backgroundImage:
-                    'radial-gradient(220px 200px at 50% 45%, rgb(232 169 58 / 28%) 0, transparent 200px)',
-                }
-          }
-          onClick={frame.kind === 'closed' ? undefined : advance}
-        >
-          <Stage
-            key={index}
-            frame={frame}
-            number={result.number}
-            onOpen={advance}
-            onFace={() => setFaceAt(index)}
+    <ChristmasResultProvider value={gift}>
+      <section
+        ref={root}
+        aria-label={packSectionLabel(gift, result.number)}
+        className="relative scroll-mt-3"
+      >
+        <p role="status" className="sr-only">
+          {announcement}
+        </p>
+        {atEnd ? (
+          <Finals
+            deck={deck}
+            roundNumber={result.number}
+            heading={heading}
+            onDone={onDone}
+            reduced={reduced}
           />
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setIndex(last);
-            }}
-            className="absolute top-4 left-4 z-20 inline-flex min-h-11 min-w-11 items-center bg-team-black px-4 text-team-white shadow-[inset_0_0_0_2px_rgb(255_255_255/35%)] focus-visible:shadow-[inset_0_0_0_2px_rgb(255_255_255/35%),0_0_0_2px_var(--color-team-black)] active:bg-surface-3"
+        ) : (
+          <div
+            className={cn(
+              'moment-frame animate-moment-in relative flex items-center justify-center overflow-hidden px-3 pt-[72px] pb-6',
+              // As cartas de 240 px (Craque, Perna de pau e o empate) pedem o palco mais alto; o pacote fechado e a sua carta, não
+              tall ? 'min-h-[500px]' : 'min-h-[440px]',
+              onStage ? 'craque-stage' : 'bg-track',
+              frame.kind !== 'closed' && 'cursor-pointer',
+            )}
+            style={
+              onStage
+                ? undefined
+                : {
+                    backgroundImage:
+                      'radial-gradient(220px 200px at 50% 45%, rgb(232 169 58 / 28%) 0, transparent 200px)',
+                  }
+            }
+            onClick={frame.kind === 'closed' ? undefined : advance}
           >
-            <PixelText>Pular</PixelText>
-          </button>
-        </div>
-      )}
-    </section>
+            <Stage
+              key={index}
+              frame={frame}
+              number={result.number}
+              onOpen={advance}
+              onFace={() => setFaceAt(index)}
+            />
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setIndex(last);
+              }}
+              className="absolute top-4 left-4 z-20 inline-flex min-h-11 min-w-11 items-center bg-team-black px-4 text-team-white shadow-[inset_0_0_0_2px_rgb(255_255_255/35%)] focus-visible:shadow-[inset_0_0_0_2px_rgb(255_255_255/35%),0_0_0_2px_var(--color-team-black)] active:bg-surface-3"
+            >
+              <PixelText>Pular</PixelText>
+            </button>
+          </div>
+        )}
+      </section>
+    </ChristmasResultProvider>
   );
 }
 
@@ -230,7 +234,7 @@ export function ClosedPack({ number, onOpen }: { number: number; onOpen: () => v
     <button
       type="button"
       onClick={onOpen}
-      aria-label={`Abrir o ${useChristmas() ? 'presente' : 'pacote'} da rodada ${number}`}
+      aria-label={`Abrir o ${useIsChristmasResult() ? 'presente' : 'pacote'} da rodada ${number}`}
       className="flex min-h-11 flex-col items-center gap-4 outline-offset-8"
     >
       <span aria-hidden className="animate-moment-in">
@@ -256,7 +260,7 @@ function PackWithLabel({ number }: { number: number }) {
 function PackLabel({ number }: { number: number }) {
   // No Natal o texto vai na etiqueta do presente (linhas 17 a 20 de 8 px, dentro do contorno): as duas linhas
   // ficam coladas, com entrelinha de 16 px, para caberem nos 32 px do miolo
-  const gift = useChristmas();
+  const gift = useIsChristmasResult();
   return (
     <div
       className={cn(
@@ -479,7 +483,7 @@ function Finals({
   onDone: () => void;
   reduced: boolean;
 }) {
-  const gift = useChristmas();
+  const gift = useIsChristmasResult();
   return (
     <div
       className={cn(

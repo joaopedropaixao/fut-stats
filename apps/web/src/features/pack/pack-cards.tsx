@@ -1,6 +1,6 @@
 import type { CardTier, ResultPlayer } from '@fut-stats/shared';
 import type { ReactNode } from 'react';
-import { useChristmas } from '../../lib/natal';
+import { useIsChristmasResult } from '../../lib/natal-result';
 import { PlayerCard, type CardClues } from '../voting/player-card';
 
 type SiblingProps = {
@@ -31,7 +31,7 @@ export function FlopPackCard({
   className,
   children,
 }: SiblingProps) {
-  const christmas = useChristmas();
+  const christmas = useIsChristmasResult();
   return (
     <PlayerCard
       player={player}

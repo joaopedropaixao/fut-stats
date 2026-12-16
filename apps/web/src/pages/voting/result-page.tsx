@@ -20,7 +20,8 @@ import { flopPhrase, flopXmasPhrase } from '../../features/pack/impact-phrase';
 import { useMatch } from '../../features/match/queries';
 import { ShareButton } from '../../features/pack/share-button';
 import { ApiError } from '../../lib/api';
-import { useChristmas } from '../../lib/natal';
+import { useChristmasResult } from '../../lib/natal-result';
+import { ChristmasResultProvider } from '../../lib/natal-result-provider';
 import { openAgainLabel, preparingLabel } from '../../features/pack/pack-text';
 import { CRAQUE_ROW, craqueColumn } from '../../features/voting/craque-stage-layout';
 import { CraqueCard } from '../../features/voting/craque-card';
@@ -179,9 +180,21 @@ function CraqueStage({ result, cards }: { result: RoundResult; cards: PackCard[]
   );
 }
 
+/**
+ * O resultado carregado. O Natal do resultado (presente, selos, duende, frases) só vale se a partida da rodada
+ * (`result.scheduledAt`) é a partir de 17 dez 2026 e o relógio está no período; partida anterior fica como sempre foi.
+ */
 function Loaded({ result }: { result: RoundResult }) {
+  const gift = useChristmasResult(result.scheduledAt);
+  return (
+    <ChristmasResultProvider value={gift}>
+      <LoadedView result={result} gift={gift} />
+    </ChristmasResultProvider>
+  );
+}
+
+function LoadedView({ result, gift }: { result: RoundResult; gift: boolean }) {
   const { roundId } = result;
-  const gift = useChristmas();
   const myId = result.me.membershipId;
   const deck = buildDeck(result, { christmas: gift });
   const hasPack = deck.length > 0;

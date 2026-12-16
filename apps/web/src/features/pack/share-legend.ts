@@ -1,7 +1,6 @@
 import type { SpriteMap } from '../../components/ui/pixel-sprite-maps';
 import type { PackCard } from './deck';
 import { LEGEND_PALETTE, SPARK, SPIKE, TROPHY, WING } from './legend-sprite-maps';
-import { christmasAtOpen } from '../../lib/natal';
 import { drawCardContent, resolveColor, text } from './share-draw';
 import { TIER_LABELS } from './tier';
 
@@ -263,7 +262,7 @@ export function drawLegendCard(
   ctx: CanvasRenderingContext2D,
   card: PackCard,
   roundNumber: number,
-  christmas = christmasAtOpen(),
+  christmas = false,
 ) {
   drawFrame(ctx);
   ctx.save();
@@ -280,7 +279,6 @@ export function drawLegendCard(
     emboss: true,
     // O miolo da tela tem 296 (o conteúdo comum, 276): os nomes descem para o pé, como o `justify-between` da tela
     namesDy: FACE_H - 276,
-    hat: christmas,
   });
   ctx.restore();
   drawOrnaments(ctx);
