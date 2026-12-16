@@ -9,16 +9,21 @@ import {
   dunesCells,
   flakes,
   furCells,
+  CANDY_CANE,
   GIFT_GOLD,
+  GIFT_GREEN,
   GIFT_RED,
   GROUND_ROWS,
   HAT_MINI,
   RAIN_CLOUD,
   lightsCells,
+  PINE_STAR,
+  pineMap,
+  SLEIGH,
   SNOW_CAP_HEIGHT,
+  SNOWMAN,
   snowCapCells,
   STAR,
-  TREE,
   XMAS_PALETTE,
 } from './christmas-art';
 import { spritePaths } from './pixel-sprite-maps';
@@ -48,7 +53,7 @@ function Paths({ paths }: { paths: Record<string, string> }) {
 export function ChristmasTop() {
   const columns = useBandColumns();
   const fur = cellsToPaths(furCells(columns));
-  const { wire, bulbs } = lightsCells(columns);
+  const { wire, bulbs, baubles } = lightsCells(columns);
   return (
     <div aria-hidden className="xmas-top">
       <div className="xmas-top-band" />
@@ -74,6 +79,19 @@ export function ChristmasTop() {
             <Paths paths={cellsToPaths(bulb.cells)} />
           </g>
         ))}
+        {baubles.map((bauble, i) => (
+          <Paths key={i} paths={cellsToPaths(bauble.cells)} />
+        ))}
+      </svg>
+      {/* O trenó com as renas atravessa a faixa a cada ~40 s (8 s de travessia, em degraus); com reduzir movimento não aparece */}
+      <svg
+        className="xmas-sleigh"
+        width={SLEIGH[0]!.length * 3}
+        height={SLEIGH.length * 3}
+        viewBox={`0 0 ${SLEIGH[0]!.length} ${SLEIGH.length}`}
+        shapeRendering="crispEdges"
+      >
+        <Paths paths={spritePaths(SLEIGH, XMAS_PALETTE)} />
       </svg>
     </div>
   );
@@ -86,7 +104,7 @@ export function ChristmasSnow() {
       {flakes().map((flake, i) => (
         <span
           key={i}
-          className="xmas-flake"
+          className={flake.kind === 'cross' ? 'xmas-flake xmas-flake-cross' : 'xmas-flake'}
           style={{
             left: `${flake.left}%`,
             top: `${flake.top}%`,
@@ -178,13 +196,41 @@ export function ChristmasRibbon() {
   );
 }
 
-/** Fim do Feed: a árvore (escala 4) com um presente de cada lado (escala 3). */
-export function ChristmasEnd() {
+/** Um pinheiro nevado de `tiers` andares, com a estrela do topo piscando (escala `scale`). */
+function Pine({ tiers, scale }: { tiers: number; scale: number }) {
+  const map = pineMap(tiers);
+  return (
+    <span className="xmas-pine">
+      <svg
+        className="xmas-star"
+        width={3 * scale}
+        height={3 * scale}
+        viewBox="0 0 3 3"
+        shapeRendering="crispEdges"
+      >
+        <Paths paths={spritePaths(PINE_STAR, XMAS_PALETTE)} />
+      </svg>
+      <Sprite map={map} scale={scale} />
+    </span>
+  );
+}
+
+/**
+ * A cena de rodapé (fim do Feed, do Ranking e do Histórico): pinheiros nevados de três tamanhos, o boneco de neve de
+ * cachecol vermelho, presentes e a bengala doce. Sempre depois do último conteúdo, nunca fixa. `scale` é a escala
+ * dos pinheiros e do boneco (os presentes e a bengala ficam em 3): 4 no Feed (maior) e 3 nas outras telas.
+ */
+export function ChristmasScene({ scale = 3 }: { scale?: number }) {
   return (
     <div aria-hidden className="xmas-end">
+      <Pine tiers={4} scale={scale} />
       <Sprite map={GIFT_GOLD} scale={3} />
-      <Sprite map={TREE} scale={4} />
+      <Pine tiers={3} scale={scale} />
+      <Sprite map={SNOWMAN} scale={scale} />
       <Sprite map={GIFT_RED} scale={3} />
+      <Sprite map={CANDY_CANE} scale={3} />
+      <Pine tiers={2} scale={scale} />
+      <Sprite map={GIFT_GREEN} scale={3} />
     </div>
   );
 }

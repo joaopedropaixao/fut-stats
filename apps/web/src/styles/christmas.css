@@ -52,6 +52,12 @@
   background: var(--color-snow);
   animation: xmas-fall linear infinite;
 }
+/* Floco pixel em cruz de 6 px */
+.xmas-flake-cross {
+  background:
+    linear-gradient(var(--color-snow), var(--color-snow)) center / 2px 100% no-repeat,
+    linear-gradient(var(--color-snow), var(--color-snow)) center / 100% 2px no-repeat;
+}
 @keyframes xmas-fall {
   from {
     transform: translateY(-40px);
@@ -103,14 +109,48 @@
   pointer-events: none;
 }
 
-/* Fim do Feed: presentes e árvore */
+/* Fim das páginas: a cena de rodapé (pinheiros, boneco de neve, presentes, bengala) */
 .xmas-end {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: 6px;
+  gap: 4px;
   padding: 24px 0 8px;
   line-height: 0;
+}
+.xmas-pine {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 0;
+}
+
+/* A estrela dos pinheiros pisca em degraus */
+.xmas-star {
+  animation: xmas-twinkle 1.6s steps(1, end) infinite;
+}
+@keyframes xmas-twinkle {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* O trenó com as renas: atravessa a faixa do topo a cada ~40 s (8 s de travessia, em 32 degraus) */
+.xmas-sleigh {
+  position: absolute;
+  top: 6px;
+  left: -110px;
+  animation: xmas-sleigh 40s infinite 6s backwards;
+}
+@keyframes xmas-sleigh {
+  0% {
+    left: -110px;
+    animation-timing-function: steps(32, end);
+  }
+  20%,
+  100% {
+    left: 100%;
+  }
 }
 
 /* Selo "FELIZ NATAL!" ao lado do título do Feed (vermelho de decoração, nunca de controle) */
@@ -198,7 +238,12 @@
 @media (prefers-reduced-motion: reduce) {
   .xmas-bulb,
   .xmas-flake,
-  .xmas-drop {
+  .xmas-drop,
+  .xmas-star {
     animation: none !important;
+  }
+
+  .xmas-top .xmas-sleigh {
+    display: none;
   }
 }

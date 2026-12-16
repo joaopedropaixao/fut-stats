@@ -11,7 +11,7 @@ const Snow = lazy(() => import('./christmas').then((m) => ({ default: m.Christma
 const Ground = lazy(() => import('./christmas').then((m) => ({ default: m.ChristmasGround })));
 const Cap = lazy(() => import('./christmas').then((m) => ({ default: m.SnowCap })));
 const Ribbon = lazy(() => import('./christmas').then((m) => ({ default: m.ChristmasRibbon })));
-const End = lazy(() => import('./christmas').then((m) => ({ default: m.ChristmasEnd })));
+const Scene = lazy(() => import('./christmas').then((m) => ({ default: m.ChristmasScene })));
 const Seal = lazy(() => import('./christmas').then((m) => ({ default: m.XmasCardSeal })));
 const Cloud = lazy(() => import('./christmas').then((m) => ({ default: m.XmasRainCloud })));
 const MiniHat = lazy(() => import('./christmas').then((m) => ({ default: m.ChristmasMiniHat })));
@@ -57,12 +57,22 @@ export function ChristmasTitle({ children }: { children: ReactNode }) {
   );
 }
 
-/** A árvore e os presentes, no fim do Feed. */
+/** A cena de rodapé no fim do Feed (maior, no lugar da árvore sozinha). */
 export function ChristmasEndOfFeed() {
   if (!useChristmas()) return null;
   return (
     <Suspense fallback={null}>
-      <End />
+      <Scene scale={4} />
+    </Suspense>
+  );
+}
+
+/** A cena de rodapé no fim do Ranking e do Histórico. */
+export function ChristmasFooter() {
+  if (!useChristmas()) return null;
+  return (
+    <Suspense fallback={null}>
+      <Scene scale={3} />
     </Suspense>
   );
 }

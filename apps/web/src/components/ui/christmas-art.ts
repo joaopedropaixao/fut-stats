@@ -116,11 +116,15 @@ export function furCells(columns: number): Cell[] {
 /** As lâmpadas do pisca-pisca, na ordem das cores; `blink` alterna o degrau em que cada uma está acesa. */
 const BULB_COLORS = [RED, 'var(--color-gold)', 'var(--color-success)', 'var(--color-text)'];
 const WIRE = '#2b1a10';
+const BAUBLE_COLORS = [RED, 'var(--color-gold)', 'var(--color-success)'];
 
 export type Bulb = { color: string; blink: 0 | 1; cells: Cell[] };
 
+/** Uma bola de Natal pendurada: o fio, a tampinha, o corpo e o brilho (em unidades da faixa). */
+export type Bauble = { color: string; cells: Cell[] };
+
 /** O fio em curva (sobe e desce a cada 26 colunas) e as lâmpadas a cada 7 colunas. */
-export function lightsCells(columns: number): { wire: Cell[]; bulbs: Bulb[] } {
+export function lightsCells(columns: number): { wire: Cell[]; bulbs: Bulb[]; baubles: Bauble[] } {
   const sag = (x: number) => Math.round(2 * Math.sin((Math.PI * (x % 26)) / 26));
   const wire: Cell[] = [];
   for (let x = 0; x < columns; x++) wire.push([x, sag(x), 1, 1, WIRE]);
@@ -138,7 +142,22 @@ export function lightsCells(columns: number): { wire: Cell[]; bulbs: Bulb[] } {
       ],
     });
   }
-  return { wire, bulbs };
+  // As bolas penduradas, uma entre cada duas lâmpadas (a 3 colunas da lâmpada anterior): vermelha, ouro e verde
+  const baubles: Bauble[] = [];
+  for (let i = 0, x = 8; x < columns - 3; i++, x += 14) {
+    const y = sag(x + 1) + 1;
+    const color = BAUBLE_COLORS[i % 3]!;
+    baubles.push({
+      color,
+      cells: [
+        [x + 1, y, 1, 1, WIRE],
+        [x + 1, y + 1, 1, 1, '#555555'],
+        [x, y + 2, 3, 3, color],
+        [x, y + 2, 1, 1, 'var(--color-text)'],
+      ],
+    });
+  }
+  return { wire, bulbs, baubles };
 }
 
 /** O brilho de uma lâmpada (um quadrado de 4 x 4 em volta do corpo), desenhado com 25% de opacidade. */
@@ -166,16 +185,21 @@ export type Flake = {
   left: number;
   top: number;
   size: number;
+  /** `square`: quadradinho de 2 ou 4 px; `cross`: floco pixel em cruz (6 px). */
+  kind: 'square' | 'cross';
   opacity: number;
   duration: number;
   delay: number;
 };
 
-/** Os 34 flocos da neve caindo (2 e 4 px, opacidade de 0,4 a 0,7, queda de 9 a 19 s), sempre os mesmos. */
+/**
+ * Os 34 flocos da neve caindo (2 e 4 px, opacidade de 0,4 a 0,7, queda de 9 a 19 s), sempre os mesmos, e depois 6 flocos
+ * pixel em cruz de 6 px (da mesma semente, na sequência: os 34 primeiros não mudam).
+ */
 export function flakes(): Flake[] {
   const r = seeded(11);
-  return Array.from({ length: 34 }, () => {
-    const big = r() < 0.3;
+  const make = (cross: boolean): Flake => {
+    const big = cross ? true : r() < 0.3;
     const duration = 9 + r() * 10;
     const left = Math.floor(r() * 100);
     const top = Math.floor(r() * 100);
@@ -183,31 +207,42 @@ export function flakes(): Flake[] {
     return {
       left,
       top,
-      size: big ? 4 : 2,
+      size: cross ? 6 : big ? 4 : 2,
+      kind: cross ? 'cross' : 'square',
       opacity: big ? 0.7 : 0.4,
       duration: Number(duration.toFixed(1)),
       delay: Number(delay.toFixed(1)),
     };
-  });
+  };
+  return [
+    ...Array.from({ length: 34 }, () => make(false)),
+    ...Array.from({ length: 6 }, () => make(true)),
+  ];
 }
 
-/** Desenhos do fim do Feed (letras → cor em `XMAS_PALETTE`): a árvore 11 x 14, os dois presentes 8 x 7 e a estrela. */
-export const TREE = [
-  '.....Y.....',
-  '....YYY....',
-  '.....G.....',
-  '....GGg....',
-  '...GGRGg...',
-  '....GGg....',
-  '...GGGGg...',
-  '..GGYGGRg..',
-  '...GGGGg...',
-  '..GGGGGGg..',
-  '.GRGGGGYGg.',
-  'GGGGGGGGGGg',
-  '....bbb....',
-  '....bbb....',
-] as const;
+/**
+ * Os desenhos da cena de rodapé (letras → cor em `XMAS_PALETTE`), todos nossos, de mapas de letras. Pinheiro de `n`
+ * andares (2, 3 e 4: três tamanhos), nevado nas pontas dos galhos, com tronco; a estrela do topo é outra peça (pisca).
+ */
+export function pineMap(tiers: number): string[] {
+  const full = 2 * tiers + 3;
+  const centered = (core: string) => {
+    const pad = '.'.repeat((full - core.length) / 2);
+    return `${pad}${core}${pad}`;
+  };
+  const rows: string[] = [];
+  for (let i = 0; i < tiers; i++) {
+    const w = 1 + 2 * i;
+    rows.push(centered('W'.repeat(w)));
+    rows.push(centered(`W${'G'.repeat(w + 2 - 2)}W`));
+    rows.push(centered(`g${'G'.repeat(w + 4 - 2)}g`));
+  }
+  rows.push(centered('bbb'), centered('bbb'));
+  return rows;
+}
+
+/** A estrela do topo dos pinheiros (3 x 3), que pisca. */
+export const PINE_STAR = ['.Y.', 'YYY', '.Y.'] as const;
 
 export const GIFT_RED = [
   '..W..W..',
@@ -229,6 +264,49 @@ export const GIFT_GOLD = [
   'YYYRRYYY',
 ] as const;
 
+export const GIFT_GREEN = [
+  '..Y..Y..',
+  '...YY...',
+  'GGGYYGGg',
+  'GGGYYGGg',
+  'YYYYYYYY',
+  'GGGYYGGg',
+  'GGGYYGGg',
+] as const;
+
+/** O boneco de neve de cachecol vermelho (11 x 16): nariz de cenoura, olhos e botões de carvão, braços de galho. */
+export const SNOWMAN = [
+  '...WWWWW...',
+  '..WWWWWWW..',
+  '..WKWWWKW..',
+  '..WWWOOOWs.',
+  '..WWWWWWWs.',
+  '..RRRRRRRr.',
+  '..sWWRRrWs.',
+  'bbWWWKWWsbb',
+  '.bWWWWWWsb.',
+  '..WWWKWWWs.',
+  '..WWWWWWWs.',
+  '.WWWWWWWWWs',
+  '.WWWWKWWWWs',
+  '.WWWWWWWWWs',
+  '..WWWWWWWs.',
+  '...sssssss.',
+] as const;
+
+/** A bengala doce (6 x 9), listrada de vermelho e branco, com o gancho em cima. */
+export const CANDY_CANE = [
+  '.RWRW.',
+  'RW..WR',
+  'WR..RW',
+  'RW....',
+  'WR....',
+  'RW....',
+  'WR....',
+  'RW....',
+  'WR....',
+] as const;
+
 export const STAR = ['...Y...', '..YYY..', 'YYYYYYY', '.YYYYY.', '.YY.YY.'] as const;
 
 /** As cores das letras dos desenhos acima (verde e marrom só existem aqui: é a árvore). */
@@ -240,6 +318,9 @@ export const XMAS_PALETTE: Record<string, string> = {
   g: '#0f4d24',
   Y: 'var(--color-gold)',
   b: '#5a3517',
+  K: 'var(--color-outline)',
+  O: 'var(--color-warning)',
+  s: 'var(--color-snow-shadow)',
 };
 
 /** O mini gorro da aba ativa: 8 x 3 (as letras do gorro do bonequinho: X contorno, A vermelho, a sombra, Z pelúcia). */
@@ -254,3 +335,43 @@ export const RAIN_CLOUD = [
   'mNNNNNNNNNNNNNNm',
   '.mMMMMMMMMMMMMm.',
 ] as const;
+
+/**
+ * O trenó com duas renas em silhueta (desenho nosso, 34 x 7): o trenó atrás, as rédeas e duas renas de perfil, a da
+ * frente com o nariz vermelho. Voa para a direita; as letras são as da paleta (`K` silhueta, `R` o nariz).
+ */
+function buildSleigh(): string[] {
+  const sleigh = [
+    '..........KK.',
+    '.....KKK..KKK',
+    '.KKKKKKKKKKKK',
+    '.KKKKKKKKKKK.',
+    'KKKKKKKKKKKKK',
+    '.............',
+    '.............',
+  ];
+  const deer = [
+    '......K.K',
+    '.......KK',
+    '.KKKKKKKK',
+    'KKKKKKKKK',
+    'KKKKKKKK.',
+    'K.K...K.K',
+    'K.K...K.K',
+  ];
+  const nose = (d: string[], red: boolean) =>
+    d.map((row, y) => (red && y === 3 ? `${row.slice(0, 8)}R` : row));
+  const width = 13 + 1 + 9 + 2 + 9;
+  const rows = Array.from({ length: 7 }, () => Array<string>(width).fill('.'));
+  const put = (map: string[], ox: number) =>
+    map.forEach((row, y) => [...row].forEach((c, x) => c !== '.' && (rows[y]![ox + x] = c)));
+  put(sleigh, 0);
+  put(nose(deer, false), 14);
+  put(nose(deer, true), 25);
+  // as rédeas: do trenó às renas
+  for (let x = 13; x < 25; x++) rows[3]![x] ??= 'K';
+  for (let x = 13; x < 25; x++) if (rows[3]![x] === '.') rows[3]![x] = 'K';
+  return rows.map((row) => row.join(''));
+}
+
+export const SLEIGH = buildSleigh();
