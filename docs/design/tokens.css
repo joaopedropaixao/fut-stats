@@ -86,6 +86,15 @@
   --color-shadow: #000000; /* sombra dura do que flutua e da tecla */
   --color-shadow-night: #2a332d; /* no Noite o preto some no fundo: a sombra vira cinza-escuro */
 
+  /* Edição de Natal (natal.ts): só decoração, nunca controle. O vermelho de perigo e o amarelo da tecla não mudam. */
+  --color-xmas-red: #d2001f;
+  --color-xmas-red-shadow: #8f0016;
+  --color-snow: #ffffff;
+  --color-snow-shadow: #a9b8cc; /* neve na sombra: azul-acinzentada */
+  --color-ice: #dbe7f5; /* pingente de gelo */
+  --color-fur-shadow: #d9d2c3; /* ponta da pelúcia, sombra creme */
+  --color-floodlight-xmas: rgb(210 0 31 / 44%); /* o holofote vermelho do fundo no período: :root[data-natal] troca --color-floodlight por ele (index.css) */
+
   /* Fontes: pixel na interface, Chakra Petch no texto corrido e nos campos.
      Números de jogador usam os dígitos pixel próprios (SVG, grade 6x9), não uma fonte. */
   --font-pixel: 'Silkscreen', ui-monospace, monospace;
