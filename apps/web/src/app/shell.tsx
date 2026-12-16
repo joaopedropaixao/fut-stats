@@ -17,6 +17,7 @@ import {
 } from '../features/group/invite-code';
 import { setCurrentGroupId } from '../features/group/use-current-group';
 import { LiveRoundsMount } from '../features/live/live-rounds-mount';
+import { NewsHost } from '../features/news/news-host';
 import { sessionQueryKey, useSession } from '../features/session/use-session';
 import { useChristmas } from '../lib/natal';
 import { QueryServerWait } from './server-wait';
@@ -33,6 +34,8 @@ export function AppShell() {
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
   const isMatchRoute = /^\/rodadas\/[^/]+\/jogo$/.test(pathname);
+  // A tela do resultado pode abrir o pacote/presente: a janela de novidades espera a próxima tela livre
+  const isResultRoute = /^\/rodadas\/[^/]+\/resultado$/.test(pathname);
   const firstRender = useRef(true);
   // Trocou de tela e o pedaço dela ainda está vindo: a tela anterior fica; passou de 300 ms, entra o esqueleto
   const loadingScreen = useDelayedFlag(useNavigation().state === 'loading', SLOW_NAVIGATION_MS);
@@ -117,6 +120,8 @@ export function AppShell() {
       {/* Com `?grupo=` ainda na URL a pelada está para trocar: a tela espera o frame em vez de abrir a errada */}
       {loadingScreen || groupParam !== null ? <SkeletonList rows={3} /> : <Outlet />}
       <LiveRoundsMount />
+      {/* Janela de novidades: uma vez por aparelho, na primeira tela livre (não abre no jogo nem por cima de outra janela) */}
+      <NewsHost onBusyRoute={isMatchRoute || isResultRoute} />
     </ShellFrame>
   );
 }
