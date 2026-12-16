@@ -69,3 +69,41 @@ menor que 44 px e peça natalina por cima de texto ou controle (por ponto e por 
   "Presente da rodada 8"; depois de 6 jan, "CARTAS DO PACOTE" e "Pacote da rodada 8".
 - Os cruzamentos no fim da abertura ("FELIPINHO" x "CRAQUE", "DUDU" x "PERNA DE PAU") são as caixas das cartas
   inclinadas, iguais às de fora do período.
+
+## Volta 3 (rodada 2 do dono)
+
+Commits conferidos: `8e2afd2`, `cfc3ae4`, `4ebe6ca` e `51e3f54` (frases novas, C32). No período (16 dez 2026) e com
+`clock` em 7 e 8 jan 2027. Dados locais: rodada 8 (Craque Felipinho, Perna de Pau Dudu), 6 e 7.
+
+| Print | Cenário | O que olhar |
+|---|---|---|
+| `r2-c09-feed-390.png`, `r2-c22-feed-presente-390.png` | C9, C22 (regressão) | Feed no período; aviso com "ABRIR PRESENTE" (Bruninho, que ainda não abriu) |
+| `r2-c23-presente-craque-390.png` | C23 | Abertura: carta do Craque com o selo "BOM MENINO" e "PRESENTE MERECIDO" |
+| `r2-c23-presente-final-390.png` | C23, C24, C19 | Fim da abertura: Craque, Perna de Pau, sua carta, na ordem de sempre |
+| `r2-c23-resultado-craque-390.png` | C23 | Página do resultado: selo e a mesma frase |
+| `r2-c24-presente-perna-390.png` | C24, C32 | Abertura: Estraga-Natal (selo, nuvem, gorro murcho em escala 3) com a frase mais longa |
+| `r2-c24-resultado-perna-390.png`, `r2-c24-dudu-resultado-390.png` | C24 | Página do resultado (escala 2); a mesma carta vista pelo próprio Dudu, sem compartilhar |
+| `r2-c24-gorro-murcho-zoom.png` | C24 | Mapa do gorro murcho ampliado (Dudu) ao lado do gorro vermelho |
+| `r2-c24-falha-gorro-escala2-luquinha.png`, `r2-c24-falha-gorro-escala2-tavinho.png` | C24 (falha) | Escala 2 no resultado: o gorro murcho vira uma faixa escura e não se lê como gorro |
+| `r2-c24-reduzir-nuvem-390.png` | C24 | Reduzir movimento: a chuva fica parada |
+| `r2-c25-compartilhar-craque-natal.png` | C25 | Imagem do Craque: gorro vermelho, "BOM MENINO" na faixa de baixo, frase de Natal |
+| `r2-c26-compartilhar-craque-depois.png`, `r2-c26-resultado-depois-390.png` | C26 | 8 jan 2027: imagem e cartas de hoje ("DEU O PASSE", "NA PRÓXIMA VAI"), sem selo nem gorro |
+| `r2-c27-perfil-botao-390.png`, `r2-c27-jogador-botao-390.png` | C27 | Botão "Figurinha de Natal" (contorno) no Perfil e na página do jogador |
+| `r2-c27-figurinha-carlao.png` | C27 | Figurinha 1080×1350 (Carlão): números batem com o Perfil |
+| `r2-c27-falha-til-na-neve.png` | C27 (falha) | O til de "CARLÃO" encosta no chão de neve e some pela metade |
+| `r2-c28-figurinha-goleiro-paredao.png` | C28 | Goleiro: "Sem sofrer gol" e "Gols sofridos" no lugar de gols e assistências (baixada, sem `navigator.share`) |
+| `r2-c29-depois-perfil-390.png`, `r2-c29-depois-jogador-390.png` | C29 | 7 jan 2027: sem o botão |
+| `r2-c30-feed-fim-390.png`, `r2-c30-ranking-390.png`, `r2-c30-historico-390.png` | C30 | Cena de rodapé depois do último conteúdo |
+| `r2-c30-*-320.png`, `r2-c30-feed-430.png`, `r2-c30-*-desktop.png` | C30 | A cena em 320, 430 e desktop, sem cobrir nada |
+| `r2-c31-treno-390.png` | C31 | Bolas entre as lâmpadas; trenó com renas no meio da travessia, dentro da faixa, longe do título |
+| `r2-c31-reduzir-390.png` | C31 | Reduzir movimento: sem trenó, 0 animações rodando |
+| `r2-c32-r8-perna-320.png`, `r2-c32-r8-presente-perna-320.png` | C32 | Frase mais longa do Perna de Pau inteira em 320 (resultado e abertura) |
+| `r2-c32-r6-craque-320.png`, `r2-c32-r6-presente-final-320.png` | C32 | Frase mais longa do Craque ("Ganhou o primeiro pedaço da rabanada") inteira em 320 |
+| `r2-c32-compartilhar-r6-craque.png` | C32 | A mesma frase longa na imagem de compartilhar, em duas linhas, dentro da faixa |
+| `r2-resultado-320.png`, `r2-resultado-desktop.png`, `r2-perfil-320.png`, `r2-perfil-desktop.png`, `r2-jogador-320.png`, `r2-jogador-desktop.png` | Sobreposição | Telas mexidas em 320 e desktop |
+| `r2-regressao-chao-desktop.png` | Volta 1 (regressão) | Chão em 1280 com a largura e a posição da barra de abas (445–835) |
+
+Checagem de sobreposição (Feed, Ranking, Histórico, Perfil, jogador, resultado das rodadas 7 e 8; 320/375/390/430/1280,
+rolado até o fim): sem rolagem horizontal; cena de rodapé `static`, sempre depois do último conteúdo e acima da barra
+de abas; selos, nuvem e faixa sem cruzar texto ou controle. Os únicos cruzamentos são os de antes (chão atrás da barra,
+neve assentada na borda do primeiro card do Histórico).
