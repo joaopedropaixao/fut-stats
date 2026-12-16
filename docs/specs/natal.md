@@ -259,6 +259,9 @@ Sem mudança no `packages/domain`. No front:
 - Tempo da carta do Perna de Pau na abertura igual ao do Craque (dono, 16 dez 2026; vale sempre, não só no Natal): 4,75 s
   para quem não é Craque nem Perna de Pau, 4 s nos outros casos; nunca menos que o Craque (`f35bbbe`, ver
   `docs/specs/pacote-do-craque.md`).
+- Janela de novidades: o "já vi" fica em `fut-stats:novidades-vistas` (lista de ids) e é gravado ao mostrar (recarregar
+  com a janela aberta não a traz de volta); a página do resultado e a tela do jogo bloqueiam a janela pela rota (quem
+  chega direto no resultado vê a janela na próxima tela livre); a janela e o Papai Noel carregam num pedaço separado.
 - Chão do tamanho da barra de abas (centralizado): em tela larga, de ponta a ponta, ele cobria o texto que rola dos
   lados da barra (QA volta 1).
 - O editor do bonequinho (boneco grande e amostras) fica **sem gorro**: ali a pessoa escolhe o cabelo, e o gorro
