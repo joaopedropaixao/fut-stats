@@ -95,7 +95,7 @@ Peças (todas `aria-hidden`, pixel art em degraus, `shape-rendering: crispEdges`
 | C22 | no período, resultado saiu | abre o Feed | o aviso "O resultado saiu" tem o ícone do presente e a tecla "ABRIR PRESENTE"; no palco, o botão se chama "Abrir o presente da rodada N" e o texto "Toque para abrir" segue igual; depois de 6 jan, ícone e textos de "pacote" de hoje | Playwright |
 | C23 | no período, resultado com Craque | abre o presente e a página do resultado | carta do Craque com o selo "BOM MENINO" e uma das frases de Natal; a mesma frase em todo aparelho | unitário (frase) + Playwright |
 | C24 | no período, resultado com Perna de Pau | abre o presente e a página do resultado | carta do Perna de Pau com o selo "ESTRAGA-NATAL", gorro murcho e remendado sem pompom, nuvenzinha de chuva e uma das frases de Natal | unitário (mapa e frase) + Playwright |
-| C25 | no período | gera a imagem de compartilhar do Craque e do Perna de Pau | sai com o selo e a frase de Natal e o gorro certo (vermelho / murcho) | Playwright |
+| C25 | no período | gera a imagem de compartilhar do Craque | sai com o selo "BOM MENINO", a frase de Natal e o gorro vermelho (o Perna de Pau não tem imagem de compartilhar, decisão do dono de 20 nov) | unitário + Playwright |
 | C26 | depois de 6 jan | as mesmas cartas e imagens | iguais às de hoje (selos e frases de hoje, sem gorro) | unitário + Playwright |
 | C27 | no período, no Perfil e na página de um jogador | toca em "Figurinha de Natal" | gera a figurinha 1080×1350 com bonequinho de gorro, apelido, posição, ranking, média e os números do perfil, e abre o compartilhar (ou baixa) | unitário (montagem dos números) + Playwright |
 | C28 | goleiro | gera a figurinha | números de goleiro no lugar de gols e assistências | unitário |
@@ -203,6 +203,10 @@ Sem mudança no `packages/domain`. No front:
   (esqueleto). Coerente com a resposta do dono sobre os textos em volta.
 - No fim da abertura, no período, "CARTAS DO PACOTE" vira "CARTAS DO PRESENTE" e a seção se chama "Presente da
   rodada N" para leitor de tela.
+- Perna de Pau segue sem imagem de compartilhar (`canShareCard`, decisão do dono de 20 nov 2026): o Natal da imagem
+  vale só para o Craque. Na imagem, o selo "BOM MENINO" fica dentro da faixa de baixo da moldura.
+- Selos "BOM MENINO" e "ESTRAGA-NATAL" são lidos junto com o nome da carta; a nuvem de chuva é `aria-hidden`.
+- Figurinha: "Ranking 8" (a fonte pixel não tem "º"); perfil sem jogos sai com zeros e "-" na média.
 - Chão do tamanho da barra de abas (centralizado): em tela larga, de ponta a ponta, ele cobria o texto que rola dos
   lados da barra (QA volta 1).
 - O editor do bonequinho (boneco grande e amostras) fica **sem gorro**: ali a pessoa escolhe o cabelo, e o gorro
