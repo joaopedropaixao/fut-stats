@@ -226,6 +226,9 @@ Sem mudança no `packages/domain`. No front:
   vale só para o Craque. Na imagem, o selo "BOM MENINO" fica dentro da faixa de baixo da moldura.
 - Selos "BOM MENINO" e "ESTRAGA-NATAL" são lidos junto com o nome da carta; a nuvem de chuva é `aria-hidden`.
 - Figurinha: "Ranking 8" (a fonte pixel não tem "º"); perfil sem jogos sai com zeros e "-" na média.
+- Tempo da carta do Perna de Pau na abertura igual ao do Craque (dono, 16 dez 2026; vale sempre, não só no Natal): 4,75 s
+  para quem não é Craque nem Perna de Pau, 4 s nos outros casos; nunca menos que o Craque (`f35bbbe`, ver
+  `docs/specs/pacote-do-craque.md`).
 - Chão do tamanho da barra de abas (centralizado): em tela larga, de ponta a ponta, ele cobria o texto que rola dos
   lados da barra (QA volta 1).
 - O editor do bonequinho (boneco grande e amostras) fica **sem gorro**: ali a pessoa escolhe o cabelo, e o gorro
