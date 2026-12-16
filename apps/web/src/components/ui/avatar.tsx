@@ -28,12 +28,15 @@ export function FaceDisc({
   size,
   className,
   style,
+  hat,
 }: {
   avatar: PlayerAvatar;
   team: AvatarTeam | null;
   size: AvatarSize;
   className?: string;
   style?: CSSProperties;
+  /** Gorro de Natal; sem ele vale o período. O editor do bonequinho passa `false`. */
+  hat?: boolean;
 }) {
   return (
     <span
@@ -45,7 +48,7 @@ export function FaceDisc({
         className,
       )}
     >
-      <PixelFace avatar={avatar} team={team} scale={FACE_SCALE[size]} />
+      <PixelFace avatar={avatar} team={team} scale={FACE_SCALE[size]} hat={hat} />
     </span>
   );
 }
