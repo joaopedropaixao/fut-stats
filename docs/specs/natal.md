@@ -190,9 +190,10 @@ itch.io): todos os mapas desenhados do zero, sem baixar, copiar ou decalcar nada
   Rascunho do dono, que ele vai refinar:
   - título: "HO HO HO! O NATAL CHEGOU NO APP!";
   - texto: "Passei aqui pra avisar: o Fut Stats entrou no clima. Todo mundo ganhou gorro, o pacote virou presente e tem
-    figurinha de Natal pra mandar no grupo. Só um cuidado: quem for o Perna de Pau da rodada vira o Estraga-Natal.
-    Estou de olho na lista. Feliz Natal!";
+    figurinha de Natal pra mandar no grupo. Ah, e o próximo Perna de Pau que se prepare... pra ele, eu não trouxe presente.
+    Trouxe outra coisa. Feliz Natal!";
   - botão: "BORA!" (tecla amarela, a única da janela).
+  - a janela **não mostra o duende nem cita "Estraga-Natal"**: a surpresa fica para o resultado (dono, 16 dez 2026).
 - **Visual:** janela no estilo das gavetas e grandes momentos do app (contorno de 3 px, sombra dura), cabe em 320 px
   sem rolar a página por trás; entrada em degraus; com reduzir movimento, aparece sem animar.
 - **Acessibilidade:** `role="dialog"` com `aria-modal` e título ligado; foco vai para a janela e volta ao fechar;
