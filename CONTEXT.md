@@ -977,11 +977,33 @@ camada do desenho.
 `beard` e `shirt` têm padrão (`NONE`/`NEUTRAL`): cliente antigo que manda só pele e cabelo segue valendo. O jogador troca o seu pelo `PATCH` do perfil; o admin troca o de
 qualquer um. Seed: bonequinho fixo por índice do membro (`seedAvatarFor`), sem sorteio.
 
-**Não faz:** não tem foto (`photoUrl` sem uso); não tem acessório (fica para a E2); não tem escudo, logo nem nome de time na
+**Não faz:** não tem foto (`photoUrl` sem uso); não tem acessório escolhido pelo jogador (fica para a E2; o gorro de Natal é
+da edição de fim de ano, ver "Edição de Natal"); não tem escudo, logo nem nome de time na
 camiseta; não guarda o bonequinho no `User`; não desenha nada (o desenho do rosto e do corpo é do front).
 
 **Evite:** tratar `avatar` como opcional na resposta; sortear bonequinho no servidor; cor de cabelo obrigatória para
 careca na tela; hex de pele ou cabelo solto na tela (são tokens).
+
+### Edição de Natal: `isChristmasSeason` ✅
+**O que é:** a edição de fim de ano do app, só visual (`apps/web/src/lib/natal.ts`, fatia `natal`). Dono, 16 dez 2026:
+data fixa, sem interruptor, "só de colocar o gorrinho já dá um ar de edição especial".
+
+**Faz:** `isChristmasSeason(agora, { end })` é verdadeiro até `CHRISTMAS_END` = 6 jan 2027, 23h59m59s de Brasília
+(`2027-01-07T02:59:59.999Z`), sem data de início, pelo relógio do aparelho, lido uma vez ao abrir (`useChristmas`). No
+período: fundo Noite com holofote vermelho para todos (sem regravar a escolha Gramado/Noite), pelúcia e pisca-pisca no
+topo do app logado, neve caindo atrás do conteúdo, neve assentada num grande momento por tela, chão atrás da barra de
+abas, mini gorro na aba ativa, selo "FELIZ NATAL!" e árvore no Feed; **gorro de Papai Noel** como camada do desenho
+(`applyHat`) em todo bonequinho (rosto, corpo 8×12, corpo 16×24, imagem de compartilhar) e nos ícones pixel 12×12
+(reações, selos de recorde); o **presente de Natal** no lugar do pacote do Craque, com "ABRIR PRESENTE", "Abrir o
+presente da rodada N", "Abrir o presente de novo", "Preparando o presente" e "Cartas do presente". Fora do período,
+tudo como antes.
+
+**Não faz:** não é regra de negócio nem vai à API; não tem interruptor de admin nem de jogador; não muda deck,
+cartas, dados nem compartilhar; não anima com reduzir movimento; não põe gorro no editor do bonequinho (lá se escolhe
+o cabelo) nem na figurinha de texto "OSS!"; não põe a faixa do topo na tela do jogo ao vivo.
+
+**Evite:** vermelho de Natal em controle (é só decoração; o vermelho de perigo continua sendo o de Ausência e
+remover); depender do dia nos testes (o `test-setup.ts` desliga o Natal por padrão).
 
 ### Feed: avisos e resenhas: `feedAlerts` / `validatePostInput` / `validateCommentText` ✅
 **O que é:** a tela inicial do app (`packages/domain/src/feed`): em cima, os **avisos** do que está acontecendo (um

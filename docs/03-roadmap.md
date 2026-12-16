@@ -57,7 +57,7 @@ abaixo).
 | 22 📋 | `confirmacao-por-tipo` | Par | `tipos-de-jogador` | **v1.2 gorda, onda 2.** Item B parte 2: lista de presença com prioridade dos mensalistas até X e abertura para avulsos e convidados em X, configuráveis pelo admin da pelada |
 | 23 ✅ | `convidados` | Par | `tipos-de-jogador` | **v1.2 gorda, onda 3.** Item C: o admin adiciona convidado (membro sem conta, nasce Avulso) na montagem dos times até o jogo começar; ele é escalado, votado e tem estatísticas, mas não vota nem conta no "todos votaram"; link "Convidar para o app" vincula a conta e leva o histórico. Migration aditiva em `Membership` (`userId` opcional, `claimCode`). Spec: `docs/specs/convidados.md` |
 | 24 ✅ | `bonecos-v1-2` | Par | — | **v1.2 gorda, item E1.** Barba/bigode (5) e camiseta (16, cores clássicas dos times brasileiros, sem escudo) no bonequinho, escolhidas no editor do Perfil; camiseta pessoal só onde o boneco não tem time (nas telas Branco x Preto vence a do time). Migration aditiva em `Membership`. Spec: `docs/specs/bonecos-v1-2.md` |
-| 25 📋 | `natal` | Front | — | **Edição de fim de ano.** Tema natalino do app e gorro de Papai Noel no bonequinho de todo mundo, só visual. Entra no fim do ano; o dono quer conversar o design antes. Ver "Edição de fim de ano" abaixo |
+| 25 ✅ | `natal` | Front | — | **Edição de fim de ano.** Do deploy até 6 jan 2027 (23h59, Brasília): fundo Noite com vermelho para todos, pelúcia e pisca-pisca no topo, neve, selo "FELIZ NATAL!", gorro de Papai Noel em todo bonequinho e nos ícones 12×12, e o presente de Natal no lugar do pacote do Craque. Só visual, sem interruptor e sem migration. Spec: `docs/specs/natal.md` |
 | 26 📋 | `melhores-do-ano` | Par | `recordistas` | **Premiação da Temporada 1, antes da confraternização de meados de jan 2027 (data a marcar).** Prêmios que saem dos dados do app (Artilheiro, Garçom, Paredão, Mais vitórias, Mais Craques, Melhor nota) e prêmios por **votação do grupo**, aberta uma semana antes (melhor meio-campo etc.), que formam o **time da temporada**. Provavelmente vira duas fatias ao especificar. Ver "Edição de fim de ano" abaixo |
 | 27 📋 | `resenha-aberta` | Par | `feed` | Qualquer jogador pode escrever resenha no Feed (hoje só admin). Pedido dos jogadores, 15 dez 2026. Ver "Resenha aberta aos jogadores" abaixo |
 | 28 📋 | `temporadas` | Par | `recordistas` | Ranking, Recordes e estatísticas separados por temporada, uma por ano e por pelada (2026 = Temporada 1, 2027 = Temporada 2), sem jogar fora as anteriores. Ideia do dono, 15 dez 2026. Ver "Temporadas" abaixo |
@@ -258,9 +258,8 @@ Ideia do dono (15 dez 2026), **ajustada no mesmo dia**: a confraternização, qu
 (falta de tempo para organizar; data a marcar). O Natal continua no fim do ano. Só registrado: o dono detalha melhor quando for
 implementar, então **nada abaixo é spec**; o que não veio dele está marcado como proposta.
 
-- **`natal` (fatia 25):** o app fica natalino e **todo bonequinho ganha um gorro de Natal**. É mais uma questão de **design**, e o dono
-  quer conversar antes. Proposta a validar: interruptor do admin do grupo para ligar e desligar, detalhes de Natal no Feed e na tela do
-  jogo, só visual e sem migration. Entra no fim do ano.
+- ✅ **`natal` (fatia 25):** entregue com o design conversado com o dono (16 dez 2026): data fixa até 6 jan, sem interruptor do admin,
+  gorro dentro do desenho, fundo Noite com vermelho para todos e o presente no lugar do pacote. Spec: `docs/specs/natal.md`.
 - **`melhores-do-ano` (fatia 26), nova versão:** como o app tem **poucos dados (desde 22 nov 2026)**, a premiação se divide em duas, e
   as duas se misturam no fim:
   1. **Prêmios dos dados do app:** Artilheiro, Garçom, Paredão, Mais vitórias, Mais Craques e Melhor nota, com as regras dos Recordes
@@ -281,7 +280,6 @@ implementar, então **nada abaixo é spec**; o que não veio dele está marcado 
   - O que fazer se votar pouca gente.
   - "Melhor nota" é a média de todas as rodadas ou a de referência (as 5 últimas).
   - Convidados e avulsos entram nos prêmios dos dados.
-  - O gorro vale até quando (Natal, Ano-Novo ou até a confraternização).
   - A data da confraternização, para marcar os prazos.
 - **Ligação com as temporadas:** a premiação é o **fechamento da Temporada 1 (2026)** (ver "Temporadas"). Vale especificar as duas juntas.
 - **Limites:** duas equipes ao mesmo tempo. As fatias não mexem no `schema.prisma` a princípio (a votação dos prêmios pode pedir

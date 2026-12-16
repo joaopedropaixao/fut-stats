@@ -176,4 +176,26 @@ Sem mudança no `packages/domain`. No front:
   `portao-1-v3.png`.
 
 ## QA
-<Preenchido no fim.>
+Duas voltas. **VEREDITO: APROVADO** (16 dez 2026). Álbum: `docs/design/prints/natal/album/README.md`.
+
+| Cenário | Resultado | Evidência |
+|---|---|---|
+| C1–C4 | ✅ | `apps/web/src/lib/natal.test.ts` (fim exato e +1 ms) |
+| C5–C8 | ✅ | `apps/web/src/components/ui/pixel-hat.test.ts` (6 cabelos × 5 barbas, três desenhos; sem gorro igual ao de hoje) |
+| C9 | ✅ | `album/c09-feed-natal.png`, `c09-feed-fim-arvore-390.png` |
+| C10 | ✅ | `album/c10-gramado-salvo-390.png` (`localStorage` continua "gramado") |
+| C11 | ✅ | `album/c11-depois-*.png`, `depois-*-390.png` (clock em 8 jan 2027: nada natalino) |
+| C12 | ✅ | `album/c12-*-390.png` (presença, montagem, Times, VS, votação, Ranking, Perfil, Histórico, pacote, resultado) |
+| C13 | ✅ | `album/c13-compartilhar-natal.png` / `-depois.png` |
+| C14 | ✅ | `album/c14-reduzir-movimento-390.png` (0 animações) |
+| C15 | ✅ | 320/390/430 e desktop (431–1280) sem sobreposição; `album/sobreposicao-chao-desktop*.png` |
+| C16 | ✅ | árvore de acessibilidade igual com e sem Natal, fora os textos de presente |
+| C17 | ✅ | `pixel-hat.test.ts` + `album/c17-reacoes-*.png` |
+| C18 | ✅ | `album/c18-selo-320.png` |
+| C19 | ✅ | `pack-sprites.test.tsx` + `album/c19-presente-*.png` |
+| C20 | ✅ | `album/c20-pacote-depois-*.png` |
+| C21 | ✅ | `album/c21-presente-reduzido-*.png` |
+| C22 | ✅ | `closed-pack.test.tsx`, `result-alert.test.tsx`, `pack-text.test.ts` |
+| Volta 1, falha 1: chão cobria texto no desktop | ✅ na volta 2 | `88fc63c`; medido em 431, 768, 1000 e 1280 px (correção só de CSS; o web não tem suíte de ponta a ponta, a prova são as medidas e os prints) |
+
+"Pronto" na raiz verde: web 1088, domain 545, shared 18, api 952 testes; JS inicial 123,1 kB (limite 150).
