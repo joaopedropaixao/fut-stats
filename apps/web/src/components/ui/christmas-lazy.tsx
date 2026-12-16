@@ -12,6 +12,8 @@ const Ground = lazy(() => import('./christmas').then((m) => ({ default: m.Christ
 const Cap = lazy(() => import('./christmas').then((m) => ({ default: m.SnowCap })));
 const Ribbon = lazy(() => import('./christmas').then((m) => ({ default: m.ChristmasRibbon })));
 const End = lazy(() => import('./christmas').then((m) => ({ default: m.ChristmasEnd })));
+const Seal = lazy(() => import('./christmas').then((m) => ({ default: m.XmasCardSeal })));
+const Cloud = lazy(() => import('./christmas').then((m) => ({ default: m.XmasRainCloud })));
 const MiniHat = lazy(() => import('./christmas').then((m) => ({ default: m.ChristmasMiniHat })));
 
 /** Neve caindo e chão (sempre) e a faixa do topo (`top`: some na tela do jogo, que não rola a página). */
@@ -71,6 +73,26 @@ export function ChristmasTabHat() {
   return (
     <Suspense fallback={null}>
       <MiniHat />
+    </Suspense>
+  );
+}
+
+/** O selo da carta do Natal ("BOM MENINO" no Craque, "ESTRAGA-NATAL" no Perna de Pau). */
+export function ChristmasCardSeal({ kind }: { kind: 'craque' | 'flop' }) {
+  if (!useChristmas()) return null;
+  return (
+    <Suspense fallback={null}>
+      <Seal kind={kind} />
+    </Suspense>
+  );
+}
+
+/** A nuvenzinha de chuva do Estraga-Natal. */
+export function ChristmasRainCloud() {
+  if (!useChristmas()) return null;
+  return (
+    <Suspense fallback={null}>
+      <Cloud />
     </Suspense>
   );
 }

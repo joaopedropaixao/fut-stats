@@ -13,6 +13,7 @@ import {
   GIFT_RED,
   GROUND_ROWS,
   HAT_MINI,
+  RAIN_CLOUD,
   lightsCells,
   SNOW_CAP_HEIGHT,
   snowCapCells,
@@ -195,6 +196,38 @@ export function ChristmasMiniHat() {
       <svg width={8 * 3} height={3 * 3} viewBox="0 0 8 3" shapeRendering="crispEdges">
         <Paths paths={spritePaths(HAT_MINI, HAT_PALETTE)} />
       </svg>
+    </span>
+  );
+}
+
+/**
+ * O selo da carta do Natal: "BOM MENINO" (vermelho) no Craque e "ESTRAGA-NATAL" (cinza-chumbo, texto creme) no Perna
+ * de Pau. Fica no pé da carta, por cima da moldura (nunca sobre o texto). Não é `aria-hidden`: o leitor de tela lê o
+ * selo junto com o nome da carta.
+ */
+export function XmasCardSeal({ kind }: { kind: 'craque' | 'flop' }) {
+  return (
+    <span className={`xmas-card-seal xmas-card-seal-${kind}`}>
+      {kind === 'craque' ? 'BOM MENINO' : 'ESTRAGA-NATAL'}
+    </span>
+  );
+}
+
+/** A nuvenzinha de chuva do Estraga-Natal (cinza, em pixel): fica em cima da carta e a chuva cai em degraus. */
+export function XmasRainCloud() {
+  return (
+    <span aria-hidden className="xmas-cloud">
+      <svg
+        width={RAIN_CLOUD[0]!.length * 4}
+        height={RAIN_CLOUD.length * 4}
+        viewBox={`0 0 ${RAIN_CLOUD[0]!.length} ${RAIN_CLOUD.length}`}
+        shapeRendering="crispEdges"
+      >
+        <Paths paths={spritePaths(RAIN_CLOUD, HAT_PALETTE)} />
+      </svg>
+      {[16, 30, 46].map((left, i) => (
+        <i key={left} className={`xmas-drop xmas-drop-${i}`} style={{ left }} />
+      ))}
     </span>
   );
 }

@@ -1,5 +1,5 @@
 import type { PlayerAvatar } from '@fut-stats/shared';
-import { applyHat } from './pixel-avatar-parts';
+import { applyHat, hatKindOf, type HatKind } from './pixel-avatar-parts';
 import { FACE_TOP } from './pixel-face-maps';
 import {
   avatarPalette,
@@ -61,7 +61,7 @@ const BODY_BELOW = [
 export function bodyLargeMap(
   avatar: PlayerAvatar,
   team: SpriteTeam | null = null,
-  hat = false,
+  hat: boolean | HatKind = false,
 ): SpriteMap {
   const long = avatar.hair === 'LONG';
   const map = shadeHair([
@@ -71,7 +71,8 @@ export function bodyLargeMap(
     ...BODY_BELOW,
   ]);
   const layered = layerAvatar(map, avatar, team, 'head12', 2);
-  return hat ? applyHat(layered, 'body-large') : layered;
+  const kind = hatKindOf(hat);
+  return kind ? applyHat(layered, 'body-large', kind) : layered;
 }
 
 /** Paleta do corpo grande: a do rosto (pele, cabelo, sombra, contorno) mais a camisa, o calção e a chuteira. */

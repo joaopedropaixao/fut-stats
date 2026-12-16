@@ -1,8 +1,10 @@
 import { cardTier, TEAM_LABELS, type ResultPlayer } from '@fut-stats/shared';
 import type { CSSProperties } from 'react';
+import { ChristmasCardSeal, ChristmasRainCloud } from '../../components/ui/christmas-lazy';
 import { PixelBodyLarge } from '../../components/ui/pixel-body-large';
 import { PixelDigits } from '../../components/ui/pixel-digits';
 import { PixelText } from '../../components/ui/pixel-text';
+import { useChristmas } from '../../lib/natal';
 import { formatRating } from '../../lib/rating-format';
 import { EdgeCrack, FootSprite, TierSeal } from '../pack/flop-sprites';
 import { TIER_LABELS } from '../pack/tier';
@@ -24,11 +26,14 @@ export function FlopCard({
   delay?: number;
 }) {
   const tier = player.score !== null ? cardTier(player.score) : null;
+  // No Natal o Perna de Pau é o Estraga-Natal: selo, gorro murcho e a nuvem de chuva
+  const christmas = useChristmas();
   return (
     <article
       aria-label={`Perna de pau: ${player.nickname}`}
       data-tier={tier ?? undefined}
       data-wood
+      data-xmas={christmas ? 'flop' : undefined}
       style={{ '--moment-delay': `${delay}ms` } as CSSProperties}
       className="tier-vars wood-frame animate-moment-in relative p-3"
     >
@@ -39,7 +44,12 @@ export function FlopCard({
             className="shrink-0 bg-flop/14 p-1.5 shadow-[inset_0_0_0_2px_var(--color-flop)]"
           >
             {/* Carta de jogador: a camiseta pessoal (o time segue escrito ao lado) */}
-            <PixelBodyLarge team={null} avatar={player.avatar} scale={2} />
+            <PixelBodyLarge
+              team={null}
+              avatar={player.avatar}
+              scale={2}
+              hat={christmas ? 'sad' : undefined}
+            />
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <PixelText className="text-flop">Perna de pau</PixelText>
@@ -71,6 +81,8 @@ export function FlopCard({
       )}
       <EdgeCrack height={12} scale={3} className="left-36" />
       <FootSprite className="pointer-events-none absolute -bottom-4 -left-3 h-11 w-12" />
+      <ChristmasCardSeal kind="flop" />
+      <ChristmasRainCloud />
     </article>
   );
 }

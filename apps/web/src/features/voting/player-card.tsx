@@ -1,5 +1,6 @@
 import { POSITION_LABELS, TEAM_LABELS, type CardTier, type ResultPlayer } from '@fut-stats/shared';
 import type { CSSProperties, ReactNode } from 'react';
+import { ChristmasCardSeal, ChristmasRainCloud } from '../../components/ui/christmas-lazy';
 import { PixelBodyLarge } from '../../components/ui/pixel-body-large';
 import { PixelDigits } from '../../components/ui/pixel-digits';
 import { PixelText } from '../../components/ui/pixel-text';
@@ -48,6 +49,11 @@ export type PlayerCardProps = {
    * com o rosto.
    */
   legend?: boolean;
+  /**
+   * Edição de Natal (só no período; quem usa passa quando `useChristmas()`): `craque` é o "bom menino" (selo "BOM
+   * MENINO", gorro vermelho) e `flop` o "Estraga-Natal" (selo, gorro murcho cinza e a nuvem de chuva).
+   */
+  xmas?: 'craque' | 'flop';
   /** Inclinação: cada carta tem a sua. */
   tilt?: string;
   /** Atraso da entrada em degraus (ms). */
@@ -115,6 +121,7 @@ export function PlayerCard({
   special,
   wood,
   legend,
+  xmas,
   stats,
   tilt = '-rotate-[4deg]',
   delay = 0,
@@ -214,6 +221,7 @@ export function PlayerCard({
             team={null}
             avatar={player.avatar}
             scale={3}
+            hat={xmas === 'flop' ? 'sad' : undefined}
             className={showFace ? undefined : 'opacity-35 [filter:brightness(0)]'}
           />
         </span>
@@ -241,6 +249,7 @@ export function PlayerCard({
         data-special={special || undefined}
         data-card={kind}
         data-legend
+        data-xmas={xmas}
         style={{ '--moment-delay': `${delay}ms` } as CSSProperties}
         className={cn(
           'legend-card relative w-60 max-w-full pt-[54px]',
@@ -270,6 +279,7 @@ export function PlayerCard({
             {children}
           </div>
         </div>
+        {xmas && showFace && <ChristmasCardSeal kind={xmas} />}
         {legendLit && (
           <TierSeal
             dark
@@ -289,6 +299,7 @@ export function PlayerCard({
       aria-hidden={hidden || undefined}
       data-tier={showFace ? tier : undefined}
       data-wood={wood || undefined}
+      data-xmas={xmas}
       data-card={kind}
       style={{ '--moment-delay': `${delay}ms`, boxShadow: ring } as CSSProperties}
       className={cn(
@@ -327,6 +338,8 @@ export function PlayerCard({
           className="pointer-events-none absolute inset-[6px] border-[3px] border-team-black"
         />
       )}
+      {xmas && showFace && <ChristmasCardSeal kind={xmas} />}
+      {xmas === 'flop' && showFace && <ChristmasRainCloud />}
       {children}
     </article>
   );

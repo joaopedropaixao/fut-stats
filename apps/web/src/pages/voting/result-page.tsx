@@ -16,7 +16,7 @@ import { RouteButton } from '../../features/rounds/route-button';
 import { Button } from '../../components/ui/button';
 import { buildDeck, type PackCard } from '../../features/pack/deck';
 import { CraqueMoves, CraqueNumbers, PhraseBanner } from '../../features/pack/craque-extras';
-import { flopPhrase } from '../../features/pack/impact-phrase';
+import { flopPhrase, flopXmasPhrase } from '../../features/pack/impact-phrase';
 import { useMatch } from '../../features/match/queries';
 import { ShareButton } from '../../features/pack/share-button';
 import { ApiError } from '../../lib/api';
@@ -183,7 +183,7 @@ function Loaded({ result }: { result: RoundResult }) {
   const { roundId } = result;
   const gift = useChristmas();
   const myId = result.me.membershipId;
-  const deck = buildDeck(result);
+  const deck = buildDeck(result, { christmas: gift });
   const hasPack = deck.length > 0;
   // O pacote abre na primeira vez (por rodada e por jogador); depois o resultado abre direto
   const [view, setView] = useState<'pack' | 'page'>(() =>
@@ -273,7 +273,7 @@ function Loaded({ result }: { result: RoundResult }) {
                 <FlopCard
                   key={player.membershipId}
                   player={player}
-                  phrase={flopPhrase(result.roundId, player.membershipId)}
+                  phrase={(gift ? flopXmasPhrase : flopPhrase)(result.roundId, player.membershipId)}
                   delay={200 + i * 160}
                 />
               ))}

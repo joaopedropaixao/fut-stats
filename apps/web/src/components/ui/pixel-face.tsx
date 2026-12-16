@@ -2,7 +2,7 @@ import type { PlayerAvatar } from '@fut-stats/shared';
 import { useMemo } from 'react';
 import { DEFAULT_AVATAR } from '../../lib/avatar';
 import { useChristmas } from '../../lib/natal';
-import { HAT_PALETTE } from './pixel-avatar-parts';
+import { HAT_PALETTE, resolveHat, type HatKind } from './pixel-avatar-parts';
 import { FACE_SIZE, faceMap, facePalette } from './pixel-face-maps';
 import { spritePaths, type SpriteTeam } from './pixel-sprite-maps';
 
@@ -13,8 +13,8 @@ type PixelFaceProps = {
   /** Escala inteira (nunca fração): 2 → 24 px, 3 → 36 px, 4 → 48 px. */
   scale?: number;
   className?: string;
-  /** Gorro de Natal; sem ele vale o período (`useChristmas`). */
-  hat?: boolean;
+  /** Gorro de Natal (`true`, o de Papai Noel) ou o murcho do Estraga-Natal (`'sad'`); sem ele vale o período. */
+  hat?: boolean | HatKind;
 };
 
 /** O rosto do bonequinho (cabeça e ombros, grade 12 x 12), decorativo: o apelido vem sempre em texto. */
@@ -26,7 +26,7 @@ export function PixelFace({
   hat: hatProp,
 }: PixelFaceProps) {
   const christmas = useChristmas();
-  const hat = hatProp ?? christmas;
+  const hat = resolveHat(hatProp, christmas);
   const { skin, hair, hairColor, beard, shirt } = avatar;
   const paths = useMemo(() => {
     const value = { skin, hair, hairColor, beard, shirt };

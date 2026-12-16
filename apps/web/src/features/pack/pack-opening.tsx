@@ -37,8 +37,8 @@ function prefersReducedMotion(): boolean {
  * (aria-hidden); cada carta é anunciada em texto e o foco vai para o título das cartas finais.
  */
 export default function PackOpening({ result, onFinish, onDone }: PackOpeningProps) {
-  const deck = useMemo(() => buildDeck(result), [result]);
   const gift = useChristmas();
+  const deck = useMemo(() => buildDeck(result, { christmas: gift }), [result, gift]);
   const [reduced] = useState(prefersReducedMotion);
   const frames = useMemo<Frame[]>(() => {
     const all = buildFrames(deck);

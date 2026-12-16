@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { FLOP_PHRASES, flopPhrase, impactPhrase } from './impact-phrase';
+import {
+  CRAQUE_XMAS_PHRASES,
+  craqueXmasPhrase,
+  FLOP_PHRASES,
+  FLOP_XMAS_PHRASES,
+  flopPhrase,
+  flopXmasPhrase,
+  impactPhrase,
+} from './impact-phrase';
 
 const line = { goals: 0, assists: 0, position: 'MIDFIELDER' } as const;
 const lost = { won: false };
@@ -97,5 +105,42 @@ describe('flopPhrase', () => {
     const phrases = new Set<string>();
     for (let i = 0; i < 30; i += 1) phrases.add(flopPhrase(`rodada-${i}`, `jogador-${i * 7}`));
     expect(phrases.size).toBe(3);
+  });
+});
+
+describe('frases de Natal (C23, C24, C26)', () => {
+  const ids = Array.from({ length: 40 }, (_, i) => [`rodada-${i}`, `jogador-${i * 7}`] as const);
+
+  it('o Craque ganha uma das três frases de "bom menino", estável e a mesma em todo aparelho', () => {
+    expect(CRAQUE_XMAS_PHRASES).toEqual([
+      'Foi um bom menino e ganhou presente',
+      'Papai Noel viu tudo',
+      'Presente merecido',
+    ]);
+    for (const [round, id] of ids) {
+      const phrase = craqueXmasPhrase(round, id);
+      expect(CRAQUE_XMAS_PHRASES).toContain(phrase);
+      expect(craqueXmasPhrase(round, id)).toBe(phrase);
+    }
+    expect(new Set(ids.map(([r, i]) => craqueXmasPhrase(r, i))).size).toBe(3);
+  });
+
+  it('o Estraga-Natal ganha uma das três frases, estável, no mesmo tom de zoeira', () => {
+    expect(FLOP_XMAS_PHRASES).toEqual([
+      'Foi pra lista dos malcriados',
+      'Estragou a ceia da pelada',
+      'Esse ganhou meia furada',
+    ]);
+    for (const [round, id] of ids) {
+      const phrase = flopXmasPhrase(round, id);
+      expect(FLOP_XMAS_PHRASES).toContain(phrase);
+      expect(flopXmasPhrase(round, id)).toBe(phrase);
+    }
+    expect(new Set(ids.map(([r, i]) => flopXmasPhrase(r, i))).size).toBe(3);
+  });
+
+  it('as frases de hoje seguem iguais (o Perna de Pau de sempre não muda)', () => {
+    expect(FLOP_PHRASES).toEqual(['Hoje não deu', 'O pé tava torto', 'Na próxima vai']);
+    expect(flopPhrase('rodada-9', 'dede')).toBe(flopPhrase('rodada-9', 'dede'));
   });
 });

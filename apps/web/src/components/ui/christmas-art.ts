@@ -244,3 +244,13 @@ export const XMAS_PALETTE: Record<string, string> = {
 
 /** O mini gorro da aba ativa: 8 x 3 (as letras do gorro do bonequinho: X contorno, A vermelho, a sombra, Z pelúcia). */
 export const HAT_MINI = ['...XXXZZ', '..XAAaZZ', '.XZZZZX.'] as const;
+
+/** A nuvenzinha de chuva do Estraga-Natal, 16 x 6 (letras do gorro murcho: `m` contorno, `N` claro, `M` sombra). */
+export const RAIN_CLOUD = [
+  '.....mmmm.......',
+  '...mmNNNNmmm....',
+  '..mNNNNNNNNNNm..',
+  '.mNNNNNNNNNNNNm.',
+  'mNNNNNNNNNNNNNNm',
+  '.mMMMMMMMMMMMMm.',
+] as const;

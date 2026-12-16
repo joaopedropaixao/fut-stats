@@ -132,9 +132,73 @@
   pointer-events: none;
 }
 
+/* Selo da carta do Natal: no pé da carta, por cima da moldura (BOM MENINO no Craque, ESTRAGA-NATAL no Perna de Pau) */
+.xmas-card-seal {
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+  z-index: 3;
+  translate: -50% 0;
+  padding: 2px 8px;
+  border: 2px solid var(--color-outline);
+  box-shadow: 3px 3px 0 var(--color-outline);
+  font-family: var(--font-pixel);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-transform: uppercase;
+  -webkit-font-smoothing: none;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.xmas-card-seal-craque {
+  background: var(--color-xmas-red);
+  color: var(--color-snow);
+}
+.xmas-card-seal-flop {
+  background: #3b4047;
+  color: var(--color-text);
+}
+
+/* Nuvem de chuva do Estraga-Natal: em cima da carta, a chuva cai em degraus (parada com reduzir movimento) */
+.xmas-cloud {
+  position: absolute;
+  top: -26px;
+  left: 50%;
+  z-index: 3;
+  translate: -50% 0;
+  width: 64px;
+  height: 24px;
+  line-height: 0;
+  pointer-events: none;
+}
+.xmas-drop {
+  position: absolute;
+  top: 22px;
+  width: 2px;
+  height: 6px;
+  background: var(--color-snow-shadow);
+  animation: xmas-rain 0.8s steps(4, end) infinite;
+}
+.xmas-drop-1 {
+  animation-delay: -0.3s;
+}
+.xmas-drop-2 {
+  animation-delay: -0.55s;
+}
+@keyframes xmas-rain {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(14px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .xmas-bulb,
-  .xmas-flake {
+  .xmas-flake,
+  .xmas-drop {
     animation: none !important;
   }
 }

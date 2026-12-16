@@ -1,6 +1,7 @@
 import type { SpriteMap } from '../../components/ui/pixel-sprite-maps';
 import type { PackCard } from './deck';
 import { LEGEND_PALETTE, SPARK, SPIKE, TROPHY, WING } from './legend-sprite-maps';
+import { christmasAtOpen } from '../../lib/natal';
 import { drawCardContent, resolveColor, text } from './share-draw';
 import { TIER_LABELS } from './tier';
 
@@ -232,8 +233,38 @@ function drawSeal(ctx: CanvasRenderingContext2D, card: PackCard) {
   ctx.restore();
 }
 
+/**
+ * O selo "BOM MENINO" do Natal: no pé da moldura (a faixa de 20 unidades embaixo do miolo, sem tocar no texto), vermelho
+ * com contorno preto e sombra dura. Na tela ele passa um pouco da borda; aqui fica inteiro dentro dela, porque a frase
+ * de impacto da imagem começa logo abaixo da carta.
+ */
+function drawXmasSeal(ctx: CanvasRenderingContext2D) {
+  const label = 'BOM MENINO';
+  ctx.font = '700 12px Silkscreen, monospace';
+  const w = Math.ceil(ctx.measureText(label).width) + 12;
+  const h = 16;
+  const x = Math.round((LEGEND_W - w) / 2);
+  const y = LEGEND_H - h - 2;
+  ctx.fillStyle = '#000';
+  ctx.fillRect(x + 2, y + 2, w, h);
+  ctx.fillStyle = '#000';
+  ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
+  ctx.fillStyle = resolveColor('var(--color-xmas-red)');
+  ctx.fillRect(x, y, w, h);
+  text(ctx, label, LEGEND_W / 2, y + 2, {
+    size: 12,
+    color: resolveColor('var(--color-snow)'),
+    align: 'center',
+  });
+}
+
 /** Desenha a carta do Craque com a moldura "Lenda" (a origem é o canto de cima à esquerda da área de 240 x 390). */
-export function drawLegendCard(ctx: CanvasRenderingContext2D, card: PackCard, roundNumber: number) {
+export function drawLegendCard(
+  ctx: CanvasRenderingContext2D,
+  card: PackCard,
+  roundNumber: number,
+  christmas = christmasAtOpen(),
+) {
   drawFrame(ctx);
   ctx.save();
   ctx.translate(PAD, TOP + PAD);
@@ -249,9 +280,11 @@ export function drawLegendCard(ctx: CanvasRenderingContext2D, card: PackCard, ro
     emboss: true,
     // O miolo da tela tem 296 (o conteúdo comum, 276): os nomes descem para o pé, como o `justify-between` da tela
     namesDy: FACE_H - 276,
+    hat: christmas,
   });
   ctx.restore();
   drawOrnaments(ctx);
+  if (christmas) drawXmasSeal(ctx);
   // O selo é o último desenho (e o único que gira): é a única diferença entre as faixas
   drawSeal(ctx, card);
 }

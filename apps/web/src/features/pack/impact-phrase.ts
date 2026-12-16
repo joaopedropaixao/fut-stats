@@ -40,7 +40,38 @@ export const FLOP_PHRASES = ['Hoje não deu', 'O pé tava torto', 'Na próxima v
  * cada vez que a carta abre (sem sorteio).
  */
 export function flopPhrase(roundId: string, membershipId: string): string {
+  return stablePick(FLOP_PHRASES, roundId, membershipId);
+}
+
+/** A escolha estável de uma frase da lista pela rodada e pelo jogador: a mesma em todo aparelho, sem sorteio. */
+function stablePick<T extends string>(
+  list: readonly T[],
+  roundId: string,
+  membershipId: string,
+): T {
   let hash = 0;
   for (const ch of `${roundId}:${membershipId}`) hash = (hash * 31 + ch.codePointAt(0)!) >>> 0;
-  return FLOP_PHRASES[hash % FLOP_PHRASES.length]!;
+  return list[hash % list.length]!;
+}
+
+/** Edição de Natal (`lib/natal.ts`): as frases do Craque, o "bom menino" (no lugar da de impacto, só no período). */
+export const CRAQUE_XMAS_PHRASES = [
+  'Foi um bom menino e ganhou presente',
+  'Papai Noel viu tudo',
+  'Presente merecido',
+] as const;
+
+/** Edição de Natal: as frases do "Estraga-Natal" (o Perna de Pau do período), no mesmo tom de zoeira. */
+export const FLOP_XMAS_PHRASES = [
+  'Foi pra lista dos malcriados',
+  'Estragou a ceia da pelada',
+  'Esse ganhou meia furada',
+] as const;
+
+export function craqueXmasPhrase(roundId: string, membershipId: string): string {
+  return stablePick(CRAQUE_XMAS_PHRASES, roundId, membershipId);
+}
+
+export function flopXmasPhrase(roundId: string, membershipId: string): string {
+  return stablePick(FLOP_XMAS_PHRASES, roundId, membershipId);
 }

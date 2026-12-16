@@ -102,7 +102,7 @@ describe('C8: sem gorro, os mapas são os de hoje', () => {
   });
 
   it('o gorro usa tokens do desenho e o contorno preto do app', () => {
-    expect(HAT_PALETTE).toEqual({
+    expect(HAT_PALETTE).toMatchObject({
       X: 'var(--color-outline)',
       A: 'var(--color-xmas-red)',
       a: 'var(--color-xmas-red-shadow)',
@@ -150,5 +150,55 @@ describe('C17: gorro nos ícones pixel de 12 x 12', () => {
   it('applyHat não mexe numa grade de outra largura', () => {
     const wide: SpriteMap = Array.from({ length: 12 }, () => '#'.repeat(21));
     expect(applyHat(wide, 'icon')).toEqual(wide);
+  });
+});
+
+/**
+ * O gorro murcho e remendado do Estraga-Natal (o Perna de Pau do período): um desenho nosso, sem pompom. Letras:
+ * `X` contorno, `M` copa cinza-chumbo, `m` sombra, `N` faixa cinza-suja e `Q` o remendo marrom de 1 px; a ponta cai
+ * pelo lado direito.
+ */
+const SAD_12 = ['....XXXXX...', '..XXMMQMMmXm', '.XNNNNNNNNXm'] as const;
+const SAD_8 = ['..MMQMm.', '.NNNNNNm'] as const;
+
+describe('C24: gorro murcho do Estraga-Natal', () => {
+  it.each(avatars)('$name: rosto 12 x 12 com o gorro murcho e o resto igual', ({ avatar }) => {
+    const plain = faceMap(avatar, null, false);
+    const sad = faceMap(avatar, null, 'sad');
+    expect(sad[0]).toBe(SAD_12[0]);
+    expect(sad[1]).toBe(SAD_12[1]);
+    expect(sad[2]).toBe(overlay(plain[2]!, SAD_12[2]));
+    expect(sad.slice(3)).toEqual(plain.slice(3));
+  });
+
+  it.each(avatars)('$name: corpo grande, deslocado 2 colunas', ({ avatar }) => {
+    const plain = bodyLargeMap(avatar, null, false);
+    const sad = bodyLargeMap(avatar, null, 'sad');
+    expect(sad[0]).toBe(`..${SAD_12[0]}..`);
+    expect(sad[1]).toBe(`..${SAD_12[1]}..`);
+    expect(sad[2]).toBe(overlay(plain[2]!, SAD_12[2], 2));
+    expect(sad.slice(3)).toEqual(plain.slice(3));
+  });
+
+  it.each(avatars)('$name: corpo 8 x 12', ({ avatar }) => {
+    const plain = playerSpriteMap(avatar, null, false);
+    const sad = playerSpriteMap(avatar, null, 'sad');
+    expect(sad[0]).toBe(SAD_8[0]);
+    expect(sad[1]).toBe(overlay(plain[1]!, SAD_8[1]));
+    expect(sad.slice(2)).toEqual(plain.slice(2));
+  });
+
+  it('não tem pompom nem vermelho de Natal: só o cinza, com um único pixel de remendo marrom', () => {
+    const sad = faceMap(DEFAULT_AVATAR, null, 'sad').slice(0, 3).join('');
+    expect(sad).not.toMatch(/[AaZ]/);
+    expect(sad.match(/Q/g)).toHaveLength(1);
+    expect(HAT_PALETTE.M).toBe('#4a4f57');
+    expect(HAT_PALETTE.m).toBe('#2c3036');
+    expect(HAT_PALETTE.N).toBe('#9aa0a6');
+    expect(HAT_PALETTE.Q).toBe('#7a5a2e');
+  });
+
+  it('hat: true é o gorro de Papai Noel de sempre', () => {
+    expect(faceMap(DEFAULT_AVATAR, null, true)).toEqual(faceMap(DEFAULT_AVATAR, null, 'santa'));
   });
 });

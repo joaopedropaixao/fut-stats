@@ -9,8 +9,10 @@ import {
   applyBeard,
   applyHat,
   applyShirt,
+  hatKindOf,
   personalShirtPalette,
   type BeardGrid,
+  type HatKind,
 } from './pixel-avatar-parts';
 
 /** Mapa de pixels: uma letra por cor, `.` é vazio. */
@@ -187,10 +189,11 @@ export function layerAvatar(
 export function playerSpriteMap(
   avatar: PlayerAvatar,
   team: SpriteTeam | null = null,
-  hat = false,
+  hat: boolean | HatKind = false,
 ): SpriteMap {
   const map = layerAvatar(bodySprite(avatar.hair), avatar, team, 'body8');
-  return hat ? applyHat(map, 'sprite') : map;
+  const kind = hatKindOf(hat);
+  return kind ? applyHat(map, 'sprite', kind) : map;
 }
 
 /** Caminhos SVG por cor: `{ cor: 'M0 0h2v1h-2z...' }`. Letra fora da paleta (e `.`) fica vazia. */

@@ -214,7 +214,34 @@ export const HAT_PALETTE: Record<string, string> = {
   A: 'var(--color-xmas-red)',
   a: 'var(--color-xmas-red-shadow)',
   Z: 'var(--color-snow)',
+  // O gorro murcho do Estraga-Natal (o Perna de Pau do período): cinza-chumbo, sem vermelho nem pompom. Os hex são os
+  // do spec (o desenho é só deste vilão, não viram token): `M` copa, `m` sombra, `N` faixa e `Q` o remendo de 1 px.
+  M: '#4a4f57',
+  m: '#2c3036',
+  N: '#9aa0a6',
+  Q: '#7a5a2e',
 };
+
+/**
+ * Qual gorro: o de Papai Noel (`santa`, o de todo bonequinho no Natal) ou o murcho e remendado do Estraga-Natal
+ * (`sad`). `true` é o de Papai Noel.
+ */
+export type HatKind = 'santa' | 'sad';
+
+export function hatKindOf(hat: boolean | HatKind): HatKind | null {
+  return hat === true ? 'santa' : hat === false ? null : hat;
+}
+
+/**
+ * O gorro que um componente desenha: o `hat` pedido ou, sem ele, o do período (o de Papai Noel só no Natal).
+ * `false` desliga (o editor do bonequinho).
+ */
+export function resolveHat(
+  hat: boolean | HatKind | undefined,
+  christmas: boolean,
+): HatKind | false {
+  return hatKindOf(hat ?? christmas) ?? false;
+}
 
 /** Onde o gorro vai: o rosto 12 x 12, o corpo grande 16 x 24, o corpo 8 x 12 e os ícones pixel de 12 x 12. */
 export type HatGrid = 'face' | 'body-large' | 'sprite' | 'icon';
@@ -232,19 +259,30 @@ interface HatSpec {
 
 const HAT_12 = ['...XXXXXXXZZ', '..XAAAAAAaZZ', '.XZZZZZZZZX.'] as const;
 
-const HATS: Record<HatGrid, HatSpec> = {
-  face: { width: 12, offsetX: 0, crown: 2, rows: HAT_12 },
-  'body-large': { width: 16, offsetX: 2, crown: 2, rows: HAT_12 },
-  icon: { width: 12, offsetX: 0, crown: 2, rows: HAT_12 },
-  sprite: { width: 8, offsetX: 0, crown: 1, rows: ['.AAAAAaZ', '.ZZZZZZ.'] },
+/** O murcho: a copa cai para o lado direito (a ponta, sem pompom) e leva um remendo de 1 px. */
+const SAD_12 = ['....XXXXX...', '..XXMMQMMmXm', '.XNNNNNNNNXm'] as const;
+
+const HATS: Record<HatKind, Record<HatGrid, HatSpec>> = {
+  santa: {
+    face: { width: 12, offsetX: 0, crown: 2, rows: HAT_12 },
+    'body-large': { width: 16, offsetX: 2, crown: 2, rows: HAT_12 },
+    icon: { width: 12, offsetX: 0, crown: 2, rows: HAT_12 },
+    sprite: { width: 8, offsetX: 0, crown: 1, rows: ['.AAAAAaZ', '.ZZZZZZ.'] },
+  },
+  sad: {
+    face: { width: 12, offsetX: 0, crown: 2, rows: SAD_12 },
+    'body-large': { width: 16, offsetX: 2, crown: 2, rows: SAD_12 },
+    icon: { width: 12, offsetX: 0, crown: 2, rows: SAD_12 },
+    sprite: { width: 8, offsetX: 0, crown: 1, rows: ['..MMQMm.', '.NNNNNNm'] },
+  },
 };
 
 /**
  * Põe o gorro no mapa: as linhas da copa trocam o que havia (o topo da cabeça some embaixo dele) e a faixa pinta por
  * cima da linha seguinte, mantendo o cabelo que escapa pelos lados. O resto do mapa não muda.
  */
-export function applyHat(map: SpriteRows, grid: HatGrid): SpriteRows {
-  const { width, offsetX, crown, rows } = HATS[grid];
+export function applyHat(map: SpriteRows, grid: HatGrid, kind: HatKind = 'santa'): SpriteRows {
+  const { width, offsetX, crown, rows } = HATS[kind][grid];
   if (map[0]?.length !== width) return map;
   return map.map((line, y) => {
     const hat = rows[y];
