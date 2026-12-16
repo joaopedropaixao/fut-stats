@@ -995,11 +995,16 @@ topo do app logado, neve caindo atrás do conteúdo, neve assentada num grande m
 abas, mini gorro na aba ativa, selo "FELIZ NATAL!" e árvore no Feed; **gorro de Papai Noel** como camada do desenho
 (`applyHat`) em todo bonequinho (rosto, corpo 8×12, corpo 16×24, imagem de compartilhar) e nos ícones pixel 12×12
 (reações, selos de recorde); o **presente de Natal** no lugar do pacote do Craque, com "ABRIR PRESENTE", "Abrir o
-presente da rodada N", "Abrir o presente de novo", "Preparando o presente" e "Cartas do presente". Fora do período,
+presente da rodada N", "Abrir o presente de novo", "Preparando o presente" e "Cartas do presente"; no resultado
+(página, abertura e imagem do Craque), o Craque ganha o selo "BOM MENINO" e o Perna de Pau vira o "ESTRAGA-NATAL"
+(vilão original: o bonequinho com gorro murcho e remendado e uma nuvem de chuva), cada um com frases de Natal
+(`CRAQUE_XMAS_PHRASES`, `FLOP_XMAS_PHRASES`, escolha estável por rodada e jogador); a "Figurinha de Natal 2026"
+(imagem 1080×1350 com os números do perfil, no Perfil e na página do jogador); cena de rodapé com pinheiros e boneco
+de neve no fim do Feed, Ranking e Histórico, e trenó na faixa do topo. Fora do período,
 tudo como antes.
 
 **Não faz:** não é regra de negócio nem vai à API; não tem interruptor de admin nem de jogador; não muda deck,
-cartas, dados nem compartilhar; não anima com reduzir movimento; não põe gorro no editor do bonequinho (lá se escolhe
+cartas nem dados; o Perna de Pau continua sem imagem de compartilhar; não anima com reduzir movimento; não põe gorro no editor do bonequinho (lá se escolhe
 o cabelo) nem na figurinha de texto "OSS!"; não põe a faixa do topo na tela do jogo ao vivo.
 
 **Evite:** vermelho de Natal em controle (é só decoração; o vermelho de perigo continua sendo o de Ausência e
