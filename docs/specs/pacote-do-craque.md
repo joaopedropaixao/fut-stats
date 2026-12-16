@@ -176,9 +176,15 @@ Pedidos do dono e o que a equipe escolheu:
 | V6 | Chamada extra `GET voting/result` no início | Fica por ora. **Pendência:** o início deve saber do pacote por um **aviso empurrado** (push/SSE/webhook) em vez de perguntar à API; anotado na fatia `pwa-e-push` do roadmap | Decidido pelo dono |
 | V7 | Card ouro empilhado sobre o laranja no início | O card **VOTAÇÃO ABERTA fica neutro** (sem laranja nem ouro; o amarelo só na tecla de ação, se houver), com borda grossa, sombra dura e entrada animada. O ouro fica só no card do pacote ("O RESULTADO SAIU") | Decidido pelo dono depois de ver o `inicio-depois-390.png`: uma recompensa só em ouro na tela |
 
-**C23 revisado:** Craque ~3 s; carta sua (Craque "VOCÊ" ou Perna de Pau você) ~4 s; demais ≤ ~2 s; só `transform`/`opacity`.
+**C23 revisado:** Craque ~3 s; carta sua (Craque "VOCÊ" ou Perna de Pau você) ~4 s; a sua carta comum ≤ ~2 s (o Perna de Pau dos outros acompanha o Craque, ver o ajuste de 16 dez 2026 abaixo); só `transform`/`opacity`.
 
 **Ajuste do dono (15 nov 2026, sem volta de QA):** quando quem abre não é o Craque nem o Perna de Pau, o Craque revelado fica **4,75 s** no total para dar tempo de ler gols, assistências e frase; no empate, o quadro das duas cartas juntas também fica **4,75 s** (igualado pelo dono depois de testar os 5,5 s e os 4,1 s do primeiro ajuste). Toque adianta e "Pular" continua. Os casos em que você é o Craque ou o Perna de Pau não mudam.
+
+**Ajuste do dono (16 dez 2026, junto da edição de Natal, vale sempre):** a carta do Perna de Pau fica o **mesmo tempo da
+carta do Craque** para quem abre, e nunca menos que ela: quem abre não é Craque nem Perna de Pau → Perna de Pau
+**4,75 s** (igual ao Craque, inclusive no empate de Craque); quem abre é o Craque → Perna de Pau **4 s**; quem abre é o
+próprio Perna de Pau → **4 s** (não diminui). A sua carta comum segue ~2 s. Toque adianta, "Pular" e reduzir movimento
+seguem como antes (`FRAME_MS.flop`, `flopHeld` e `flopYou` em `features/pack/frames.ts`).
 
 Cenários desta volta (QA curto: estes, sobreposição e telas mexidas):
 
