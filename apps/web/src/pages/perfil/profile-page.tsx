@@ -93,7 +93,7 @@ export function ProfilePage() {
           )}
           <div className="flex flex-col gap-3">
             {/* Edição de Natal: só no período e só com o perfil carregado (os números vêm dele) */}
-            {stats.data && <StickerButton profile={stats.data} />}
+            {stats.data && <StickerButton profile={stats.data} mine />}
             <RouteButton
               to="/perfil/editar"
               label="Editar perfil"

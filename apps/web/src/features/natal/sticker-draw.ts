@@ -19,6 +19,12 @@ export const STICKER_H = 1350;
 const FRAME = { x: 40, y: 40, w: 1000, h: 1270 };
 const FACE = { x: 84, y: 130, w: 912, h: 1140 };
 
+/**
+ * Onde a neve termina e onde o texto começa: o apelido desce o bastante para o acento da maiúscula (til, agudo,
+ * circunflexo: sobe até ~40% do corpo acima do topo da linha) ficar inteiro abaixo da faixa de neve.
+ */
+export const STICKER_LAYOUT = { snowBottom: 634, nicknameY: 668, positionY: 744 } as const;
+
 const color = (token: string) => resolveColor(token);
 
 function rect(
@@ -206,19 +212,19 @@ export function drawSticker(ctx: CanvasRenderingContext2D, data: StickerData) {
   );
 
   // Apelido, posição e ranking
-  text(ctx, data.nickname, STICKER_W / 2, 636, {
+  text(ctx, data.nickname, STICKER_W / 2, STICKER_LAYOUT.nicknameY, {
     size: 72,
     color: color('var(--color-text)'),
     align: 'center',
     maxWidth: 820,
   });
-  text(ctx, data.position, STICKER_W / 2 - 200, 728, {
+  text(ctx, data.position, STICKER_W / 2 - 200, STICKER_LAYOUT.positionY, {
     size: 32,
     color: gold,
     align: 'center',
     maxWidth: 380,
   });
-  text(ctx, data.rank, STICKER_W / 2 + 200, 728, {
+  text(ctx, data.rank, STICKER_W / 2 + 200, STICKER_LAYOUT.positionY, {
     size: 32,
     color: color('var(--color-text)'),
     align: 'center',
@@ -226,7 +232,7 @@ export function drawSticker(ctx: CanvasRenderingContext2D, data: StickerData) {
   });
 
   // A média
-  text(ctx, 'Média', STICKER_W / 2, 790, {
+  text(ctx, 'Média', STICKER_W / 2, 792, {
     size: 28,
     color: color('var(--color-text-muted)'),
     align: 'center',

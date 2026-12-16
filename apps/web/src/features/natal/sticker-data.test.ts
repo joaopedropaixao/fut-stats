@@ -1,6 +1,6 @@
 import type { PlayerProfile } from '@fut-stats/shared';
 import { describe, expect, it } from 'vitest';
-import { stickerData, stickerFileName, STICKER_EDITION } from './sticker-data';
+import { stickerData, stickerFileName, stickerShareText, STICKER_EDITION } from './sticker-data';
 
 const profile = (parts: Partial<PlayerProfile> = {}, stats: Partial<PlayerProfile['stats']> = {}) =>
   ({
@@ -114,5 +114,19 @@ describe('nome do arquivo da figurinha', () => {
 
   it('apelido só de símbolos cai em "jogador"', () => {
     expect(stickerFileName('!!!')).toBe('fut-stats-figurinha-natal-2026-jogador.png');
+  });
+});
+
+describe('texto de compartilhar da figurinha', () => {
+  it('na minha: "Minha figurinha de Natal 2026 no Fut Stats"', () => {
+    expect(stickerShareText('Carlão', true)).toBe(
+      'Minha figurinha de Natal 2026 no Fut Stats: Carlão',
+    );
+  });
+
+  it('na de outro jogador: "Figurinha de Natal 2026 do <apelido>", sem "Minha"', () => {
+    const text = stickerShareText('Paredão', false);
+    expect(text).toBe('Figurinha de Natal 2026 do Paredão no Fut Stats');
+    expect(text).not.toMatch(/Minha/);
   });
 });

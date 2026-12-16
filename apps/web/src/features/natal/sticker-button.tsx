@@ -2,7 +2,7 @@ import type { PlayerProfile } from '@fut-stats/shared';
 import { useState } from 'react';
 import { Button } from '../../components/ui/button';
 import { useChristmas } from '../../lib/natal';
-import { stickerData, stickerFileName } from './sticker-data';
+import { stickerData, stickerFileName, stickerShareText } from './sticker-data';
 import { downloadFile, shareOrDownload } from './sticker-share';
 
 /**
@@ -11,7 +11,7 @@ import { downloadFile, shareOrDownload } from './sticker-share';
  * nada; o erro diz que não deu e deixa tentar de novo, como a imagem do pacote. Botão de contorno (a tecla amarela
  * é da ação principal da tela).
  */
-export function StickerButton({ profile }: { profile: PlayerProfile }) {
+export function StickerButton({ profile, mine }: { profile: PlayerProfile; mine: boolean }) {
   const christmas = useChristmas();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -25,14 +25,10 @@ export function StickerButton({ profile }: { profile: PlayerProfile }) {
       const { renderStickerPng } = await import('./sticker-card');
       const blob = await renderStickerPng(data);
       const file = new File([blob], stickerFileName(profile.nickname), { type: 'image/png' });
-      await shareOrDownload(
-        file,
-        `Minha figurinha de Natal 2026 no Fut Stats: ${profile.nickname}`,
-        {
-          nav: navigator,
-          download: downloadFile,
-        },
-      );
+      await shareOrDownload(file, stickerShareText(profile.nickname, mine), {
+        nav: navigator,
+        download: downloadFile,
+      });
     } catch {
       setFailed(true);
     } finally {

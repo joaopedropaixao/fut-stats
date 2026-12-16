@@ -90,7 +90,7 @@ function Player({
             badges={data.badges}
             ranking={{ rank: data.rank, average: data.stats.average, inRanking: data.inRanking }}
           />
-          <StickerButton profile={data} />
+          <StickerButton profile={data} mine={data.membershipId === myId} />
           <PlayerStats profile={data} />
         </>
       )}

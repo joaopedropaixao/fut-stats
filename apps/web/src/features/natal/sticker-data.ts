@@ -66,3 +66,10 @@ export function stickerFileName(nickname: string): string {
     .replace(/^-+|-+$/g, '');
   return `fut-stats-figurinha-natal-2026-${slug || 'jogador'}.png`;
 }
+
+/** O texto que vai junto da imagem: "Minha figurinha..." na sua, "Figurinha de Natal 2026 do <apelido>" na de outro jogador. */
+export function stickerShareText(nickname: string, mine: boolean): string {
+  return mine
+    ? `Minha figurinha de Natal 2026 no Fut Stats: ${nickname}`
+    : `Figurinha de Natal 2026 do ${nickname} no Fut Stats`;
+}

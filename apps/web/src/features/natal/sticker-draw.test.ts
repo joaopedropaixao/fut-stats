@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { drawSticker, STICKER_H, STICKER_W } from './sticker-draw';
+import { drawSticker, STICKER_H, STICKER_LAYOUT, STICKER_W } from './sticker-draw';
 import { stickerData, STICKER_EDITION } from './sticker-data';
 import type { PlayerProfile } from '@fut-stats/shared';
 
@@ -86,5 +86,18 @@ describe('a imagem da Figurinha de Natal (C27, C28)', () => {
     const { ctx, log } = recorder();
     drawSticker(ctx, stickerData(profile()));
     expect(log.filter((l) => l.startsWith('fillRect')).length).toBeGreaterThan(200);
+  });
+
+  it('o apelido desce o bastante para o acento (til, agudo, circunflexo) ficar inteiro abaixo da neve', () => {
+    const { ctx, log } = recorder();
+    drawSticker(ctx, stickerData({ ...profile(), nickname: 'Paredão' }));
+    const line = log.find((l) => l.startsWith('fillText["PAREDÃO"'))!;
+    const y = JSON.parse(line.slice('fillText'.length).split(' @')[0]!)[2] as number;
+    expect(y).toBe(STICKER_LAYOUT.nicknameY);
+    // a maiúscula acentuada sobe até ~40% do corpo (72 px) acima do topo da linha
+    const accentTop = y - Math.ceil(72 * 0.4);
+    expect(accentTop).toBeGreaterThanOrEqual(STICKER_LAYOUT.snowBottom);
+    // e o apelido não passa para cima da linha de posição e ranking
+    expect(y + 72).toBeLessThanOrEqual(STICKER_LAYOUT.positionY);
   });
 });
