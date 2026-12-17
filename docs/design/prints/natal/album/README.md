@@ -205,3 +205,27 @@ resposta de `/feed/alerts` (a rodada 10 ainda está em votação).
 
 Tempo na abertura (Carlão, nem Craque nem Perna de Pau), antigo e novo: Craque 4.750 ms, Perna de Pau 4.750 ms, sua carta
 ~2.020 ms.
+
+## Volta 8 (correções do C44 e da etiqueta do presente)
+
+QA da volta 8. Commits conferidos: `1db7d64` (selo e nuvem só no resultado de Natal; ids C45/C46 nos testes) e `57a11eb`
+(etiqueta do presente até "RODADA 999"). Relógio real (17 dez, no período), exceto no C46 (`clock` em 7 jan 2027).
+Logado como Carlão, contexto de navegador próprio. "RODADA 999" e "RODADA 100" forçados reescrevendo o número da
+rodada 11 nas respostas da API no navegador (banco intocado).
+
+| Print | Cenário | O que olhar |
+|---|---|---|
+| `r6-c44-rodada4-resultado-390.png`, `r6-c44-rodada7-resultado-390.png`, `r6-c44-rodada8-resultado-390.png` | C44 (correção) | Página do resultado de partida anterior: "Abrir o pacote de novo", Craque e Perna de Pau de sempre |
+| `r6-c44-rodada4-perna-zoom.png`, `r6-c44-rodada7-perna-zoom.png`, `r6-c44-rodada8-perna-zoom.png` | C44 (correção) | Perna de Pau em zoom: sem selo ESTRAGA-NATAL, sem nuvem, sem duende, frase de sempre (gorro do tema) |
+| `r6-c45-rodada11-resultado-390.png`, `r6-c45-rodada11-perna-zoom.png` | C45 | Rodada 11 (partida 17 dez): "Abrir o presente de novo", BOM MENINO, duende com nuvem e ESTRAGA-NATAL, "Foi pra lista dos malcriados" |
+| `r6-c19-presente-fechado-rodada11-390.png` | C19 (correção) | Presente fechado da rodada 11 no palco |
+| `r6-c19-etiqueta-rodada11-320-zoom.png`, `r6-c19-etiqueta-rodada11-390-zoom.png` | C19 (correção) | Etiqueta em 4×: "RODADA 11" inteira dentro do contorno (número em escala 2) |
+| `r6-c19-etiqueta-rodada999-320-zoom.png`, `r6-c19-etiqueta-rodada999-390-zoom.png` | C19 (correção) | "RODADA 999" forçado: número em escala 1, dentro do contorno |
+| `r6-c45-perna-abertura-390.png` | C45 | Abertura do presente: Perna de Pau duende, nuvem, ESTRAGA-NATAL e frase de Natal |
+| `r6-c45-cartas-presente-390.png` | C45 | Final: "Cartas do presente" com BOM MENINO e ESTRAGA-NATAL |
+| `r6-c45-compartilhar-craque.png` | C45 | Imagem do Craque (1080×1350): BOM MENINO e "Foi o presente do time" |
+| `r6-c46-fechado-depois-390.png`, `r6-c46-resultado-depois-390.png` | C46 | Rodada 11 com `clock` em 7 jan 2027: pacote, "Abrir o pacote de novo", sem selos, nuvem nem duende |
+
+Medidas da etiqueta (px no sprite de 176, miolo creme 24–152): "RODADA 11" de 29 a 147; "RODADA 999"/"RODADA 100" de 32
+a 144. Tempo na abertura da rodada 11 (Carlão): Craque 4.756 ms, Perna de Pau 4.755 ms, sua carta 2.015 ms. Sem rolagem
+horizontal em 320/390; console sem erros.

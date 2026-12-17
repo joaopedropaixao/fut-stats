@@ -333,7 +333,7 @@ Sem mudança no `packages/domain`. No front:
   `portao-1-v3.png`.
 
 ## QA
-Cinco voltas (1–2 na rodada 1; 3–4 na rodada 2 do dono; 5 no duende). **VEREDITO: APROVADO** (16 dez 2026). Álbum: `docs/design/prints/natal/album/README.md`.
+Oito voltas (1–2 na rodada 1; 3–4 na rodada 2 do dono; 5 no duende; 6 na janela de novidades e no aviso da release; 7–8 na regra do resultado por data da partida). **VEREDITO: APROVADO** (16 dez 2026). Álbum: `docs/design/prints/natal/album/README.md`.
 
 | Cenário | Resultado | Evidência |
 |---|---|---|
@@ -360,5 +360,8 @@ Cinco voltas (1–2 na rodada 1; 3–4 na rodada 2 do dono; 5 no duende). **VERE
 | Volta 3, falha 2: til do apelido na neve da figurinha | ✅ na volta 4 | `8c4b4ed`; `album/r2-c27-til-inteiro-*.png` |
 
 | C33 (duende) | ✅ na volta 5 | `af6ae0a`; `pixel-villain.test.ts`, `xmas-cards.test.tsx`; `album/r3-c33-*` (README, seção Volta 5) |
+| C34–C43 (janela de novidades e aviso da release) | ✅ na volta 6 | `features/news/*.test.ts`, `apps/api/src/internal/announce.spec.ts`; `album/r4-*` |
+| C44–C46 (resultado de Natal por data da partida) | ✅ na volta 8 | `lib/natal.test.ts`, `natal-result.test.tsx`, `pack-opening-natal.test.tsx`, `xmas-cards.test.tsx`; `album/r5-*`, `album/r6-*` |
+| Volta 7: selo e nuvem em partida antiga; etiqueta com rodada de 2 dígitos; ids de cenário | ✅ na volta 8 | `1db7d64`, `57a11eb` |
 
 Rodada 1: "pronto" na raiz verde: web 1088, domain 545, shared 18, api 952 testes; JS inicial 123,1 kB (limite 150).
