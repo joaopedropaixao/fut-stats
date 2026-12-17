@@ -14,7 +14,6 @@ import { TextArea } from '../../components/ui/text-area';
 import { TextField } from '../../components/ui/text-field';
 import { useNotice } from '../../components/ui/use-notice';
 import { PostLimitNote } from '../../features/feed/post-limit';
-import { isDailyLimitError, postsLeftText, showPostsLeft } from '../../features/feed/posts-left';
 import { useCreatePost, usePost, usePosts, useUpdatePost } from '../../features/feed/queries';
 import { countCharacters } from '../../features/feed/text-count';
 import { flashState } from '../../features/group/flash';
@@ -40,7 +39,7 @@ function NewPost({ groupId, isAdmin }: { groupId: string; isAdmin: boolean }) {
   if (left === undefined && fetched !== undefined) setLeft(fetched);
 
   // Admin não tem limite: o formulário não espera a lista
-  if (isAdmin) return <PostForm groupId={groupId} postsLeft={null} />;
+  if (isAdmin) return <PostForm groupId={groupId} />;
   if (left === undefined && posts.isError)
     return (
       <>
@@ -71,7 +70,7 @@ function NewPost({ groupId, isAdmin }: { groupId: string; isAdmin: boolean }) {
         <PostLimitNote />
       </>
     );
-  return <PostForm groupId={groupId} postsLeft={left} />;
+  return <PostForm groupId={groupId} />;
 }
 
 /** /resenhas/:postId/editar: edita quem pode (`canManage` da resenha: admin em qualquer uma, jogador na sua); os outros voltam ao Feed. */
@@ -137,23 +136,13 @@ function Back({ onClick }: { onClick?: () => void }) {
 /** Erro de cada campo, pelo `path` de cada problema do schema do shared. */
 type FieldErrors = { title?: string; body?: string };
 
-function PostForm({
-  groupId,
-  post,
-  postsLeft,
-}: {
-  groupId: string;
-  post?: Post;
-  /** Vagas de hoje do jogador (só ao criar); `null` é sem limite (admin): nenhuma linha. */
-  postsLeft?: number | null;
-}) {
+/** O formulário não mostra quantas vagas sobram: o quadro do limite e o aviso de erro do 409 já dizem. */
+export function PostForm({ groupId, post }: { groupId: string; post?: Post }) {
   const navigate = useNavigate();
   const notice = useNotice();
   const [title, setTitle] = useState(post?.title ?? '');
   const [body, setBody] = useState(post?.body ?? '');
   const [errors, setErrors] = useState<FieldErrors>({});
-  // O Publicar esbarrou no limite do dia: a linha de vagas some e não volta nesta tela
-  const [limitReached, setLimitReached] = useState(false);
 
   const create = useCreatePost(groupId);
   const update = useUpdatePost(groupId, post?.id ?? '');
@@ -188,14 +177,12 @@ function PostForm({
     }
     setErrors({});
     const done = () => setSaved(true);
-    const fail = (err: unknown) => {
-      if (isDailyLimitError(err)) setLimitReached(true);
+    const fail = (err: unknown) =>
       notice.show({
         kind: 'error',
         title: 'Não deu para salvar',
         message: apiErrorMessage(err, 'Falha de conexão. Tente de novo.'),
       });
-    };
     if (post) update.mutate(parsed.data, { onSuccess: done, onError: fail });
     else create.mutate(parsed.data, { onSuccess: done, onError: fail });
   };
@@ -236,9 +223,6 @@ function PostForm({
             setErrors((prev) => ({ ...prev, body: undefined }));
           }}
         />
-        {postsLeft != null && showPostsLeft(postsLeft, limitReached) && (
-          <p className="text-sm text-text-muted">{postsLeftText(postsLeft)}</p>
-        )}
         <Button
           type="submit"
           label={post ? 'Salvar' : 'Publicar'}
