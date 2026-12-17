@@ -753,6 +753,151 @@ describe('votação e resultado', () => {
     });
   });
 
+  describe('votos do Craque no resultado (votos-do-craque)', () => {
+    interface ResultRow {
+      nickname: string;
+      isMvp: boolean;
+      mvpVotes: number | null;
+    }
+    const nicknames = (rows: ResultRow[]) => rows.map((p) => p.nickname);
+    const mvpVotesByNickname = (rows: ResultRow[]) =>
+      Object.fromEntries(rows.map((p) => [p.nickname, p.mvpVotes]));
+
+    /** Cada um de `voters` vota no Craque indicado (Perna de Pau: o Fabio; o Edu, se o Fabio votar) e o admin encerra. */
+    async function closedWith(
+      voters: readonly (readonly [Key, Key])[],
+      values: Partial<Record<Key, number>> = {},
+    ) {
+      const c = await setup();
+      for (const [voter, mvp] of voters) {
+        await vote(c, voter, { mvp, flop: voter === 'b2' ? 'b1' : 'b2', values });
+      }
+      // Com todos os votos dados a votação já fecha sozinha; senão o admin encerra.
+      if ((await roundOf(c)).status === 'VOTING') await closeReq(c, c.people.w1).expect(200);
+      return c;
+    }
+
+    it('C3: o Craque tem mvpVotes com a contagem lida dos votos (7 de 8); todos os outros, null', async () => {
+      // Os sete que não são o Caio votam nele; o Caio vota no Bruno (um voto de Craque que não vence).
+      const voters = [
+        ['w1', 'w3'],
+        ['w2', 'w3'],
+        ['w4', 'w3'],
+        ['b1', 'w3'],
+        ['b2', 'w3'],
+        ['b3', 'w3'],
+        ['b4', 'w3'],
+        ['w3', 'w2'],
+      ] as const;
+      const c = await closedWith(voters);
+      const res = await get(c, c.people.w2, '/result').expect(200);
+
+      expect(roundResultSchema.safeParse(res.body).success).toBe(true);
+      expect(res.body.votes).toEqual({ voted: 8, total: 8 });
+      expect(nicknames(res.body.mvps)).toEqual(['Caio']);
+      expect(res.body.mvps[0].mvpVotes).toBe(7);
+      expect(mvpVotesByNickname(res.body.players)).toEqual({
+        Alfa: null,
+        Bruno: null, // recebeu 1 voto de Craque, mas não é Craque: não mostra
+        Caio: 7,
+        Davi: null,
+        Edu: null,
+        Fabio: null,
+        Gui: null,
+        Hugo: null,
+      });
+      // O Perna de Pau não mostra contagem
+      expect(res.body.flops.map((p: ResultRow) => p.mvpVotes)).toEqual([null]);
+    });
+
+    it('C4: empate de votos desempatado pela nota: só o Craque mostra o número, quem perdeu fica null', async () => {
+      const c = await closedWith(
+        [
+          ['w1', 'w3'],
+          ['b1', 'w3'],
+          ['b3', 'w2'],
+          ['b4', 'w2'],
+        ],
+        { w3: 9, w2: 5 },
+      );
+      const res = await get(c, c.people.b3, '/result').expect(200);
+
+      expect(roundResultSchema.safeParse(res.body).success).toBe(true);
+      expect(nicknames(res.body.mvps)).toEqual(['Caio']);
+      const by = mvpVotesByNickname(res.body.players);
+      expect(by.Caio).toBe(2);
+      expect(by.Bruno).toBeNull();
+      expect(Object.values(by).filter((n) => n !== null)).toEqual([2]);
+    });
+
+    it('C5: duo (votos e nota empatados): os dois Craques têm o mesmo mvpVotes', async () => {
+      const c = await closedWith([
+        ['w1', 'w3'],
+        ['b1', 'w3'],
+        ['b3', 'w2'],
+        ['b4', 'w2'],
+      ]);
+      const res = await get(c, c.people.w2, '/result').expect(200);
+
+      expect(nicknames(res.body.mvps).sort()).toEqual(['Bruno', 'Caio']);
+      expect(res.body.mvps.map((p: ResultRow) => p.mvpVotes)).toEqual([2, 2]);
+      const inPlayers = res.body.players.filter((p: ResultRow) => p.isMvp);
+      expect(inPlayers.map((p: ResultRow) => p.mvpVotes)).toEqual([2, 2]);
+      expect(
+        res.body.players
+          .filter((p: ResultRow) => !p.isMvp)
+          .every((p: ResultRow) => p.mvpVotes === null),
+      ).toBe(true);
+    });
+
+    it('C6: rodada fechada sem votos: sem Craque e todos com mvpVotes null', async () => {
+      const c = await closedWith([]);
+      const res = await get(c, c.people.w2, '/result').expect(200);
+
+      expect(roundResultSchema.safeParse(res.body).success).toBe(true);
+      expect(res.body.mvps).toEqual([]);
+      expect(res.body.players).toHaveLength(8);
+      expect(res.body.players.every((p: ResultRow) => p.mvpVotes === null)).toBe(true);
+    });
+
+    it('C7: votante desativado depois do fechamento: o voto dele continua contando', async () => {
+      const c = await closedWith([
+        ['w1', 'w3'],
+        ['w2', 'w3'],
+        ['b1', 'w3'],
+        ['b3', 'w4'],
+      ]);
+      const before = (await get(c, c.people.w2, '/result').expect(200)).body;
+      expect(before.mvps[0]).toMatchObject({ nickname: 'Caio', mvpVotes: 3 });
+
+      await t.prisma.membership.update({
+        where: { id: c.people.w1.membershipId },
+        data: { active: false },
+      });
+      const after = (await get(c, c.people.w2, '/result').expect(200)).body;
+      expect(after.mvps[0]).toMatchObject({ nickname: 'Caio', mvpVotes: 3 });
+      expect(after.votes.voted).toBe(4);
+      expect(mvpVotesByNickname(after.players)).toEqual(mvpVotesByNickname(before.players));
+    });
+
+    it('C8: outro grupo, não membro e a rodada de outro grupo levam 404 no resultado', async () => {
+      const c = await closedWith([['w1', 'w3']]);
+      const other = await setup();
+      const stranger = await createUser(t);
+
+      await get(c, other.people.w1, '/result').expect(404);
+      await get(
+        c,
+        { userId: stranger.id, membershipId: 'x', cookie: loginAs(t, stranger.id) },
+        '/result',
+      ).expect(404);
+      await request(server())
+        .get(`/api/groups/${other.group.id}/rounds/${c.round.id}/voting/result`)
+        .set('Cookie', other.people.w1.cookie)
+        .expect(404);
+    });
+  });
+
   describe('fechamento pelo prazo', () => {
     it('C24: closeDueVotings(now) fecha as vencidas, de qualquer grupo, e deixa as que têm prazo', async () => {
       const a = await setup({ openedAgoMs: 25 * HOUR_MS });

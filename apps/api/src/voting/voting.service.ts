@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import {
   compareNicknames,
+  countAwardVotes,
   expectedVoters,
   isVotingOpen,
   matchWinner,
@@ -349,6 +350,13 @@ export class VotingService {
         .filter((p) => p.roundScore !== null)
         .map((p) => ({ id: p.membershipId, rating: p.roundScore! })),
     );
+    // Votos de Craque lidos dos votos (que não mudam depois de CLOSED); só o Craque mostra o número.
+    const awardVotes = countAwardVotes(
+      await this.prisma.vote.findMany({
+        where: { roundId: round.id },
+        select: { mvpId: true, flopId: true },
+      }),
+    );
     const players: ResultPlayer[] = round.teamPlayers
       .map((row) => ({
         ...toVotingPlayer(row),
@@ -360,6 +368,7 @@ export class VotingService {
         ownGoals: tally.get(row.membershipId)?.ownGoals ?? 0,
         isMvp: row.isMvp,
         isFlop: row.isFlop,
+        mvpVotes: row.isMvp ? (awardVotes[row.membershipId]?.mvp ?? 0) : null,
       }))
       .sort(
         (a, b) =>
