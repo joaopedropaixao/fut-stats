@@ -1,3 +1,4 @@
+// Para rodar no Playwright (`browser_run_code`), tire o `;` do fim (o formatador o põe).
 // Protótipo da fatia resenha-aberta (Portão 1). Não é código do app: roda no Playwright (`browser_run_code`) por cima
 // das telas reais, logado como um jogador (Dedé), e adultera só as respostas da API no navegador para mostrar a proposta:
 // - /api/me com o papel ADMIN só para a tela liberar "Nova resenha" e o formulário (o jogador vê o mesmo que o admin);
@@ -143,4 +144,4 @@ async (page) => {
 
   await page.unrouteAll({ behavior: 'ignoreErrors' });
   return 'ok';
-}
+};
