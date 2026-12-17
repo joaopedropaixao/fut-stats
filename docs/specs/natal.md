@@ -202,8 +202,14 @@ itch.io): todos os mapas desenhados do zero, sem baixar, copiar ou decalcar nada
 - **Não briga:** não abre por cima de outra janela, gaveta ou da abertura do presente/pacote, nem na tela do jogo ao
   vivo; espera a próxima tela livre.
 - **Este aviso (`natal-2026`):** `until` = fim do Natal (`CHRISTMAS_END`). Desenho: um **Papai Noel pixel nosso**, do zero,
-  no traço dos bonequinhos (corpo grande 16×24), com cara de quem está dando um recado (mão levantada, boca aberta).
-  Rascunho do dono, que ele vai refinar:
+  no traço dos bonequinhos, com cara de quem está dando um recado (mão levantada, boca aberta). **Desenho aprovado pelo
+  dono (17 dez 2026, `docs/design/prints/natal/prototipo/gen-santa.mjs` e `portao-santa.png`):** 20 colunas × 23 linhas (o
+  corpo no traço de 16×24 e 4 colunas a mais para o braço; o protótipo tem 23 linhas), cabeça de 12 de largura com gorro
+  e pompom, barba branca, boca aberta, ombros em linha, braço direito que sobe, dobra no cotovelo, punho branco e mão
+  aberta, braço esquerdo relaxado com a mão na cintura, cinto com fivela e botas marrons `#4a2c17`. **Aceno:** a janela
+  alterna dois quadros (A e B: a mão e o antebraço, linhas 2 a 10, uma coluna para a direita) em degraus a cada ~1 s,
+  sem suavizar; com reduzir movimento fica parado no quadro A (`SANTA_A` e `SANTA_B` em `features/news/santa-art.ts`).
+  Texto:
   - título: "HO HO HO! O NATAL CHEGOU NO APP!";
   - texto: "Passei aqui pra avisar: o Fut Stats entrou no clima! Todo mundo ganhou gorro, o pacote virou presente e
     ainda tem figurinha de Natal pra mandar no grupo: é só ir no Perfil e tocar em "Figurinha de Natal". Ah, e quem for o próximo Perna de Pau que se prepare... Pra quem

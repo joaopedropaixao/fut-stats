@@ -5,29 +5,45 @@ import { Icon } from '../../components/ui/icons';
 import { PixelText } from '../../components/ui/pixel-text';
 import { spritePaths } from '../../components/ui/pixel-sprite-maps';
 import type { Announcement, NewsArt } from './announcements';
-import { SANTA, SANTA_PALETTE } from './santa-art';
+import { SANTA_FRAMES, SANTA_PALETTE } from './santa-art';
+import './news-window.css';
 
-const ART: Record<NewsArt, { map: readonly string[]; palette: Record<string, string> }> = {
-  santa: { map: SANTA, palette: SANTA_PALETTE },
+const ART: Record<
+  NewsArt,
+  { frames: readonly (readonly string[])[]; palette: Record<string, string> }
+> = {
+  santa: { frames: SANTA_FRAMES, palette: SANTA_PALETTE },
 };
 
-/** O desenho pixel do aviso (decorativo, `aria-hidden`), em escala 5. */
+/**
+ * O desenho pixel do aviso (decorativo, `aria-hidden`), em escala inteira 5 (4 em tela baixa). Com mais de um quadro, os
+ * quadros se alternam em degraus a cada ~1 s (o aceno do Papai Noel); com "reduzir movimento" fica parado no primeiro.
+ */
 function Art({ art }: { art: NewsArt }) {
-  const { map, palette } = ART[art];
-  const paths = spritePaths(map, palette);
+  const { frames, palette } = ART[art];
+  const [first] = frames;
+  const width = first![0]!.length;
+  const height = first!.length;
   return (
-    <svg
-      aria-hidden
-      width={map[0]!.length * 5}
-      height={map.length * 5}
-      viewBox={`0 0 ${map[0]!.length} ${map.length}`}
-      shapeRendering="crispEdges"
-      className="shrink-0 [@media(max-height:620px)]:h-24 [@media(max-height:620px)]:w-16"
-    >
-      {Object.entries(paths).map(([color, d]) => (
-        <path key={color} d={d} fill={color} />
-      ))}
-    </svg>
+    <span aria-hidden className="news-art relative inline-flex shrink-0">
+      {frames.map((map, i) => {
+        const paths = spritePaths(map, palette);
+        return (
+          <svg
+            key={i}
+            width={width * 5}
+            height={height * 5}
+            viewBox={`0 0 ${width} ${height}`}
+            shapeRendering="crispEdges"
+            className={`news-frame news-frame-${i} ${i > 0 ? 'absolute inset-0' : ''} [@media(max-height:620px)]:h-24 [@media(max-height:620px)]:w-20`}
+          >
+            {Object.entries(paths).map(([color, d]) => (
+              <path key={color} d={d} fill={color} />
+            ))}
+          </svg>
+        );
+      })}
+    </span>
   );
 }
 

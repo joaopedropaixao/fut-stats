@@ -1082,7 +1082,7 @@ remover); depender do dia nos testes (o `test-setup.ts` desliga o Natal por padr
 **O que é:** a janela que conta uma novidade da release na primeira abertura do app logado (`apps/web/src/features/news/`,
 só front, sem API). Dono, 16 dez 2026: reaproveitável, o primeiro aviso é o recado do Papai Noel (`natal-2026`).
 Um aviso é um dado em `announcements.ts`: `{ id, title, body, art, cta, until? }` (`art` é o desenho pixel, hoje
-só `'santa'`, e `until` é a data final opcional).
+só `'santa'`, com dois quadros que se alternam em degraus no aceno, parados no primeiro com reduzir movimento, e `until` é a data final opcional).
 
 **Como criar o próximo aviso:** acrescente um objeto **no fim** de `ANNOUNCEMENTS` com um `id` novo (nunca reaproveite
 um `id`: o "já vi" é por `id`), título e texto em português, `cta` (a tecla amarela, a única da janela) e, se quiser,
