@@ -1,5 +1,6 @@
 import type { FeedAlert, PlayerAvatar } from '@fut-stats/shared';
 import { Button } from '../../components/ui/button';
+import { ChristmasEndOfFeed, ChristmasTitle } from '../../components/ui/christmas-lazy';
 import { PixelText } from '../../components/ui/pixel-text';
 import { EmptyState, ErrorState, SkeletonList } from '../../components/ui/states';
 import { AlertCard } from '../../features/feed/alert-card';
@@ -34,12 +35,15 @@ function Feed({ groupId, isAdmin, me }: { groupId: string; isAdmin: boolean; me:
   return (
     <>
       <title>Feed · Fut Stats</title>
-      <PixelText as="h1" size={24} wrap className="outline-none">
-        Feed
-      </PixelText>
+      <ChristmasTitle>
+        <PixelText as="h1" size={24} wrap className="outline-none">
+          Feed
+        </PixelText>
+      </ChristmasTitle>
       <Alerts groupId={groupId} isAdmin={isAdmin} me={me} />
       <RouteButton to="/rodadas" label="Todas as rodadas" variant="outline" size={48} block />
       <Posts groupId={groupId} isAdmin={isAdmin} notify={notice.show} />
+      <ChristmasEndOfFeed />
       {notice.node}
     </>
   );

@@ -1,58 +1,10 @@
 import type { RecordCategory } from '@fut-stats/shared';
 import { Star } from '../../components/ui/badge';
 import { Icon } from '../../components/ui/icons';
-
-/** Ícones em pixel art (grade 12 x 12; `#` aceso) dos três recordes que dão selo. A cor vem de `text-*`. */
-const GRIDS = {
-  // Artilheiro: a chuteira de ouro, com a faísca no alto (como a Bola de Ouro) e as travas embaixo
-  boot: [
-    '.........#..',
-    '.####...###.',
-    '.####....#..',
-    '.####.......',
-    '.#####......',
-    '.#.#####....',
-    '.##.#######.',
-    '.##########.',
-    '.##########.',
-    '############',
-    '.#.#..#..#..',
-    '............',
-  ],
-  // Garçom: a cartola de mágico, com a faixa e uma faísca (tirar coelho da cartola é o passe)
-  hat: [
-    '..........#.',
-    '.........###',
-    '...######.#.',
-    '...######...',
-    '...######...',
-    '...######...',
-    '...#....#...',
-    '...######...',
-    '.##########.',
-    '############',
-    '............',
-    '............',
-  ],
-
-  // Paredão: o muro de tijolos
-  wall: [
-    '############',
-    '#....#.....#',
-    '#....#.....#',
-    '############',
-    '#.#......#.#',
-    '#.#......#.#',
-    '############',
-    '#....#.....#',
-    '#....#.....#',
-    '############',
-    '............',
-    '............',
-  ],
-} as const;
-
-export type PixelIconName = keyof typeof GRIDS;
+import { HAT_PALETTE } from '../../components/ui/pixel-avatar-parts';
+import { spritePaths } from '../../components/ui/pixel-sprite-maps';
+import { useChristmas } from '../../lib/natal';
+import { pixelIconRows, type PixelIconName } from './record-icon-grids';
 
 function pathOf(rows: readonly string[]): string {
   const parts: string[] = [];
@@ -62,7 +14,7 @@ function pathOf(rows: readonly string[]): string {
   return parts.join('');
 }
 
-/** Um desenho pixel a partir da grade 12 x 12 (`#` aceso). Decorativo. */
+/** Um desenho pixel a partir da grade 12 x 12 (`#` aceso, na cor do texto; as letras do gorro, nas do gorro). Decorativo. */
 function PixelGrid({
   rows,
   size = 24,
@@ -72,6 +24,7 @@ function PixelGrid({
   size?: number;
   className?: string;
 }) {
+  const hatPaths = Object.entries(spritePaths(rows, HAT_PALETTE));
   return (
     <svg
       aria-hidden
@@ -82,6 +35,9 @@ function PixelGrid({
       className={['shrink-0', className].filter(Boolean).join(' ')}
     >
       <path d={pathOf(rows)} fill="currentColor" />
+      {hatPaths.map(([color, d]) => (
+        <path key={color} d={d} fill={color} />
+      ))}
     </svg>
   );
 }
@@ -96,7 +52,7 @@ export function PixelIcon({
   size?: number;
   className?: string;
 }) {
-  return <PixelGrid rows={GRIDS[name]} size={size} className={className} />;
+  return <PixelGrid rows={pixelIconRows(name, useChristmas())} size={size} className={className} />;
 }
 
 const BADGE_ICON = { TOP_SCORER: 'boot', TOP_ASSISTS: 'hat', TOP_GOALKEEPER: 'wall' } as const;

@@ -6,7 +6,10 @@ export type Frame =
   | { kind: 'closed' }
   | { kind: 'shake' }
   | { kind: 'tear' }
-  /** `hold`: o Craque revelado fica mais tempo para ler (quem abre não é o Craque nem o Perna de Pau). */
+  /**
+   * `hold`: a carta revelada (o Craque ou o Perna de Pau) fica mais tempo para ler (quem abre não é o Craque nem o
+   * Perna de Pau).
+   */
   | { kind: 'card'; card: PackCard; hold?: boolean }
   /** Empate de Craque: as duas cartas juntas, depois de cada uma fazer o seu walkout. */
   | { kind: 'duo'; cards: PackCard[]; hold?: boolean }
@@ -14,9 +17,11 @@ export type Frame =
 
 /**
  * Duração de cada quadro (ms), do toque até passar para o próximo sozinho. O Craque fica ~3 s; a carta sua (o
- * Craque "VOCÊ" ou você sendo o Perna de Pau) segura ~4 s, a festa ou a piada; as outras, ~2 s. Quando quem abre
- * não é o Craque nem o Perna de Pau, o Craque revelado fica `craqueHeld` no total para dar tempo de ler gols,
- * assistências e a frase (no empate, o quadro das duas cartas juntas fica `duoHeld`).
+ * Craque "VOCÊ" ou você sendo o Perna de Pau) segura ~4 s, a festa ou a piada; a sua carta comum, ~2 s. Quando quem
+ * abre não é o Craque nem o Perna de Pau, o Craque revelado fica `craqueHeld` no total para dar tempo de ler gols,
+ * assistências e a frase (no empate, o quadro das duas cartas juntas fica `duoHeld`). O Perna de Pau fica o mesmo
+ * tempo do Craque para quem abre: `flopHeld` (4,75 s) se quem abre não é nenhum dos dois, `flop` (4 s, como o
+ * `craqueYou`) se quem abre é o Craque e `flopYou` (4 s) se é o próprio Perna de Pau. Nunca menos que o Craque.
  */
 export const FRAME_MS = {
   shake: 700,
@@ -26,7 +31,8 @@ export const FRAME_MS = {
   craqueYou: 4000,
   duo: 1600,
   duoHeld: 4750,
-  flop: 2000,
+  flop: 4000,
+  flopHeld: 4750,
   flopYou: 4000,
   mine: 2000,
 } as const;
@@ -43,7 +49,7 @@ export function buildFrames(deck: readonly PackCard[]): Frame[] {
     { kind: 'tear' },
     ...craques.map((card): Frame => ({ kind: 'card', card, hold: hold && !tie })),
     ...(tie ? [{ kind: 'duo', cards: craques, hold } as Frame] : []),
-    ...rest.map((card): Frame => ({ kind: 'card', card })),
+    ...rest.map((card): Frame => ({ kind: 'card', card, hold: card.kind === 'flop' && hold })),
     { kind: 'final' },
   ];
 }
@@ -64,7 +70,8 @@ export function frameDuration(frame: Frame): number | null {
       const { kind, you } = frame.card;
       if (kind === 'craque')
         return you ? FRAME_MS.craqueYou : frame.hold ? FRAME_MS.craqueHeld : FRAME_MS.craque;
-      if (kind === 'flop') return you ? FRAME_MS.flopYou : FRAME_MS.flop;
+      if (kind === 'flop')
+        return you ? FRAME_MS.flopYou : frame.hold ? FRAME_MS.flopHeld : FRAME_MS.flop;
       return FRAME_MS.mine;
     }
   }

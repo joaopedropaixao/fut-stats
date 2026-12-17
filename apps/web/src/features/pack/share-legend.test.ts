@@ -49,11 +49,14 @@ const craque = (score: number, tier: PackCard['tier'], you = false): PackCard =>
   phrase: 'Jogou demais',
 });
 
-function render(card: PackCard) {
+function render(card: PackCard, christmas = false) {
   const { ctx, log } = recorder();
-  drawLegendCard(ctx, card, 8);
+  drawLegendCard(ctx, card, 8, christmas);
   return log;
 }
+
+const written = (log: string[]) =>
+  log.filter((l) => l.startsWith('fillText')).map((l) => /\["([^"]*)"/.exec(l)![1]);
 
 /** O selo é o último desenho: tudo a partir da última `measureText` (a medida do rótulo dele) é dele. */
 const split = (log: string[]) => {
@@ -125,5 +128,17 @@ describe('o PNG do Compartilhar do Craque (moldura Lenda)', () => {
       return JSON.parse(t[t.length - 1]!.slice('translate'.length).split(' @')[0]!)[1] as number;
     };
     expect(sealY(me)).toBeGreaterThan(sealY(other));
+  });
+
+  it('C25: no Natal a carta sai com o selo "BOM MENINO" e o gorro vermelho; fora dele, como hoje', () => {
+    const xmas = render({ ...craque(9.1, 'gold'), phrase: 'Papai Noel viu tudo' }, true);
+    const today = render(craque(9.1, 'gold'), false);
+    expect(written(xmas).filter((t) => t === 'BOM MENINO')).toHaveLength(1);
+    expect(written(today)).not.toContain('BOM MENINO');
+    // o gorro: o vermelho de Natal (`--color-xmas-red`, o `getComputedStyle` do teste dá `#000010`) só aparece com ele
+    const red = (log: string[]) => log.filter((l) => l.includes('@#000010')).length;
+    expect(red(xmas)).toBeGreaterThan(red(today));
+    // o nome, o tipo e a rodada seguem
+    expect(written(xmas)).toEqual(expect.arrayContaining(['FELIPINHO', 'CRAQUE', 'OURO']));
   });
 });

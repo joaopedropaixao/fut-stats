@@ -7,6 +7,7 @@ import {
   useNavigation,
   useSearchParams,
 } from 'react-router';
+import { ChristmasLayers } from '../components/ui/christmas-lazy';
 import { SkeletonList } from '../components/ui/states';
 import { TabBar } from '../components/ui/tab-bar';
 import {
@@ -16,7 +17,9 @@ import {
 } from '../features/group/invite-code';
 import { setCurrentGroupId } from '../features/group/use-current-group';
 import { LiveRoundsMount } from '../features/live/live-rounds-mount';
+import { NewsHost } from '../features/news/news-host';
 import { sessionQueryKey, useSession } from '../features/session/use-session';
+import { useChristmas } from '../lib/natal';
 import { QueryServerWait } from './server-wait';
 import { TABS } from './tabs';
 import { useDelayedFlag } from './use-delayed-flag';
@@ -31,6 +34,8 @@ export function AppShell() {
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
   const isMatchRoute = /^\/rodadas\/[^/]+\/jogo$/.test(pathname);
+  // A tela do resultado pode abrir o pacote/presente: a janela de novidades espera a próxima tela livre
+  const isResultRoute = /^\/rodadas\/[^/]+\/resultado$/.test(pathname);
   const firstRender = useRef(true);
   // Trocou de tela e o pedaço dela ainda está vindo: a tela anterior fica; passou de 300 ms, entra o esqueleto
   const loadingScreen = useDelayedFlag(useNavigation().state === 'loading', SLOW_NAVIGATION_MS);
@@ -115,6 +120,8 @@ export function AppShell() {
       {/* Com `?grupo=` ainda na URL a pelada está para trocar: a tela espera o frame em vez de abrir a errada */}
       {loadingScreen || groupParam !== null ? <SkeletonList rows={3} /> : <Outlet />}
       <LiveRoundsMount />
+      {/* Janela de novidades: uma vez por aparelho, na primeira tela livre (não abre no jogo nem por cima de outra janela) */}
+      <NewsHost onBusyRoute={isMatchRoute || isResultRoute} />
     </ShellFrame>
   );
 }
@@ -131,29 +138,36 @@ export function ShellFrame({
   showTabs: boolean;
   isMatchRoute?: boolean;
 }) {
+  // Edição de Natal: a faixa do topo (26 px do conteúdo para baixo) rola com a página; na tela do jogo, que não rola,
+  // ela não entra (a neve e o chão ficam)
+  const christmas = useChristmas();
+  const band = christmas && !isMatchRoute;
   return (
-    <div
-      className={`mx-auto flex max-w-content flex-col px-4 pt-6 ${
-        isMatchRoute
-          ? 'h-dvh overflow-hidden pb-[calc(76px+env(safe-area-inset-bottom))]'
-          : 'min-h-dvh pb-[calc(96px+env(safe-area-inset-bottom))]'
-      }`}
-    >
-      <main
-        ref={mainRef}
-        className={`flex flex-1 flex-col gap-6 ${
-          isMatchRoute ? 'min-h-0 overflow-y-auto overscroll-contain pb-4' : ''
+    <>
+      <ChristmasLayers top={band} />
+      <div
+        className={`mx-auto flex max-w-content flex-col px-4 ${band ? 'pt-[50px]' : 'pt-6'} ${
+          isMatchRoute
+            ? 'h-dvh overflow-hidden pb-[calc(76px+env(safe-area-inset-bottom))]'
+            : 'min-h-dvh pb-[calc(96px+env(safe-area-inset-bottom))]'
         }`}
       >
-        {children}
-      </main>
-      {showTabs && (
-        <div className="fixed inset-x-0 bottom-0 z-(--z-nav) px-2 pb-[max(8px,env(safe-area-inset-bottom))]">
-          <div className="mx-auto max-w-mobile">
-            <TabBar tabs={TABS} />
+        <main
+          ref={mainRef}
+          className={`flex flex-1 flex-col gap-6 ${
+            isMatchRoute ? 'min-h-0 overflow-y-auto overscroll-contain pb-4' : ''
+          }`}
+        >
+          {children}
+        </main>
+        {showTabs && (
+          <div className="fixed inset-x-0 bottom-0 z-(--z-nav) px-2 pb-[max(8px,env(safe-area-inset-bottom))]">
+            <div className="mx-auto max-w-mobile">
+              <TabBar tabs={TABS} />
+            </div>
           </div>
-        </div>
-      )}
-    </div>
+        )}
+      </div>
+    </>
   );
 }

@@ -1,6 +1,8 @@
 import { POSITION_LABELS, TEAM_LABELS } from '@fut-stats/shared';
+import { HAT_PALETTE } from '../../components/ui/pixel-avatar-parts';
 import { bodyLargeMap, bodyLargePalette } from '../../components/ui/pixel-body-large-maps';
 import { pixelDigitsPath } from '../../components/ui/pixel-glyphs';
+import { christmasAtOpen } from '../../lib/natal';
 import { formatRating } from '../../lib/rating-format';
 import type { PackCard } from './deck';
 import { TIER_LABELS } from './tier';
@@ -44,6 +46,8 @@ export type ContentOptions = {
   emboss?: boolean;
   /** Quanto os nomes (apelido, tipo e nota) descem: o miolo da Lenda é mais alto que o da carta comum. */
   namesDy?: number;
+  /** Gorro de Natal no bonequinho; sem ele vale o período (`christmasAtOpen`). */
+  hat?: boolean;
 };
 
 /** O que vai dentro da carta, do miolo para dentro: tira do time, nota, posição, bonequinho, números e nomes. */
@@ -122,8 +126,10 @@ export function drawCardContent(
 
   // O bonequinho grande (16 x 24 na escala 3); com números (o Craque), as etiquetas ficam à esquerda dele
   // Carta de jogador: a camiseta pessoal (o time segue escrito na carta)
-  const map = bodyLargeMap(player.avatar, null);
-  const palette = bodyLargePalette(player.avatar, null);
+  // No Natal a carta sai com o gorro, como o bonequinho na tela
+  const hat = o.hat ?? christmasAtOpen();
+  const map = bodyLargeMap(player.avatar, null, hat);
+  const palette = { ...bodyLargePalette(player.avatar, null), ...(hat ? HAT_PALETTE : {}) };
   const hasStats = card.kind === 'craque';
   const bx = hasStats ? W - 12 - 16 * 3 : Math.round((W - 16 * 3) / 2);
   const by = 118;

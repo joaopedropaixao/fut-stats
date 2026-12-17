@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '../../lib/cn';
+import { SnowCapHost } from './christmas-lazy';
 import { ALERT_TONES, DIAGONAL_CUT, type AlertToneKey } from './alert-tone';
 import { Icon, type IconName } from './icons';
 import { PixelText } from './pixel-text';
@@ -18,14 +19,16 @@ export function AlertFrame({
   children: ReactNode;
 }) {
   return (
-    <section
-      aria-label={label}
-      data-alert-card={tone}
-      className="moment-frame animate-moment-in flex flex-col bg-surface-raised"
-      style={{ borderColor: ALERT_TONES[tone].frame, boxShadow: '5px 5px 0 var(--color-shadow)' }}
-    >
-      {children}
-    </section>
+    <SnowCapHost>
+      <section
+        aria-label={label}
+        data-alert-card={tone}
+        className="moment-frame animate-moment-in flex flex-col bg-surface-raised"
+        style={{ borderColor: ALERT_TONES[tone].frame, boxShadow: '5px 5px 0 var(--color-shadow)' }}
+      >
+        {children}
+      </section>
+    </SnowCapHost>
   );
 }
 

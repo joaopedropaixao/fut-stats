@@ -26,7 +26,12 @@ export function AlertCard({ groupId, alert, me }: AlertCardProps) {
   switch (alert.type) {
     case 'RESULT':
       return (
-        <ResultAlert roundId={alert.roundId} number={alert.roundNumber} hasPack={alert.hasPack} />
+        <ResultAlert
+          roundId={alert.roundId}
+          number={alert.roundNumber}
+          scheduledAt={alert.scheduledAt}
+          hasPack={alert.hasPack}
+        />
       );
     case 'VOTING':
       return <VotingCard groupId={groupId} roundId={alert.roundId} />;

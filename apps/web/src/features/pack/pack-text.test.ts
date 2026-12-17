@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import type { PackCard } from './deck';
-import { cardAnnouncement, frameAnnouncement, shareFileName, shareText } from './pack-text';
+import {
+  cardAnnouncement,
+  frameAnnouncement,
+  cardsHeading,
+  giftLabelDigitScale,
+  openAgainLabel,
+  packSectionLabel,
+  preparingLabel,
+  shareFileName,
+  shareText,
+} from './pack-text';
 import { player } from './fixtures';
 
 const card = (
@@ -81,5 +91,36 @@ describe('textos do pacote', () => {
     expect(frameAnnouncement(card('flop', 'Zagueirão', 4.2, 'bronze'), false, 12)).toContain(
       'Perna de pau',
     );
+  });
+});
+
+describe('textos em volta da abertura (Natal)', () => {
+  it('fora do período: pacote, como hoje', () => {
+    expect(openAgainLabel(false)).toBe('Abrir o pacote de novo');
+    expect(preparingLabel(false)).toBe('Preparando o pacote');
+  });
+
+  it('no período: presente', () => {
+    expect(openAgainLabel(true)).toBe('Abrir o presente de novo');
+    expect(preparingLabel(true)).toBe('Preparando o presente');
+  });
+});
+
+describe('título e seção da abertura (Natal)', () => {
+  it('fora do período: pacote, como hoje', () => {
+    expect(packSectionLabel(false, 8)).toBe('Pacote da rodada 8');
+    expect(cardsHeading(false)).toBe('Cartas do pacote');
+  });
+
+  it('no período: presente', () => {
+    expect(packSectionLabel(true, 8)).toBe('Presente da rodada 8');
+    expect(cardsHeading(true)).toBe('Cartas do presente');
+  });
+});
+
+describe('número da rodada na etiqueta do presente', () => {
+  it('até 2 dígitos na escala 2 (18 px de altura); de 3 dígitos em diante na escala 1, para caber em "RODADA 999"', () => {
+    for (const n of [1, 9, 10, 11, 99]) expect(giftLabelDigitScale(n)).toBe(2);
+    for (const n of [100, 101, 999, 1000]) expect(giftLabelDigitScale(n)).toBe(1);
   });
 });

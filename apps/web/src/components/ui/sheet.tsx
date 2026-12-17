@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { useNewsBlocker } from '../../features/news/news-busy';
 import { cn } from '../../lib/cn';
 import { PixelText } from './pixel-text';
 
@@ -40,6 +41,8 @@ export function Sheet({ title, children, actions, onClose, focusFirstButton = tr
   const ref = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   const [closing, setClosing] = useState(false);
+  // Com a gaveta na tela, a janela de novidades espera a próxima tela livre
+  useNewsBlocker();
 
   useEffect(() => {
     onCloseRef.current = onClose;

@@ -108,7 +108,7 @@ export function AvatarBuilder({ value, onChange, nickname }: AvatarBuilderProps)
 
       <Turf aria-hidden className="flex flex-col items-center gap-3 px-3 pt-6 pb-4">
         <span key={hops} className={cn('relative inline-flex', hops > 0 && 'animate-block-hop')}>
-          <PixelBodyLarge team={null} avatar={value} scale={4} />
+          <PixelBodyLarge team={null} avatar={value} scale={4} hat={false} />
         </span>
         <PixelText size={24} className={cn('relative', shown ? 'text-text' : 'text-text-muted')}>
           {shown || 'Seu apelido'}
@@ -139,7 +139,9 @@ export function AvatarBuilder({ value, onChange, nickname }: AvatarBuilderProps)
         value={value.hair}
         labelOf={(hair) => AVATAR_HAIR_LABELS[hair]}
         onChange={(hair) => change({ ...value, hair })}
-        render={(hair) => <FaceDisc avatar={{ ...value, hair }} team={null} size={40} />}
+        render={(hair) => (
+          <FaceDisc avatar={{ ...value, hair }} team={null} size={40} hat={false} />
+        )}
       />
       <OptionRow
         legend="Barba"
@@ -147,7 +149,9 @@ export function AvatarBuilder({ value, onChange, nickname }: AvatarBuilderProps)
         value={value.beard}
         labelOf={(beard) => AVATAR_BEARD_LABELS[beard]}
         onChange={(beard) => change({ ...value, beard })}
-        render={(beard) => <FaceDisc avatar={{ ...value, beard }} team={null} size={40} />}
+        render={(beard) => (
+          <FaceDisc avatar={{ ...value, beard }} team={null} size={40} hat={false} />
+        )}
       />
       <OptionRow
         legend="Cor do cabelo e da barba"
@@ -165,7 +169,9 @@ export function AvatarBuilder({ value, onChange, nickname }: AvatarBuilderProps)
         value={value.shirt}
         labelOf={(shirt) => AVATAR_SHIRT_LABELS[shirt]}
         onChange={(shirt) => change({ ...value, shirt })}
-        render={(shirt) => <FaceDisc avatar={{ ...value, shirt }} team={null} size={40} />}
+        render={(shirt) => (
+          <FaceDisc avatar={{ ...value, shirt }} team={null} size={40} hat={false} />
+        )}
       />
 
       <Button

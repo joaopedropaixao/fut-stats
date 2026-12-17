@@ -52,6 +52,7 @@ Status: ✅ implementado · 🚧 em PR · 📋 planejado (só nos docs, nomes no
 ## Núcleo (`packages/domain/src/core`)
 
 ### Posição: `Position` ✅
+
 **O que é:** uma das 5 posições da formação 1-2-3-1: `GOALKEEPER`, `DEFENDER`, `WINGER` (ala), `MIDFIELDER`, `FORWARD`.
 Lista em `POSITIONS`; `isPosition(valor)` checa um valor desconhecido.
 **Devolve:** `isPosition` → `boolean` (e estreita o tipo).
@@ -59,12 +60,14 @@ Lista em `POSITIONS`; `isPosition(valor)` checa um valor desconhecido.
 comparar string crua vinda de fora sem `isPosition`/`positionSchema`.
 
 ### Time: `Team` ✅
+
 **O que é:** um dos dois times de toda rodada: `WHITE` (Branco) ou `BLACK` (Preto). Lista em `TEAMS`.
 `opponentOf(time)` devolve o outro.
 **Não faz:** não existe terceiro time, mandante/visitante nem id de time.
 **Evite:** `A/B`, `home/away`, `1/2`; supor que um time é "o forte" ou que a ordem significa algo.
 
 ### Formação: `FORMATION` / `PLAYERS_PER_TEAM` / `MAX_RESERVES_PER_TEAM` ✅
+
 **O que é:** quantos jogadores por posição num time: 1 goleiro, 2 zagueiros, 2 alas, 1 meio, 1 atacante.
 `PLAYERS_PER_TEAM` = 7 (calculado da formação). `MAX_RESERVES_PER_TEAM` = 2: padrão do `balanceTeams` e da
 validação dos times da rodada.
@@ -72,6 +75,7 @@ validação dos times da rodada.
 **Evite:** escrever `7`, `2 zagueiros` ou `2 reservas` direto no código; use as constantes.
 
 ### Nota: `isValidRating` / `validateRating` ✅
+
 **O que é:** nota de 0 a 10, de 0,5 em 0,5 (`RATING_MIN`, `RATING_MAX`, `RATING_STEP`).
 **Devolve:** `isValidRating` → `boolean`; `validateRating` → `RatingError` (`'NOT_A_NUMBER'`, `'OUT_OF_RANGE'`,
 `'INVALID_STEP'`, lista em `RATING_ERRORS`) ou `null` se válida. Textos em `RATING_ERROR_LABELS` (shared).
@@ -79,11 +83,13 @@ validação dos times da rodada.
 **Evite:** escala 0–100, nota inteira, nota como string; arredondar em silêncio para "aceitar".
 
 ### Resultado de validação: `Result<T, E>` ✅
+
 **O que é:** `{ ok: true, value: T } | { ok: false, errors: E[] }`. O que as funções `parse*` devolvem: o valor
 validado ou **todos** os problemas encontrados (não para no primeiro).
 **Evite:** `throw` no domínio por entrada inválida; devolver só o primeiro erro quando dá para listar todos.
 
 ### Jogador: `Player` ✅
+
 **O que é:** o que as regras precisam saber de um jogador: `id`, `primaryPosition`, `secondaryPositions`
 (usadas quando falta gente na principal) e `rating` (a **nota de referência**: média das 5 últimas notas de rodada,
 com a inicial do admin completando; ver "Ranking pela nota". Sem rodada com nota, é a inicial).
@@ -91,6 +97,7 @@ com a inicial do admin completando; ver "Ranking pela nota". Sem rodada com nota
 **Evite:** passar a entidade do Prisma direto; adicionar campos de tela; recalcular `rating` dentro de uma regra.
 
 ### Escalação: `LineupSlot` / `TeamLineup` / `RoundLineup` ✅
+
 **O que é:** `LineupSlot` = jogador numa posição (`{ playerId, position }`). `TeamLineup` = lista de slots de um time.
 `RoundLineup` = `{ WHITE, BLACK }`, os dois times da rodada.
 **Funções:** `countByPosition` → contagem por posição (inclui zeros); `matchesFormation` → o time é 1-2-3-1 exato
@@ -99,6 +106,7 @@ e sem jogador repetido; `isValidRoundLineup` → os dois times válidos e nenhum
 **Evite:** representar escalação como `Map<jogador, time>`; supor que a ordem dos slots indica posição.
 
 ### Papel: `Role` ✅
+
 **O que é:** papel de um membro no grupo: `ADMIN` ou `PLAYER`. Lista em `ROLES` (igual ao enum `Role` do banco).
 Schema `roleSchema` no shared.
 **Evite:** papel no `User` (é da Membership de cada grupo); tratar `ADMIN` como "não joga".
@@ -108,9 +116,11 @@ Schema `roleSchema` no shared.
 ## Regras (`packages/domain/src/<regra>`)
 
 ### Seletor de times: `balanceTeams` ✅
+
 **O que é:** gera Branco x Preto equilibrados a partir dos confirmados da rodada. É sugestão: o admin pode
 editar antes de publicar. Agora também olha **vitórias** (panelinha).
 **Assinatura:** `balanceTeams(players: readonly Player[], history: readonly PastRound[] = [], config: Partial<BalanceTeamsConfig> = {}, options: { avoid?: PastRound } = {})`.
+
 - `history`: rodadas anteriores, **da mais antiga para a mais recente**. `PastRound` = `RoundLineup` + `reserves?` +
   `score?: MatchScore | null` (sem placar, a rodada não conta na panelinha).
 - `options.avoid`: a divisão de agora (o Regerar). Compara só **quem está com quem**, ignorando lado e posição.
@@ -127,6 +137,7 @@ editar antes de publicar. Agora também olha **vitórias** (panelinha).
   - `random` = `Math.random`: sorteio. Use `seededRandom(seed)` (exportado) para ter determinismo.
 
 **Faz:**
+
 - Aceita de 14 a `14 + 2 · maxReservesPerTeam` confirmados (18 por padrão), com **exatamente 2 goleiros**
   (`primaryPosition === 'GOALKEEPER'`), um em cada time.
 - Quem passa de 14 vira reserva de um time, com no máximo 1 de diferença de reservas entre os times.
@@ -135,7 +146,7 @@ editar antes de publicar. Agora também olha **vitórias** (panelinha).
 - Custo = `|média Branco − média Preto| + λ · repetição em excesso + μ · panelinha` (tudo em média de nota),
   testando **todas** as divisões possíveis.
   - Repetição em excesso, por dupla de linha (reservas incluídos): `max(0, Σ peso · juntos − Σ peso · chance de
-    cair junto)` nas rodadas da janela. Chance de cair junto = `(tamanho do time de linha − 1) / (total de linha − 1)`.
+cair junto)` nas rodadas da janela. Chance de cair junto = `(tamanho do time de linha − 1) / (total de linha − 1)`.
   - Panelinha, por dupla de linha: `saldo = Σ peso · ±min(diferença de gols, cap) / cap` nas rodadas com placar
     (`+` venceram no mesmo time, `−` perderam juntos, `0` empate ou sem placar); entra como `max(0, saldo)`.
     A janela da panelinha (`cliqueRecencyWeights`) conta só rodadas **com placar**: rodada sem placar não ocupa lugar nela.
@@ -145,6 +156,7 @@ editar antes de publicar. Agora também olha **vitórias** (panelinha).
 - Média do time = soma das notas ÷ jogadores (reserva vale igual a titular).
 
 **Não faz:**
+
 - Não põe jogador de linha no gol, nem usa `GOALKEEPER` como posição secundária.
 - Não põe ninguém em posição fora da principal e das secundárias.
 - Não gera time incompleto nem revezamento com menos de 14.
@@ -158,18 +170,22 @@ Ou `{ ok: false, error }`, com `error` em `BALANCE_TEAMS_ERRORS` (`DUPLICATE_PLA
 `TOO_MANY_PLAYERS`, `NOT_ENOUGH_GOALKEEPERS`, `TOO_MANY_GOALKEEPERS`, `POSITIONS_UNFILLABLE`). **Não lança.**
 
 **Evite:**
+
 - Aleatoriedade sem seed em testes; testes de custo exato sem `tolerance: 0`.
 - Passar o histórico em ordem invertida (a mais recente primeiro).
 - Fixar λ, μ e os outros pesos fora da config.
 - Contar o goleiro nas duplas.
 
 ### Equilíbrio dos times: `teamBalance` ✅
+
 **O que é:** média de nota de Branco e Preto e se a diferença está boa. Mostrada no card de equilíbrio da tela de
 montar (o front chama `draftBalance` do shared, que converte o rascunho e chama esta função).
 **Assinatura:** `teamBalance(teams: RoundTeams, players: readonly Pick<Player, 'id' | 'primaryPosition' | 'rating'>[], config: Partial<TeamBalanceConfig> = {})`.
+
 - `config` (`DEFAULT_TEAM_BALANCE_CONFIG`): `offPositionFactor` = `0.9`, `balancedThreshold` = `0.5`.
 
 **Faz:**
+
 - Média de cada time = soma das notas ÷ jogadores no time (titulares e reservas), em 2 casas.
 - Titular fora da posição principal vale nota × 0,9, **esteja ou não nas secundárias**. Reserva vale a nota cheia.
 - `difference` = |média Branco − média Preto| **arredondada em 1 casa** (o número que a tela mostra; as médias seguem
@@ -184,6 +200,7 @@ montar (o front chama `draftBalance` do shared, que converte o rascunho e chama 
 posição principal.
 
 ### Nota da rodada, Craque e Perna de Pau: `roundScore` ✅
+
 **O que é:** nota final de um jogador na rodada = **média aparada** das notas recebidas (descarta a maior e a menor).
 Também define quem pode votar em quem e apura Craque e Perna de Pau pelos votos. Pasta `src/round-score/`.
 **Regras:** só quem jogou vota (goleiros inclusos), em qualquer jogador que jogou (dos dois times); ninguém vota
@@ -194,6 +211,7 @@ Craque + Perna de Pau); votos anônimos para jogadores, média pública.
 aceitam o que foi carimbado (passar array cru não compila). Calcule as notas antes de apurar os prêmios.
 
 **Assinaturas:**
+
 - `parseRatings(ratings: readonly number[]): Result<ValidRatings, RatingIssue>`,
   com `RatingIssue = { index, value, code: RatingError }`.
 - `roundScore(ratings: ValidRatings, { trim = 1, minRatingsToTrim = 4, decimals = 1 }: RoundScoreOptions = {}): number | null`
@@ -211,7 +229,7 @@ aceitam o que foi carimbado (passar array cru não compila). Calcule as notas an
 - `validateRatingSheet(voterId: string, ratings: readonly RatingEntry[], playedIds: readonly string[]): RatingSheetIssue[]`,
   com `RatingEntry = { targetId, value }` e `RatingSheetIssue = { targetId, code: RatingSheetError }`.
   `RatingSheetError` (lista em `RATING_SHEET_ERRORS`) = os de `VoteError` + os de `RatingError` + `'MISSING_RATING'`
-  + `'DUPLICATE_TARGET'`. `isValidRatingSheet(...)` é a versão sim/não.
+  - `'DUPLICATE_TARGET'`. `isValidRatingSheet(...)` é a versão sim/não.
 - `validateRoundVote(vote: RoundVote, playedIds): { ratings: RatingSheetIssue[]; awards: BallotIssue[] }`, com
   `RoundVote = AwardBallot & { ratings: RatingEntry[] }` (o pacote). `isValidRoundVote(...)` é a versão sim/não.
 - `parseBallots(ballots: readonly AwardBallot[], playedIds: readonly string[]): Result<ValidBallots, BallotIssue>`
@@ -220,6 +238,7 @@ aceitam o que foi carimbado (passar array cru não compila). Calcule as notas an
   `options` é obrigatório: o desempate padrão sem `roundScores` não compila.
 
 **Faz:**
+
 - `roundScore`: com 4 notas ou mais, descarta as `trim` maiores e menores e tira a média do resto; com 3 ou menos
   faz a média simples (aparar deixaria uma pessoa decidindo a nota). Arredonda (meio para cima: 7,25 → 7,3).
 - `validateVote`/`canVoteFor`/`rateablePlayers`: aplicam a regra de voto; `rateablePlayers` lista quem o votante deve avaliar.
@@ -249,6 +268,7 @@ Craque/Perna de Pau (o voto é um pacote); converter para `ValidRatings`/`ValidB
 `as` fora do `parse*` (fura o carimbo); passar `playedIds` com quem só confirmou presença e não jogou.
 
 ### Faixa da carta: `cardTier` ✅
+
 **O que é:** a faixa (bronze, prata ou ouro) da carta de um jogador no pacote do Craque, pela nota da rodada.
 Mora em `src/round-score/card-tier.ts` e é reexportada pelo `shared` (o web não importa o domain direto).
 **Regras:** nota **< 6** = bronze; **6 a 7,9** = prata; **≥ 8** = ouro. O corte é inclusivo na faixa de cima
@@ -265,6 +285,7 @@ ranqueado (`rank` ≠ `null`); com "Poucos jogos" ou sem média, fica neutra.
 faixa e o chamador nem chama. Não valida a faixa da nota (0 a 10 é do `isValidRating`).
 
 ### Cartola: `cartolaPoints` / `priceVariation` / `validateCartolaSquad` ✅
+
 **O que é:** as regras do Cartola da pelada (`src/cartola/`): pontos de um jogador escalado na rodada,
 variação de preço depois da rodada e validação da escalação de um participante (1-2-3-1, orçamento, capitão).
 
@@ -272,6 +293,7 @@ variação de preço depois da rodada e validação da escalação de um partici
 `priceVariation` com os pontos **sem** capitão. A nota vem de `roundScore` (ou da referência, se for `null`).
 
 **Assinaturas:**
+
 - `parseCartolaScouts(scouts: CartolaScouts): Result<ValidCartolaScouts, CartolaScoutIssue>`, com
   `CartolaScouts = { played, goals, assists, result: 'WIN' | 'DRAW' | 'LOSS', mvp, flop, playedAsGoalkeeper, goalsConceded }`
   (`mvp` = Craque, `flop` = Perna de Pau) e `CartolaScoutIssue = { field: 'goals' | 'assists' | 'goalsConceded', value, code }`.
@@ -293,6 +315,7 @@ variação de preço depois da rodada e validação da escalação de um partici
 - `isValidCartolaSquad(squad, market): boolean` (versão sim/não) e `squadCost(picks, players): number`.
 
 **Faz:**
+
 - `cartolaPoints`: nota (da rodada ou de referência) + gols/assistências + resultado + Craque/Perna de Pau. Se
   `playedAsGoalkeeper`, soma `cleanSheet` com 0 gols sofridos, senão `goalConceded` × gols sofridos. O capitão
   multiplica o total (inclusive negativo). `played: false` → `0`, mesmo para o capitão.
@@ -314,6 +337,7 @@ casas; `variation` é a mudança real (já com limite e piso). `parseCartolaScou
 problemas. `validateCartolaSquad` → lista de códigos (vazia = válida). `squadCost` soma só jogadores do mercado.
 
 **Evite:**
+
 - Pesos e parâmetros fixos no código (vêm da config do grupo).
 - Passar a pontuação **com** capitão para `priceVariation` (o preço é do jogador).
 - Passar `0` em vez de `null` para quem faltou (o preço cairia em vez de congelar).
@@ -323,11 +347,13 @@ problemas. `validateCartolaSquad` → lista de códigos (vazia = válida). `squa
 - Arredondar fora daqui com outra precisão.
 
 ### Rodada, placar e scouts: `validateRoundTransition` / `validateMatchEvent` / `shouldCloseVoting` ✅
+
 **O que é:** as regras de uma rodada (`src/round/`). Rodada = um encontro semanal = **uma partida** (Branco x Preto);
 notas, Craque e Perna de Pau são por rodada. Aqui ficam o ciclo (`RoundStatus`), o placar, os scouts (lances)
 e quando a votação fecha sozinha.
 
 **Tipos:**
+
 - `RoundStatus` (lista em `ROUND_STATUSES`, igual ao enum do Prisma): `SCHEDULED` (agendada) →
   `TEAMS_PUBLISHED` (times publicados) → `IN_PROGRESS` (em jogo) → `POST_MATCH` (Resenha) → `VOTING` (votação)
   → `CLOSED` (encerrada).
@@ -343,6 +369,7 @@ e quando a votação fecha sozinha.
 - `RoundActor = { id, isAdmin }`: quem está agindo. O domínio não conhece usuário: a API diz se é admin do grupo.
 
 **Assinaturas:**
+
 - `validateRoundTransition(round: RoundState, to: RoundStatus, { maxReservesPerTeam = MAX_RESERVES_PER_TEAM }: RoundTeamsOptions = {}): RoundTransitionError[]`
   e `canTransitionRound(...)` (sim/não). `RoundTransitionError` (lista em `ROUND_TRANSITION_ERRORS`):
   `'INVALID_TRANSITION'`, `'INVALID_LINEUP'`, `'INVALID_RESERVES'`, `'SCORE_MISSING'`, `'INVALID_SCORE'`,
@@ -377,6 +404,7 @@ e quando a votação fecha sozinha.
   `tallyMatchEvents(events, teams)` → `{ goals, assists }` por time, `validateScore(score)` → `'INVALID_SCORE'` | `null`.
 
 **Faz:**
+
 - **Ciclo:** só anda para frente, com uma volta: `TEAMS_PUBLISHED` → `SCHEDULED` (despublicar para refazer os times).
   `CLOSED` é definitivo (votação não reabre). Pré-condições: publicar times e começar o jogo exigem `RoundTeams`
   válido (`isValidRoundLineup` + até `maxReservesPerTeam` reservas por time, sem repetir ninguém nem titular) e
@@ -420,6 +448,7 @@ não fecha a rodada sozinha: `shouldCloseVoting` só diz que é hora, e o `CLOSE
 devolvem só `ROUND_NOT_OPEN` (lances: tudo fora de `POST_MATCH`; placar: tudo fora de `IN_PROGRESS`/`POST_MATCH`). `votingCloseReason` → motivo ou `null` (segue aberta).
 
 **Evite:**
+
 - Gravar gol sofrido como lance (sai do placar); scout sem autor; jogador lançando scout de outro.
 - Lançar gol contra como `GOAL` de alguém do outro time (use `OWN_GOAL` de quem fez).
 - Contar `OWN_GOAL` como gol do jogador no Cartola ou nas estatísticas (`CartolaScouts.goals` é só `GOAL`).
@@ -429,6 +458,7 @@ devolvem só `ROUND_NOT_OPEN` (lances: tudo fora de `POST_MATCH`; placar: tudo f
   1-2-3-1 completo no rascunho (`validateLineupDraft` aceita incompleto; quem exige é a publicação).
 
 ### Rodízio das reservas: `rotationPlan` e `rotationStatus` ✅
+
 **O que é:** o revezamento opcional de reservas durante uma partida em `IN_PROGRESS` (`src/round/rotation.ts`).
 O cronômetro usa uma duração em minutos e calcula separadamente as saídas de cada time.
 
@@ -472,11 +502,13 @@ Cursor que não é de uma rodada finalizada do grupo → 400 `{ code: 'INVALID_C
 própria: a tela usa `GET .../rounds/:roundId/match` e `GET .../rounds/:roundId/lineup`.
 
 ### Votação, fechamento e resultado: `roundResults` / `pickVotingRound` / `pickLatestResult` ✅
+
 **O que é:** o fim do ciclo da rodada: quem jogou manda o pacote de votos, a votação fecha, a API apura e **grava** o
 resultado (Craque, Perna de Pau e a nota de cada um). As regras de cada passo já existiam (`validateRoundVote`,
 `roundScore`, `tallyAwards`, `votingCloseReason`, ver as seções acima); esta fatia só as **compõe** e liga à API.
 
 **Domain** (`src/round-score/results.ts`, `src/round/current.ts`, `src/round/voting.ts`):
+
 - `roundResults(votes: readonly RoundVote[], playedIds, options?: RoundScoreOptions & { tieBreak?: 'ROUND_SCORE' | 'SHARE' | 'NONE' }): Result<RoundResults, RoundVoteIssue>`,
   com `RoundResults = { players: Record<id, { score: number | null; ratingsCount: number }>; mvpIds: string[]; flopIds: string[] }`.
   Valida todos os pacotes (`validateRoundVote`, mais o mesmo votante duas vezes: `DUPLICATE_VOTER`); se algum for
@@ -492,12 +524,13 @@ resultado (Craque, Perna de Pau e a nota de cada um). As regras de cada passo j�
   (`domain-enums.spec.ts`). Os dois primeiros são os automáticos (`VOTING_CLOSE_REASONS`).
 
 **Regras da votação (decisões do dono, 14 nov 2026):**
+
 - **Prazo: 24 horas** (`Group.votingDeadlineHours`), contadas de `Round.votingOpenedAt`; por grupo no banco, sem tela
   para mudar. A migration trocou 48 por 24 nos grupos que existiam.
 - **"Todos votaram" conta só quem ainda está ativo e tem conta.** Quem jogou e foi desativado continua **recebendo**
   nota (todo `TeamPlayer` precisa ser avaliado por quem vota), mas não segura a votação aberta. O **convidado** (sem
   conta, ver "Convidado") também é votado e não vota: a função pura `expectedVoters(players: { id, active,
-  hasAccount }[])` devolve os votantes esperados (`VotingState.voterIds`), e é a base do "X de Y votaram"
+hasAccount }[])` devolve os votantes esperados (`VotingState.voterIds`), e é a base do "X de Y votaram"
   (`progress.total`), do "falta votar" do admin e do `ALL_VOTED`.
 - **Anonimato:** nenhuma rota devolve voto de outra pessoa, nem para o admin. Todos veem a contagem
   ("9 de 16 já votaram"); o **admin** vê também **quem falta votar** (nunca o voto).
@@ -524,6 +557,7 @@ o pacote inteiro numa transação (nenhuma nota antiga sobra). `Round.closedAt` 
 
 **Na API** (`apps/api/src/voting`, rotas sob `/api/groups/:groupId/rounds/:roundId/voting`; contrato em
 `packages/shared/src/voting.ts`):
+
 - `GET /` → `VotingView` (qualquer membro): `players` (todos que jogaram, meu time primeiro e, em cada time, os
   titulares do goleiro ao atacante e depois os reservas), `progress` `{ voted, total }` só de ativos, `deadline`,
   `serverTime`, `pending` (só para o admin em `VOTING`, `null` para jogador), `me` (`played`, o meu `vote`) e
@@ -553,6 +587,7 @@ devolver voto de outra pessoa (nem para o admin); fechar fora do `RoundLockServi
 mexer no prazo de uma rodada já aberta esperando que o resultado mude.
 
 ### Registro de auditoria: `ROUND_LOG_ACTIONS` + `FEED_LOG_ACTIONS` ✅
+
 **O que é:** o histórico de quem mudou **placar, etapa e lance** de uma rodada e de quem escreveu no **feed**
 (resenha, comentário, reação): quem fez, o quê, quando, como estava antes e como ficou. Serve para responder "quem
 mudou o placar?", "sumiu um gol meu" e, para o dono, "quem apagou essa resenha e o que dizia?". Só o **vocabulário**
@@ -588,6 +623,7 @@ rodada ou do feed precisa entrar na lista de auditadas ou na de excluídas de `a
 falha.
 
 **Regras (decididas no spec `auditoria-da-rodada`, 14 nov 2026):**
+
 - **Mesma transação da escrita:** a mudança e a linha do registro entram juntas, ou nenhuma das duas (`AuditService.record(tx, ...)`
   dentro do `RoundLockService`). Pedido recusado (403, 404, 409) não deixa linha. O `before` sai do estado carregado
   no `tx`, com a rodada travada.
@@ -622,16 +658,19 @@ falha.
 registro (só insere).
 
 ### Presença: `validateAttendanceChange` 🚧
+
 **O que é:** quem pode marcar Vou / Não vou numa rodada e até quando (`src/round/attendance.ts`). Regras decididas
 pelo dono em 23 out 2026.
 
 **Assinaturas:**
+
 - `validateAttendanceChange(playerId: string, actor: RoundActor, status: RoundStatus): AttendanceError[]` e
   `canChangeAttendance(...)` (sim/não). `AttendanceError` (lista em `ATTENDANCE_ERRORS`): `'ATTENDANCE_CLOSED'`,
   `'NOT_OWN_ATTENDANCE'`, `'TEAMS_ALREADY_PUBLISHED'`.
 - `isRoundEditable(status)` (em `status.ts`): data, hora e local só mudam antes do jogo, a mesma janela de apagar.
 
 **Faz:**
+
 - **Prazo:** jogador marca **só a própria** presença, e só com a rodada `SCHEDULED`. Com os times publicados
   (`TEAMS_PUBLISHED`), só o admin muda, de qualquer membro (inclusive a dele). Do jogo em diante (`IN_PROGRESS`+, inclusive a Resenha `POST_MATCH`),
   trava para todos e devolve só `ATTENDANCE_CLOSED`.
@@ -657,6 +696,7 @@ aparece como aviso. A tela "próxima rodada" é a primeira de `upcoming` (pela h
 travar confirmação por número; usar o horário marcado como prazo da presença.
 
 ### Rodada atual: `pickCurrentRound` 🚧
+
 **O que é:** qual rodada o app mostra como "a da vez" no início e na aba Times (`src/round/current.ts`). Decidido pelo
 dono em 23 out 2026, para as telas não terem cada uma a sua regra.
 
@@ -673,6 +713,7 @@ na tela.
 **Evite:** escolher "a primeira das próximas" na tela (a rodada some do início na hora do jogo); repetir a regra no front.
 
 ### Número da rodada: `Round.number` 🚧
+
 **O que é:** o número da rodada dentro do grupo (1, 2, 3...), para a tela mostrar "RODADA 12" e o grupo citar no
 WhatsApp. Decidido pelo dono em 23 out 2026: guardado no banco, não contado pela ordem.
 
@@ -687,6 +728,7 @@ Sai no `roundSummarySchema` (`number`).
 **Evite:** calcular o número no front ou pela posição na lista; passar `number` no `create` (o trigger sobrescreve).
 
 ### Sugestão da rodada nova: `suggestNextRoundDate` 🚧
+
 **O que é:** a data que a rodada nova já traz preenchida (`src/round/schedule.ts`). Decidido pelo dono em 24 out 2026:
 o grupo costuma ter dia e hora fixos, mas às vezes muda. Sem configuração de grupo e sem campo novo no banco.
 
@@ -704,12 +746,14 @@ formulário da rodada nova usa a sugestão; sem rodada no grupo, cai em "amanhã
 **Evite:** fixar um dia da semana; calcular a sugestão no front.
 
 ### Tipo do jogador: `PlayerType` / `rankingEligible` 🚧
+
 **O que é:** como o jogador participa da pelada (dono, 30 nov 2026; spec `docs/specs/tipos-de-jogador.md`):
 **Mensalista** (`MONTHLY`, paga o mensal) ou **Avulso** (`CASUAL`, joga direto e paga depois), em
 `packages/domain/src/core/player-type.ts` (`PLAYER_TYPES`, `isPlayerType`; textos em `PLAYER_TYPE_LABELS` do shared).
 O **Inativo** continua sendo `Membership.active = false` (quase nunca vai, não recebe push, os admins o chamam à mão); o
 inativo guarda o tipo e volta com ele ao ser reativado. O goleiro contratado (`isHiredGoalkeeper`) tem tipo como
 qualquer um.
+
 - **Quem nasce com qual tipo:** quem cria o grupo, `GROUP_CREATOR_PLAYER_TYPE` = Mensalista; quem entra pelo convite,
   `NEW_MEMBER_PLAYER_TYPE` = Avulso (só entra no ranking quando o admin promove). Os membros de antes da migration
   viraram Mensalista.
@@ -726,11 +770,13 @@ prioridade dos mensalistas na lista de presença é a fatia #22 `confirmacao-por
 **Evite:** usar `active` para dizer "avulso"; filtrar o ranking fora de `rankingEligible`; deixar o jogador mudar o tipo.
 
 ### Convidado: `Membership` sem conta (`userId` nulo) 🚧
+
 **O que é:** o jogador de última hora (goleiro ou linha) que o admin adiciona na montagem dos times, sem login (dono,
 2 dez 2026; spec `docs/specs/convidados.md`). É uma `Membership` com `userId` nulo (`Membership.userId String?`,
 `claimCode String? @unique`); no contrato, `guest: boolean` (`memberSchema`, `attendanceMemberSchema`,
 `votingPlayerSchema`) para o selo CONVIDADO. Nasce **Avulso** (`CASUAL`), ativo, `PLAYER`, boneco padrão,
 `isHiredGoalkeeper = false`; apelido único entre os ativos como todo membro.
+
 - **Pode:** ser confirmado em qualquer rodada pela presença que já existe (só o admin marca), ser escalado (inclusive
   no gol), ter nota inicial no equilíbrio, jogar, fazer gol e assistência, **receber** nota, Craque e Perna de Pau,
   aparecer no resultado, no histórico, no perfil e (como todo Avulso) no ranking só com `casualsInRanking` ligado.
@@ -750,22 +796,24 @@ prioridade dos mensalistas na lista de presença é a fatia #22 `confirmacao-por
   recebido, nota, lance; `guestClaimOutcome` no domain), ela fica inativa e solta a conta (`userId` nulo) e a conta assume
   o convidado; com histórico, 409 `ALREADY_MEMBER`. **Admin** também recebe `ALREADY_MEMBER` (decisão do back: soltar a
   membership dele podia deixar o grupo sem admin). Código inválido ou usado: 404. Depois do vínculo é um Avulso comum.
-**Não faz:** foto, telefone, push/WhatsApp do link, fundir duas contas com histórico (fora do escopo).
-**Evite:** supor `membership.userId` não nulo (auth, push e votação tratam o convidado); contar convidado como votante;
-dar push a quem não tem conta.
+  **Não faz:** foto, telefone, push/WhatsApp do link, fundir duas contas com histórico (fora do escopo).
+  **Evite:** supor `membership.userId` não nulo (auth, push e votação tratam o convidado); contar convidado como votante;
+  dar push a quem não tem conta.
 
 ### Ranking pela nota: `rankByRating` 🚧
+
 **O que é:** o ranking do grupo e a nota que o seletor usa (`packages/domain/src/ranking/`). Só conta rodada
 **encerrada** (`CLOSED`: é quando a nota e os prêmios estão gravados). Recorte: todas as do grupo, desde o início
 (temporada entra com o Cartola, v1.1).
 
 **Funções** (`rankByRating`, `playerStats`, `minRatedGames`, `rankPlayers`, `rankTrend`, `referenceRating`, mais as de recordes abaixo; todas puras; nada lança; arredondamento meio para cima, como `roundScore`):
+
 - `rankByRating(players: readonly { id, rating }[]): Map<string, number>`: maior nota é 1º; empate divide a posição e
   pula a seguinte (1, 2, 2, 4), como tabela de campeonato. Decidido pelo dono em 24 out 2026: a lista de presença
   mostra a nota e a posição de cada um.
 - `playerStats(records: readonly PlayerRoundRecord[]): PlayerStats`: as estatísticas do jogador. `PlayerRoundRecord`
   = uma por rodada encerrada que ele jogou, **da mais antiga para a mais recente**: `{ result, goals, assists,
-  ownGoals, score, mvp, flop, playedAsGoalkeeper, goalsConceded }`. Devolve `games`, `wins`, `draws`, `losses`,
+ownGoals, score, mvp, flop, playedAsGoalkeeper, goalsConceded }`. Devolve `games`, `wins`, `draws`, `losses`,
   `goals`, `assists`, `ownGoals`, `mvps`, `flops`, `ratedGames`, `average` (média das notas, 2 casas; `null` sem nota;
   rodada sem nota conta jogo e não entra na média), `streak` (`{ result, count }`: resultados iguais seguidos no fim da
   lista; `null` sem rodada) e `goalkeeper` (`games`, `conceded`, `cleanSheets`, `concededPerGame` em 2 casas, só das
@@ -786,6 +834,7 @@ notas: 2 medidas + 3 vezes a inicial, ÷ 5). Sem rodada com nota é a inicial; c
 ranking** (todas as rodadas) de propósito: o ranking premia a história; o seletor quer saber como o jogador está agora.
 
 **Regras do ranking** (respostas do dono, 14 nov 2026):
+
 - **Média** = média simples das notas de rodada, 2 casas para ordenar (a tela mostra 1).
 - **Mínimo para classificar:** nota em pelo menos `minRatedGames(rodadas encerradas do grupo)` rodadas; quem tem menos
   aparece depois dos classificados, sem posição ("POUCOS JOGOS").
@@ -802,6 +851,7 @@ ranking** (todas as rodadas) de propósito: o ranking premia a história; o sele
   e sem selo).
 
 **Na API** (`apps/api/src/ranking`; contrato em `packages/shared/src/ranking.ts`):
+
 - `GET /api/groups/:groupId/ranking` (qualquer membro ativo) → `Ranking`: `closedRounds`, `minRatedGames`, `players`
   (só os `rankingEligible`; classificados por posição e apelido; depois os de poucos jogos, por jogos e apelido) e `me` (`{ membershipId, inRanking }`: `inRanking` `false` = quem vê não entra no ranking, e a tela mostra o aviso do
   avulso no lugar do card VOCÊ). Cada jogador com
@@ -822,6 +872,7 @@ ranking** (todas as rodadas) de propósito: o ranking premia a história; o sele
 - Tudo é calculado na leitura, sem tabela de ranking.
 
 **Recordes e selos** (`packages/domain/src/ranking/records.ts`; spec `docs/specs/recordistas.md`, dono 30 nov 2026):
+
 - **Período e quem entra:** geral, todas as rodadas `CLOSED` do grupo, como o ranking.
   `recordEligible({ active, playerType, games }, { casualsInRanking })` = `rankingEligible` **e** pelo menos **1 rodada
   encerrada jogada**; é a função única do critério. Quem não é elegível fica fora e não empurra a posição de ninguém.
@@ -840,7 +891,7 @@ ranking** (todas as rodadas) de propósito: o ranking premia a história; o sele
   (`TOP_GOALKEEPER`); empate: todos os 1º levam. Mais vitórias e Craques não dão selo. Recorde vazio
   não dá selo.
 - **Funções** (puras): `recordEligible(member)`; `records(players: { id, nickname, primaryPosition, stats }[],
-  { minGoalkeeperGames, podium = 3 }) → { category, entries: { id, rank, value }[] }[]` (recebe só os elegíveis;
+{ minGoalkeeperGames, podium = 3 }) → { category, entries: { id, rank, value }[] }[]` (recebe só os elegíveis;
   `value` do Paredão em 2 casas); `recordBadges(records) → Map<id, Badge[]>` (quem não tem selo fica fora do mapa).
 - **Empate na tela** (só apresentação, agrupa por `rank` que vem da API): 2 ou mais na mesma posição viram **um bloco**
   (1º: ouro, o número grande uma vez e os rostos lado a lado com o apelido embaixo; 2º e 3º: uma linha com posição,
@@ -853,7 +904,9 @@ ranking** (todas as rodadas) de propósito: o ranking premia a história; o sele
 presença; contar gol contra como gol.
 
 ### Grupo, convite e entrada: `toSlug` / `validateNickname` / `validateJoinGroup` / `compareNicknames` / `isNicknameTaken` / `validatePlayerPositions` / `validateMemberAdminChange` / `DEFAULT_INITIAL_RATING` 🚧
+
 **O que é:** regras puras de criar grupo e entrar nele (`packages/domain/src/group`).
+
 - `toSlug(nome)`: minúsculo, sem acento, letras/números separados por hífen (`"Pelada do Zé"` → `pelada-do-ze`);
   nome sem letra nem número vira `pelada`. `nextAvailableSlug(base, ocupados)`: a base, ou o menor sufixo livre a
   partir de 2 (`pelada-2`).
@@ -888,6 +941,7 @@ presença; contar gol contra como gol.
 - **Bonequinho:** ver a entrada "Bonequinho: `PlayerAvatar`" abaixo.
 
 **Na API** (`apps/api/src/groups`, contratos em `packages/shared/src/group.ts`):
+
 - `GET /api/me` e as respostas de grupo trazem, em cada grupo, o `role` e o `membershipId` do usuário (para a tela
   achar "você" nos times e nas listas).
 - `POST /api/groups` `{ name, nickname, primaryPosition, avatar? }`: cria o grupo com slug único e código de convite;
@@ -934,6 +988,7 @@ presença; contar gol contra como gol.
   As listas de presença, os times e o jogo (`rounds`, `lineup`, `match`) trazem o `avatar` de cada jogador.
 
 **No app** (`apps/web`, telas `entrar-e-grupo`): `/entrar`, `/comecar`, `/convite/:code` e `/perfil` (aba Perfil, versão mínima).
+
 - Quem está logado e sem grupo é mandado para `/comecar` (criar a pelada ou colar link/código de convite).
 - Convite deslogado: o destino `/convite/:code` fica em `sessionStorage` antes do Google e é retomado na volta.
 - Depois de criar/entrar: sessão invalidada, `setCurrentGroupId` e vai para `/`.
@@ -947,9 +1002,11 @@ se desativar (`SELF_CHANGE`); contar inativo como apelido em uso; mostrar membro
 reaproveitar o código antigo depois de gerar um novo; slug como identificador nas rotas (rotas usam `groupId`).
 
 ### Bonequinho: `PlayerAvatar` 🚧
+
 **O que é:** o rosto pixel do jogador (`packages/domain/src/group/avatar.ts`): cinco escolhas, cada uma de uma lista
 fechada. Dono, 14 nov 2026: "ao escolher o apelido, o jogador monta o bonequinho, com cor da pele e cabelo; é o rosto
 em todo lugar".
+
 - Pele (`AVATAR_SKINS`): `LIGHT`, `FAIR`, `TAN`, `BROWN`, `DARK` (do mais claro ao mais escuro).
 - Cabelo (`AVATAR_HAIRS`): `BALD` (careca), `SHORT`, `CURLY`, `AFRO` (black power), `LONG`, `MOHAWK`. Careca ignora a cor.
 - Cor do cabelo (`AVATAR_HAIR_COLORS`): `BLACK`, `BROWN`, `BLOND`, `RED`, `GRAY`.
@@ -977,13 +1034,95 @@ camada do desenho.
 `beard` e `shirt` têm padrão (`NONE`/`NEUTRAL`): cliente antigo que manda só pele e cabelo segue valendo. O jogador troca o seu pelo `PATCH` do perfil; o admin troca o de
 qualquer um. Seed: bonequinho fixo por índice do membro (`seedAvatarFor`), sem sorteio.
 
-**Não faz:** não tem foto (`photoUrl` sem uso); não tem acessório (fica para a E2); não tem escudo, logo nem nome de time na
+**Não faz:** não tem foto (`photoUrl` sem uso); não tem acessório escolhido pelo jogador (fica para a E2; o gorro de Natal é
+da edição de fim de ano, ver "Edição de Natal"); não tem escudo, logo nem nome de time na
 camiseta; não guarda o bonequinho no `User`; não desenha nada (o desenho do rosto e do corpo é do front).
 
 **Evite:** tratar `avatar` como opcional na resposta; sortear bonequinho no servidor; cor de cabelo obrigatória para
 careca na tela; hex de pele ou cabelo solto na tela (são tokens).
 
+### Edição de Natal: `isChristmasSeason` ✅
+
+**O que é:** a edição de fim de ano do app, só visual (`apps/web/src/lib/natal.ts`, fatia `natal`). Dono, 16 dez 2026:
+data fixa, sem interruptor, "só de colocar o gorrinho já dá um ar de edição especial".
+
+**Faz:** `isChristmasSeason(agora, { end })` é verdadeiro até `CHRISTMAS_END` = 6 jan 2027, 23h59m59s de Brasília
+(`2027-01-07T02:59:59.999Z`), sem data de início, pelo relógio do aparelho, lido uma vez ao abrir (`useChristmas`). No
+período: fundo Noite com holofote vermelho para todos (sem regravar a escolha Gramado/Noite), pelúcia e pisca-pisca no
+topo do app logado, neve caindo atrás do conteúdo, neve assentada num grande momento por tela, chão atrás da barra de
+abas, mini gorro na aba ativa, selo "FELIZ NATAL!" e árvore no Feed; **gorro de Papai Noel** como camada do desenho
+(`applyHat`) em todo bonequinho (rosto, corpo 8×12, corpo 16×24, imagem de compartilhar) e nos ícones pixel 12×12
+(reações, selos de recorde); a "Figurinha de Natal 2026"
+(imagem 1080×1350 com os números do perfil, no Perfil e na página do jogador); cena de rodapé com pinheiros e boneco
+de neve no fim do Feed, Ranking e Histórico, e trenó na faixa do topo. Fora do período,
+tudo como antes.
+
+**Resultado de Natal (por partida):** tudo o que é do **resultado de uma rodada** só vale se a **partida** da rodada
+(`scheduledAt`, a data que o front já recebe no resultado e no aviso do Feed; não a do fechamento da votação) é a partir
+de `CHRISTMAS_RESULTS_START` = 17 dez 2026, 00h00 de Brasília (`2026-12-17T03:00:00.000Z`) **e** o relógio ainda está no
+período: `isChristmasResult(partida, agora, { start, end })` (hook `useChristmasResult(scheduledAt)`; as telas de resultado
+põem o valor no `ChristmasResultProvider`, e quem não tem o provedor é "de hoje"). Vale para: o **presente de Natal** no
+lugar do pacote do Craque, com "ABRIR PRESENTE" (e o ícone do aviso), "Abrir o presente da rodada N", "Abrir o presente de
+novo", "Preparando o presente", "Cartas do presente" e "Presente da rodada N"; o Craque com o selo "BOM MENINO" e o Perna
+de Pau como "ESTRAGA-NATAL" (vilão original: o bonequinho vira um duende rabugento verde, com o cabelo do jogador, gorro
+murcho e remendado e uma nuvem de chuva; só no resultado e na abertura); as frases de Natal
+(`CRAQUE_XMAS_PHRASES`, `FLOP_XMAS_PHRASES`, escolha estável por rodada e jogador) e o selo na imagem de compartilhar do
+Craque. Resultado de partida anterior fica exatamente como antes (pacote, textos, Perna de Pau e frases de sempre). O
+resto do tema (fundo, gorro nos bonequinhos, cenário, figurinha do Perfil, janela de novidades) segue global pelo relógio.
+
+**Não faz:** não é regra de negócio nem vai à API; não tem interruptor de admin nem de jogador; não muda deck,
+cartas nem dados; o Perna de Pau continua sem imagem de compartilhar; não anima com reduzir movimento; não põe gorro no editor do bonequinho (lá se escolhe
+o cabelo) nem na figurinha de texto "OSS!"; não põe a faixa do topo na tela do jogo ao vivo.
+
+**Evite:** vermelho de Natal em controle (é só decoração; o vermelho de perigo continua sendo o de Ausência e
+remover); depender do dia nos testes (o `test-setup.ts` desliga o Natal por padrão).
+
+### Janela de novidades: `ANNOUNCEMENTS` / `pickAnnouncement` ✅
+
+**O que é:** a janela que conta uma novidade da release na primeira abertura do app logado (`apps/web/src/features/news/`,
+só front, sem API). Dono, 16 dez 2026: reaproveitável, o primeiro aviso é o recado do Papai Noel (`natal-2026`).
+Um aviso é um dado em `announcements.ts`: `{ id, title, body, art, cta, until? }` (`art` é o desenho pixel, hoje
+só `'santa'`, com dois quadros que se alternam em degraus no aceno, parados no primeiro com reduzir movimento, e `until` é a data final opcional).
+
+**Como criar o próximo aviso:** acrescente um objeto **no fim** de `ANNOUNCEMENTS` com um `id` novo (nunca reaproveite
+um `id`: o "já vi" é por `id`), título e texto em português, `cta` (a tecla amarela, a única da janela) e, se quiser,
+`until`. Desenho novo: um mapa de letras no estilo de `santa-art.ts` e uma entrada em `ART` de `news-window.tsx`. Vale o
+mais novo (o último da lista).
+
+**Regra (`pickAnnouncement`):** só entram os não vistos e com `until` não vencido; com mais de um, só o último aparece e
+todos os não vistos ficam como vistos. O "já vi" vive no `localStorage` do aparelho, chave `fut-stats:novidades-vistas`
+(lista de `id`s em JSON; apague a chave, ou o `id` dela, para a janela voltar). Sem storage, aparece uma vez na sessão.
+
+**Quando aparece:** na primeira tela livre depois de abrir o app logado: espera enquanto houver gaveta (`Sheet`) ou a
+abertura do pacote/presente (a tela do resultado, pela rota) e não abre na tela do jogo ao vivo. Fecha no botão, no X e no Esc e não
+volta. É `role="dialog"` modal com o título ligado, foco que entra e volta, desenho `aria-hidden`, sem animar com reduzir
+movimento; a janela e o desenho carregam fora do JS inicial.
+
+**Não faz:** não segmenta por grupo ou pessoa, não vem da API e não conta quem viu (só o aparelho sabe).
+
+### Aviso geral da release: `announcePushInputSchema` / `POST /api/internal/announce` ✅
+
+**O que é:** um push curto, **só à mão**, para todos os aparelhos com avisos ligados (`PushSubscription`), convidando a
+abrir o app quando a release entra (dono, 16 dez 2026; fatia `natal`; spec em `docs/specs/natal.md`, item 6). A rota fica
+no módulo `internal` (mesmo `TickSecretGuard` e mesmo `TICK_SECRET`; sem o segredo no ambiente a rota nem existe: 404).
+Corpo `{ title (1 a 60), body (1 a 160), url? }`, validado por `announcePushInputSchema` (`packages/shared/src/push.ts`):
+`url` é um caminho do app que começa com `/` (nunca `//`), padrão `/`; título e texto são aparados. O envio é do
+`PushService.announce`, pelo mesmo `PushSender` e o mesmo `sendToSubscriptions` dos avisos da pelada: o payload tem
+`type: 'ANNOUNCEMENT'` e `tag: 'ANNOUNCEMENT'` (um aviso novo troca o antigo na bandeja); assinatura morta (403, 404 ou
+410) é apagada; erro de um aparelho não impede os outros e é registrado como nos outros envios (log `push-announce-failed`
+e Sentry com `source: push-announce`, sem o endereço do aparelho). Responde `{ sent, failed, removed }`
+(`announcePushResultSchema`). Sem VAPID (push desligado) responde 503 `PUSH_DISABLED`: um aviso que não saiu não pode
+parecer enviado. Sem migration.
+
+**Como dispara:** `.github/workflows/aviso-release.yml` ("Aviso da release"), só `workflow_dispatch`, com `titulo`, `texto` e
+`confirmar` (tem que ser `ENVIAR`). Roteiro: `docs/deploy.md`, R7d (depois da release no ar, uma vez).
+
+**Não faz:** não é automático (nada o chama em push, deploy, agenda ou CI); não tem tela de admin; não escolhe destinatário
+(vai a todos os aparelhos, de qualquer grupo); não registra quem foi avisado; e o aviso dura só o que o serviço de push
+guarda (12 h).
+
 ### Feed: avisos e resenhas: `feedAlerts` / `validatePostInput` / `validateCommentText` ✅
+
 **O que é:** a tela inicial do app (`packages/domain/src/feed`): em cima, os **avisos** do que está acontecendo (um
 grande por vez, os outros em linha); embaixo, as **resenhas** que os admins escrevem, com reações e comentários de
 todo mundo. Decidido pelo dono (22 out 2026: um aviso grande por vez, ordem resultado > votação > presença; 14 nov
@@ -1035,6 +1174,7 @@ do resultado; moderação além do admin apagar (grupo de confiança); tempo rea
 front decidir quem pode editar ou apagar (`canManage` e `canDelete` vêm da API); contar caractere por `length`.
 
 ### Sinal de eventos da rodada e canal ao vivo: `RoundEvent` / `RoundStreamEvent` / `LIVE_ROUND_STATUSES` 🚧
+
 **O que é:** um sinal técnico, sem regra de negócio nova. O `RoundEventsService` (`apps/api/src/events`) avisa, em
 memória, que uma escrita da rodada acabou de ser gravada: `{ groupId, roundId, type, scopes, actorMembershipId }`,
 com `type` entre `ROUND_CREATED`, `ROUND_UPDATED`, `ROUND_DELETED`, `TEAMS_PUBLISHED`, `TEAMS_UNPUBLISHED`, `MATCH_STARTED`, `SCORE_SET`,
@@ -1055,16 +1195,17 @@ mesmo placar repetido nem outra rodada; não funciona com mais de uma instância
 ao vivo direto dos services (eles só sinalizam).
 
 ### Avisos (push): `notificationRecipients` / `notificationContent` ✅
+
 **O que é:** o app avisa pelo celular, com o app fechado (Web Push), quando acontece algo da pelada. São 4 avisos
 (`NOTIFICATION_TYPES`, em `packages/domain/src/notifications`), todos por evento, nenhum agendado (resposta do dono à
 P7, 14 nov 2026; lembrete com hora marcada pede um agendador e a API gratuita dorme):
 
-| Tipo | Quando | Quem recebe | Abre |
-|---|---|---|---|
-| `ROUND_CREATED` | o admin cria a rodada | todos os ativos do grupo | detalhe da rodada |
-| `TEAMS_PUBLISHED` | o admin publica os times (despublicar não avisa; publicar de novo avisa de novo) | os escalados (titulares e reservas) que seguem ativos | aba Times |
-| `VOTING_OPENED` | o admin abre a votação | quem jogou a rodada e segue ativo | votar |
-| `RESULT_OUT` | a votação fecha (admin, último voto ou prazo, uma vez só por fechamento) | todos os ativos do grupo | resultado |
+| Tipo              | Quando                                                                           | Quem recebe                                           | Abre              |
+| ----------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------- | ----------------- |
+| `ROUND_CREATED`   | o admin cria a rodada                                                            | todos os ativos do grupo                              | detalhe da rodada |
+| `TEAMS_PUBLISHED` | o admin publica os times (despublicar não avisa; publicar de novo avisa de novo) | os escalados (titulares e reservas) que seguem ativos | aba Times         |
+| `VOTING_OPENED`   | o admin abre a votação                                                           | quem jogou a rodada e segue ativo                     | votar             |
+| `RESULT_OUT`      | a votação fecha (admin, último voto ou prazo, uma vez só por fechamento)         | todos os ativos do grupo                              | resultado         |
 
 **Quem recebe:** `notificationRecipients(type, { activeMemberIds, lineupIds?, actorId })` devolve membershipIds, sem
 repetir, só de membro **ativo**, e **sem o ator** (quem causou a ação não recebe o próprio aviso; `actorId` `null` =
@@ -1131,7 +1272,7 @@ erro de verdade: o 500 não tratado e qualquer resposta com status >= 500 (o `Al
 padrão `NODE_ENV`); nunca email, nome, cookie, cabeçalho, corpo, query nem IP (`dataCollection` fechado e `beforeSend`, que
 deixa só o id do usuário). Sem rastreamento de desempenho; `release` = `RENDER_GIT_COMMIT`. Erro de trabalho de fundo, que o
 filtro HTTP não vê, vai por `reportBackgroundError` com a tag `source` (`voting-close`, `voting-closer`, `push-send`,
-`push-test`, `round-event-emit`, `round-event-listener`, `live-write`) e, quando há, `groupId`/`roundId`; o do push vai sem
+`push-test`, `push-announce`, `round-event-emit`, `round-event-listener`, `live-write`) e, quando há, `groupId`/`roundId`; o do push vai sem
 o endereço do aparelho. A API **não** manda nada ao subir (no Render gratuito cada tick é uma partida a frio e gastaria a
 cota): a conferência é o `sentry-check`. No web, o Sentry entra por `import()` depois da primeira tela, só com `VITE_SENTRY_DSN`.
 
@@ -1189,6 +1330,7 @@ sem regras próprias nem rotas. Rodada, Scout, Voto e Resultado já têm regras 
 scouts" e "Votação, fechamento e resultado" acima).
 
 ### Grupo e participação (`Group` / `Membership`)
+
 **O que é:** grupo = uma pelada. Membership = um usuário num grupo, com papel (`ADMIN` ou `PLAYER`) e os dados de
 jogador daquele grupo: apelido, bonequinho (`PlayerAvatar`), posição principal e secundárias, nota inicial (dada pelo
 admin), se é goleiro contratado (`isHiredGoalkeeper`) e se está ativo (`photoUrl` existe e não é usado). **Apelido com até 10 letras** (`validateNickname`). Criar grupo e
@@ -1196,15 +1338,17 @@ entrar pelo convite: ver "Grupo, convite e entrada". Um usuário pode estar em v
 **Admin também é jogador:** tem posição e nota como todo mundo, mais as permissões de admin.
 **Acesso ao grupo na API** ✅ (`apps/api/src/auth`): rota com `:groupId` usa `@GroupMember()` (qualquer membro)
 ou `@GroupRole('ADMIN')`. Só passa quem tem Membership **ativa** naquele grupo.
+
 - Não membro, membro **inativo** ou grupo inexistente → **404** (não revela que o grupo existe).
 - Membro ativo sem o papel pedido → **403**.
 - `ADMIN` passa nas rotas de membro (admin também é jogador). `@CurrentMembership()` entrega `{ id, groupId, role }`.
-**Evite:** confiar em `groupId` do cliente sem um desses decorators; responder 403 para quem não é membro
-(entrega que o grupo existe); conferir o papel em outro grupo do usuário.
-**Evite:** qualquer dado de domínio sem `groupId`; checar papel pelo usuário em vez da membership daquele grupo;
-usar `isHiredGoalkeeper` como posição (quem joga no gol é quem tem `GOALKEEPER`); apagar membership (desative).
+  **Evite:** confiar em `groupId` do cliente sem um desses decorators; responder 403 para quem não é membro
+  (entrega que o grupo existe); conferir o papel em outro grupo do usuário.
+  **Evite:** qualquer dado de domínio sem `groupId`; checar papel pelo usuário em vez da membership daquele grupo;
+  usar `isHiredGoalkeeper` como posição (quem joga no gol é quem tem `GOALKEEPER`); apagar membership (desative).
 
 ### Presença e escalação (`Attendance` / `TeamPlayer`)
+
 **O que é:** `Attendance` = resposta de presença de um membro na rodada (`confirmed`); sem linha = não respondeu.
 `TeamPlayer` = jogador escalado num time da rodada, com a posição e `isReserve`. Quem está no `TeamPlayer` (titular
 ou reserva) **jogou**: é a lista de `playedIds` das notas. Para publicar os times e começar o jogo, **confirmou =

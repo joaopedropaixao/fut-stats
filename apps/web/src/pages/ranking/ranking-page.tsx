@@ -15,6 +15,7 @@ import {
   type FieldPosition,
   type RankingTab,
 } from '../../features/ranking/ranking-text';
+import { ChristmasFooter } from '../../components/ui/christmas-lazy';
 import { Segmented } from '../../components/ui/segmented';
 import { YouCard } from '../../features/ranking/you-card';
 
@@ -110,6 +111,8 @@ function Ranking({ groupId }: { groupId: string }) {
           )}
         </>
       )}
+      {/* Edição de Natal: a cena de rodapé, sempre depois do último conteúdo */}
+      <ChristmasFooter />
     </>
   );
 }

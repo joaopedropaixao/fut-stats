@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildDeck, hasPack } from './deck';
 import { player, result } from './fixtures';
-import { FLOP_PHRASES } from './impact-phrase';
+import { CRAQUE_XMAS_PHRASES, FLOP_PHRASES, FLOP_XMAS_PHRASES } from './impact-phrase';
 
 const ronaldinho = player('a', 'Ronaldinho', 9.1, 1);
 const zague = player('b', 'Zagueirão', 4.2, 9);
@@ -102,5 +102,30 @@ describe('cartas do pacote', () => {
       'silver',
       'gold',
     ]);
+  });
+});
+
+describe('cartas do pacote no Natal (C23, C24, C26)', () => {
+  const craque = { ...ronaldinho, goals: 3 };
+  const base = result({ mvps: [craque], flops: [zague], players: [craque, eu, zague] });
+
+  it('no período, o Craque e o Perna de Pau levam as frases de Natal; a sua carta segue sem frase', () => {
+    const deck = buildDeck(base, { christmas: true });
+    expect(CRAQUE_XMAS_PHRASES).toContain(deck[0]!.phrase);
+    expect(FLOP_XMAS_PHRASES).toContain(deck[1]!.phrase);
+    expect(deck[2]!.phrase).toBeNull();
+    // a mesma frase em todo aparelho, a cada vez que abre
+    expect(buildDeck(base, { christmas: true })[0]!.phrase).toBe(deck[0]!.phrase);
+    // o deck (quem, a ordem, a faixa) não muda
+    expect(deck.map((c) => [c.kind, c.player.nickname, c.tier])).toEqual(
+      buildDeck(base).map((c) => [c.kind, c.player.nickname, c.tier]),
+    );
+  });
+
+  it('depois do período (ou sem o parâmetro), as frases de hoje', () => {
+    for (const deck of [buildDeck(base), buildDeck(base, { christmas: false })]) {
+      expect(deck[0]!.phrase).toBe('Hat-trick e ainda levou a vitória');
+      expect(FLOP_PHRASES).toContain(deck[1]!.phrase);
+    }
   });
 });

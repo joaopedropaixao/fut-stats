@@ -11,6 +11,6 @@ import { WebPushSender } from './web-push-sender';
   imports: [RoundEventsModule],
   controllers: [PushController],
   providers: [PushService, NotificationsService, { provide: PushSender, useClass: WebPushSender }],
-  exports: [NotificationsService],
+  exports: [NotificationsService, PushService],
 })
 export class PushModule {}

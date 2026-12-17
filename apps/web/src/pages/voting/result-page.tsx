@@ -16,10 +16,13 @@ import { RouteButton } from '../../features/rounds/route-button';
 import { Button } from '../../components/ui/button';
 import { buildDeck, type PackCard } from '../../features/pack/deck';
 import { CraqueMoves, CraqueNumbers, PhraseBanner } from '../../features/pack/craque-extras';
-import { flopPhrase } from '../../features/pack/impact-phrase';
+import { flopPhrase, flopXmasPhrase } from '../../features/pack/impact-phrase';
 import { useMatch } from '../../features/match/queries';
 import { ShareButton } from '../../features/pack/share-button';
 import { ApiError } from '../../lib/api';
+import { useChristmasResult } from '../../lib/natal-result';
+import { ChristmasResultProvider } from '../../lib/natal-result-provider';
+import { openAgainLabel, preparingLabel } from '../../features/pack/pack-text';
 import { CRAQUE_ROW, craqueColumn } from '../../features/voting/craque-stage-layout';
 import { CraqueCard } from '../../features/voting/craque-card';
 import { FlopCard } from '../../features/voting/flop-card';
@@ -177,10 +180,23 @@ function CraqueStage({ result, cards }: { result: RoundResult; cards: PackCard[]
   );
 }
 
+/**
+ * O resultado carregado. O Natal do resultado (presente, selos, duende, frases) só vale se a partida da rodada
+ * (`result.scheduledAt`) é a partir de 17 dez 2026 e o relógio está no período; partida anterior fica como sempre foi.
+ */
 function Loaded({ result }: { result: RoundResult }) {
+  const gift = useChristmasResult(result.scheduledAt);
+  return (
+    <ChristmasResultProvider value={gift}>
+      <LoadedView result={result} gift={gift} />
+    </ChristmasResultProvider>
+  );
+}
+
+function LoadedView({ result, gift }: { result: RoundResult; gift: boolean }) {
   const { roundId } = result;
   const myId = result.me.membershipId;
-  const deck = buildDeck(result);
+  const deck = buildDeck(result, { christmas: gift });
   const hasPack = deck.length > 0;
   // O pacote abre na primeira vez (por rodada e por jogador); depois o resultado abre direto
   const [view, setView] = useState<'pack' | 'page'>(() =>
@@ -220,7 +236,7 @@ function Loaded({ result }: { result: RoundResult }) {
   if (view === 'pack') {
     return (
       <div className="flex flex-col gap-6 pb-4">
-        <Suspense fallback={<SkeletonList rows={4} label="Preparando o pacote" />}>
+        <Suspense fallback={<SkeletonList rows={4} label={preparingLabel(gift)} />}>
           <PackOpening
             result={result}
             onFinish={markOpened}
@@ -238,7 +254,7 @@ function Loaded({ result }: { result: RoundResult }) {
     <div className="flex flex-col gap-6 pb-4">
       {hasPack && (
         <Button
-          label="Abrir o pacote de novo"
+          label={openAgainLabel(gift)}
           icon="pack"
           variant="outline"
           size={48}
@@ -270,7 +286,7 @@ function Loaded({ result }: { result: RoundResult }) {
                 <FlopCard
                   key={player.membershipId}
                   player={player}
-                  phrase={flopPhrase(result.roundId, player.membershipId)}
+                  phrase={(gift ? flopXmasPhrase : flopPhrase)(result.roundId, player.membershipId)}
                   delay={200 + i * 160}
                 />
               ))}

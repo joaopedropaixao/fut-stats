@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  announcePushInputSchema,
   NOTIFICATION_TYPES,
   notificationContent,
   pushPayloadSchema,
@@ -164,5 +165,34 @@ describe('isPushServiceEndpoint', () => {
         keys: { p256dh: 'abc', auth: 'def' },
       }).success,
     ).toBe(false);
+  });
+});
+
+describe('announcePushInputSchema', () => {
+  it('url é opcional (padrão "/"), título e texto são aparados e têm limite', () => {
+    expect(announcePushInputSchema.parse({ title: ' Oi ', body: 'Texto' })).toEqual({
+      title: 'Oi',
+      body: 'Texto',
+      url: '/',
+    });
+    expect(
+      announcePushInputSchema.parse({ title: 'a'.repeat(60), body: 'b'.repeat(160) }),
+    ).toMatchObject({
+      url: '/',
+    });
+    for (const bad of [
+      { title: '', body: 'x' },
+      { title: '   ', body: 'x' },
+      { title: 'a'.repeat(61), body: 'x' },
+      { title: 'x', body: '' },
+      { title: 'x', body: 'b'.repeat(161) },
+      { title: 'x', body: 'y', url: 'rodadas' },
+      { title: 'x', body: 'y', url: '//evil.com' },
+      { title: 'x', body: 'y', url: 'https://evil.com' },
+    ])
+      expect(announcePushInputSchema.safeParse(bad).success, JSON.stringify(bad)).toBe(false);
+    expect(announcePushInputSchema.parse({ title: 'x', body: 'y', url: '/rodadas?a=1' }).url).toBe(
+      '/rodadas?a=1',
+    );
   });
 });

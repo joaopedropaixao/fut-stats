@@ -154,6 +154,15 @@
   --color-border-strong-night: #667069;
   --color-floodlight-night: rgb(236 244 214 / 16%);
   --color-shadow-night: #2a332d;
+
+  /* Edição de Natal (natal.ts): só decoração, nunca controle. O vermelho de perigo e o amarelo da tecla não mudam. */
+  --color-xmas-red: #d2001f;
+  --color-xmas-red-shadow: #8f0016;
+  --color-snow: #ffffff;
+  --color-snow-shadow: #a9b8cc; /* neve na sombra: azul-acinzentada */
+  --color-ice: #dbe7f5; /* pingente de gelo */
+  --color-fur-shadow: #d9d2c3; /* ponta da pelúcia, sombra creme */
+  --color-floodlight-xmas: rgb(210 0 31 / 44%); /* o holofote vermelho do fundo no período */
 }
 
 /* Reduzir movimento: o resto troca sem animar (os grandes momentos vão direto ao quadro final) */

@@ -5,6 +5,7 @@ import {
   type Member,
 } from '@fut-stats/shared';
 import { Badge } from '../../components/ui/badge';
+import { SnowCapHost } from '../../components/ui/christmas-lazy';
 import { PixelBodyLarge } from '../../components/ui/pixel-body-large';
 import { PixelText } from '../../components/ui/pixel-text';
 import { Turf } from '../../components/ui/turf';
@@ -69,51 +70,53 @@ export function PlayerCard({
   const ink = tier ? 'text-(--card-ink)' : undefined;
   const ink2 = tier ? 'text-(--card-ink-2)' : 'text-text-muted';
   return (
-    <section
-      aria-label={`Figurinha de ${nickname}`}
-      className="moment-frame animate-moment-in flex flex-col bg-surface-raised"
-    >
-      <Turf className="flex h-52 items-end justify-center pb-6">
-        <span
-          style={{ animationDelay: '320ms' }}
-          className="animate-block-hop relative inline-flex"
-        >
-          <PixelBodyLarge team={null} avatar={avatar} scale={4} />
-        </span>
-        {(mine || isAdmin) && (
-          <span className="absolute top-3 right-3 left-3 flex flex-wrap items-start justify-between gap-2">
-            {mine ? <YouTag /> : <span />}
-            {isAdmin && <Badge label="Admin" variant="neutral" className="bg-surface-raised" />}
+    <SnowCapHost>
+      <section
+        aria-label={`Figurinha de ${nickname}`}
+        className="moment-frame animate-moment-in flex flex-col bg-surface-raised"
+      >
+        <Turf className="flex h-52 items-end justify-center pb-6">
+          <span
+            style={{ animationDelay: '320ms' }}
+            className="animate-block-hop relative inline-flex"
+          >
+            <PixelBodyLarge team={null} avatar={avatar} scale={4} />
           </span>
-        )}
-      </Turf>
-      <div data-tier={tier} className={cn('flex flex-col gap-2 p-4', tier && 'card-frame')}>
-        <PixelText as={heading} size={24} wrap className={cn(ink, 'outline-none')}>
-          {nickname}
-        </PixelText>
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <PixelText className={ink2}>{POSITION_LABELS[position]}</PixelText>
-          {tier && <PixelText className={ink2}>{TIER_LABELS[tier]}</PixelText>}
+          {(mine || isAdmin) && (
+            <span className="absolute top-3 right-3 left-3 flex flex-wrap items-start justify-between gap-2">
+              {mine ? <YouTag /> : <span />}
+              {isAdmin && <Badge label="Admin" variant="neutral" className="bg-surface-raised" />}
+            </span>
+          )}
+        </Turf>
+        <div data-tier={tier} className={cn('flex flex-col gap-2 p-4', tier && 'card-frame')}>
+          <PixelText as={heading} size={24} wrap className={cn(ink, 'outline-none')}>
+            {nickname}
+          </PixelText>
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <PixelText className={ink2}>{POSITION_LABELS[position]}</PixelText>
+            {tier && <PixelText className={ink2}>{TIER_LABELS[tier]}</PixelText>}
+          </div>
+          <RankBadges
+            badges={badges}
+            variant="chip"
+            className={tier ? '[--chip-ink:var(--card-ink)]' : undefined}
+          />
+          {secondaryPositions.length > 0 && (
+            <p
+              className={cn('text-sm', ink2)}
+            >{`Também joga de ${listPositions(secondaryPositions)}`}</p>
+          )}
         </div>
-        <RankBadges
-          badges={badges}
-          variant="chip"
-          className={tier ? '[--chip-ink:var(--card-ink)]' : undefined}
-        />
-        {secondaryPositions.length > 0 && (
-          <p
-            className={cn('text-sm', ink2)}
-          >{`Também joga de ${listPositions(secondaryPositions)}`}</p>
+        {ranking && (
+          <RankingStrip
+            rank={ranking.rank}
+            average={ranking.average}
+            outOfRanking={ranking.inRanking === false}
+          />
         )}
-      </div>
-      {ranking && (
-        <RankingStrip
-          rank={ranking.rank}
-          average={ranking.average}
-          outOfRanking={ranking.inRanking === false}
-        />
-      )}
-    </section>
+      </section>
+    </SnowCapHost>
   );
 }
 
