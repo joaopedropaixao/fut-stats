@@ -1,0 +1,36 @@
+/* Medidor "Votos de Craque": as casas acesas sobem uma a uma, em degraus (60 ms entre elas). */
+@keyframes votes-cell-on {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* Mais de 20 votos: barra única que enche em degraus. */
+@keyframes votes-bar-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.votes-cell-on {
+  animation: votes-cell-on 360ms steps(3, end) var(--votes-delay, 0ms) both;
+}
+
+.votes-bar-fill {
+  transform-origin: left center;
+  animation: votes-bar-fill 600ms steps(10, end) 500ms both;
+}
+
+/* Reduzir movimento: tudo aceso, sem animar (sem atraso também). */
+@media (prefers-reduced-motion: reduce) {
+  .votes-cell-on,
+  .votes-bar-fill {
+    animation: none;
+  }
+}
