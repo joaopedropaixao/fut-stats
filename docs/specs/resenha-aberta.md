@@ -77,13 +77,18 @@ logado como o jogador Dedé; não é código do app). Nada novo de layout: o jog
 | `p2-menu-propria-390.png` | "⋯" na própria resenha: Editar, Compartilhar no WhatsApp, Apagar (como o admin hoje) |
 | `p3-menu-outra-390.png` | "⋯" na resenha de outro: só Compartilhar no WhatsApp |
 | `p4-limite-390.png` | Depois de 2 no dia: a tecla "Nova resenha" fica apagada (sem toque) e embaixo um quadro: "Você já publicou 2 resenhas hoje. Amanhã tem mais." |
-| `p5-form-jogador-390.png` / `-320.png` | "Nova resenha" do jogador: o mesmo formulário, com uma linha acima de "Publicar": "Você ainda pode publicar 1 resenha hoje." (não aparece para o admin) |
+| `p5-form-jogador-390.png` / `-320.png` | "Nova resenha" do jogador: o mesmo formulário do admin, sem linha de vagas (a linha "Você ainda pode publicar N resenha(s) hoje." do protótipo foi removida no ajuste `aviso-limite-resenha`) |
 | `p6-erro-limite-390.png` | Se o limite estourar ao publicar (outra aba, virada de dia): o aviso de erro de hoje com "Você já publicou 2 resenhas hoje. Amanhã tem mais." e o texto fica no formulário |
 
 - Vazio do Feed (nenhuma resenha): para todos, "Conte como foi a última pelada." com a tecla "Nova resenha" (hoje o
   jogador lê "Quando um admin escrever...").
-- Feed sem limite (admin) ou com vaga: nada de contador na tela; a linha "Você ainda pode publicar N resenha(s) hoje."
-  só no formulário do jogador.
+- Feed e formulário sem limite (admin) ou com vaga: nada de contador de vagas na tela. O limite só aparece no quadro
+  (0 vagas) e no aviso de erro do 409.
+- Ajuste `aviso-limite-resenha` (17 dez 2026, sugestão do QA; decisão do dono): a linha "Você ainda pode publicar N
+  resenha(s) hoje." foi **removida** do formulário (jogador e admin iguais). Motivo: depois do 409 ela dizia "ainda
+  pode publicar 1" junto de "Você já publicou 2 resenhas hoje.", e em 390x844 ela empurrava o "Publicar" 44 px para
+  baixo, para onde o aviso de erro cai e o cobre. O quadro do limite (0 vagas) e o aviso do 409 já informam. A API
+  continua devolvendo `postsLeftToday`: o front só usa para abrir o quadro com 0 vagas.
 - Rota `/resenhas/nova` abre para todos; com 0 vagas, abre com o quadro do limite no lugar do formulário e a tecla
   "Voltar". `/resenhas/:id/editar` abre só para quem pode editar (`canManage`); senão volta ao Feed.
 - Cara de jogo: os cards e o quadro do limite com contorno de 3 px e sombra dura; 320 a 430 px sem sobreposição.
@@ -115,7 +120,7 @@ logado como o jogador Dedé; não é código do app). Nada novo de layout: o jog
 | C21 | jogador no Feed | abre | "Nova resenha" no cabeçalho; "⋯" em todo card; na própria: Editar, Compartilhar, Apagar; na de outro: só Compartilhar | Playwright |
 | C22 | jogador | escreve e publica | volta ao Feed com a resenha dele no topo, sem selo ADMIN | Playwright |
 | C23 | jogador | edita e apaga a própria | "editada" no card; apagada some com confirmação (como o admin hoje) | Playwright |
-| C24 | jogador com 1 publicada | abre "Nova resenha" | linha "Você ainda pode publicar 1 resenha hoje." acima de "Publicar"; admin não vê a linha | Playwright |
+| C24 | jogador com 1 publicada | abre "Nova resenha" | formulário sem linha de vagas, igual ao do admin; "Publicar" logo depois do contador do texto | Playwright |
 | C25 | jogador com 2 publicadas | abre o Feed e `/resenhas/nova` | tecla apagada + quadro do limite; a rota mostra o quadro e "Voltar" | Playwright |
 | C26 | o 409 ao publicar | publica | aviso de erro com a mensagem do limite; o texto fica no formulário | Playwright |
 | C27 | jogador | abre `/resenhas/<de outro>/editar` | volta ao Feed | Playwright |
@@ -184,7 +189,7 @@ existe) para o limite. Models lidos: `Post`, `AuditLog`, `Membership`, `PushSubs
 ### Tela
 - `pages/feed/feed-page.tsx`: "Nova resenha" e o texto do vazio para todos; quadro do limite com `postsLeftToday === 0`.
 - `features/feed/post-card.tsx`: "⋯" em todo card; "Editar"/"Apagar" só com `canManage`.
-- `pages/feed/post-form-page.tsx`: sem o `Navigate` de admin no novo; linha de vagas para o jogador; quadro do limite
+- `pages/feed/post-form-page.tsx`: sem o `Navigate` de admin no novo; sem linha de vagas; quadro do limite
   com 0 vagas; editar só com `canManage` da resenha (`GET /posts/:id`).
 - Erro 409 no aviso de erro de hoje, com a mensagem da API.
 
@@ -229,4 +234,20 @@ a 1ª rodada do QA teve falhas de banco de teste usado ao mesmo tempo por outro 
 | C30 | Playwright | ✅ | admin como hoje |
 
 Console sem erros do app (só os 403/404/409 provocados de propósito). Sugestão do QA, para o dono: depois do 409 o
-formulário ainda mostra "Você ainda pode publicar 1 resenha hoje." junto do erro (igual ao p6 aprovado).
+formulário ainda mostra "Você ainda pode publicar 1 resenha hoje." junto do erro (igual ao p6 aprovado). Resolvida no
+ajuste `aviso-limite-resenha`: a linha foi removida do formulário.
+
+### QA do ajuste `aviso-limite-resenha` (17 dez 2026, volta 1: aprovado)
+
+| Cenário | Resultado | Evidência |
+|---|---|---|
+| C24 (2 e 1 vaga) | ✅ | formulário sem linha de vagas; Publicar logo depois do contador, no mesmo lugar do admin |
+| C25 (0 vagas) | ✅ | tecla apagada + quadro no Feed; rota com quadro e "Voltar" |
+| C26 (409 real) | ✅ | aviso com a mensagem do limite, texto mantido, sem linha, Publicar à mostra |
+| Erro de rede 390x844 | ✅ | aviso não cobre o Publicar (antes cobria, com a linha) |
+| C29 (320/375/390/430/1280) | ✅ | sem rolagem horizontal, corte ou alvo < 44 px |
+| C30 (admin) | ✅ | igual a antes |
+| Teste | ✅ | `apps/web/src/pages/feed/post-form-page.test.tsx` |
+
+Fora do escopo, para o dono: em telas baixas (375x667, 320x568) o aviso de erro global ainda cobre o Publicar (já
+existia, também no admin); vira ajuste do componente de aviso se o dono quiser.
