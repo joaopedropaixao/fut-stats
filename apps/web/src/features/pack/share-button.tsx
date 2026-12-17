@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Button } from '../../components/ui/button';
+import { useIsChristmasResult } from '../../lib/natal-result';
 import type { PackCard } from './deck';
 import { shareFileName, shareText } from './pack-text';
 import { shareCard } from './share';
@@ -19,6 +20,8 @@ type ShareButtonProps = {
 export function ShareButton({ card, roundNumber, block, className }: ShareButtonProps) {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  // O selo de Natal na imagem do Craque só vale no resultado de partida de Natal
+  const christmas = useIsChristmasResult();
   const label = card.kind === 'mine' ? 'Compartilhar minha carta' : 'Compartilhar';
 
   const share = async () => {
@@ -29,7 +32,7 @@ export function ShareButton({ card, roundNumber, block, className }: ShareButton
         shareText(card, roundNumber),
         async () => {
           const { renderCardPng } = await import('./share-card');
-          const blob = await renderCardPng(card, roundNumber);
+          const blob = await renderCardPng(card, roundNumber, christmas);
           return new File([blob], shareFileName(card, roundNumber), { type: 'image/png' });
         },
         { nav: navigator, open: (url) => void window.open(url, '_blank', 'noopener') },

@@ -1,4 +1,5 @@
 import { type DynamicModule, Module } from '@nestjs/common';
+import { PushModule } from '../push/push.module';
 import { VotingModule } from '../voting/voting.module';
 import { InternalController } from './internal.controller';
 import { TICK_SECRET, TickSecretGuard } from './tick-secret.guard';
@@ -13,7 +14,7 @@ export class InternalModule {
     if (!tickSecret) return { module: InternalModule, imports: [], controllers: [], providers: [] };
     return {
       module: InternalModule,
-      imports: [VotingModule],
+      imports: [VotingModule, PushModule],
       controllers: [InternalController],
       providers: [TickSecretGuard, { provide: TICK_SECRET, useValue: tickSecret }],
     };

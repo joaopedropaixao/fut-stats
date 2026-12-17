@@ -1,0 +1,35 @@
+/*
+ * O aceno do Papai Noel da janela de novidades: os quadros do desenho se alternam em degraus (sem suavizar), cada um
+ * ~1 s. O quadro A é o padrão e o B fica escondido; só quem aceita movimento alterna. Com "reduzir movimento" fica
+ * parado no quadro A.
+ */
+.news-frame-1 {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .news-frame-0 {
+    animation: news-wave-a 2s steps(1, end) infinite;
+  }
+  .news-frame-1 {
+    animation: news-wave-b 2s steps(1, end) infinite;
+  }
+}
+
+@keyframes news-wave-a {
+  0% {
+    visibility: visible;
+  }
+  50% {
+    visibility: hidden;
+  }
+}
+
+@keyframes news-wave-b {
+  0% {
+    visibility: hidden;
+  }
+  50% {
+    visibility: visible;
+  }
+}

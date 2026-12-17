@@ -57,15 +57,27 @@ abaixo).
 | 22 📋 | `confirmacao-por-tipo` | Par | `tipos-de-jogador` | **v1.2 gorda, onda 2.** Item B parte 2: lista de presença com prioridade dos mensalistas até X e abertura para avulsos e convidados em X, configuráveis pelo admin da pelada |
 | 23 ✅ | `convidados` | Par | `tipos-de-jogador` | **v1.2 gorda, onda 3.** Item C: o admin adiciona convidado (membro sem conta, nasce Avulso) na montagem dos times até o jogo começar; ele é escalado, votado e tem estatísticas, mas não vota nem conta no "todos votaram"; link "Convidar para o app" vincula a conta e leva o histórico. Migration aditiva em `Membership` (`userId` opcional, `claimCode`). Spec: `docs/specs/convidados.md` |
 | 24 ✅ | `bonecos-v1-2` | Par | — | **v1.2 gorda, item E1.** Barba/bigode (5) e camiseta (16, cores clássicas dos times brasileiros, sem escudo) no bonequinho, escolhidas no editor do Perfil; camiseta pessoal só onde o boneco não tem time (nas telas Branco x Preto vence a do time). Migration aditiva em `Membership`. Spec: `docs/specs/bonecos-v1-2.md` |
+| 25 ✅ | `natal` | Front | — | **Edição de fim de ano, na `develop` (PR #106, 17 dez 2026), aguardando a release para a `main`.** Do deploy até 6 jan 2027 (23h59, Brasília): fundo Noite com vermelho para todos, faixa de pelúcia com pisca-pisca, bolas e trenó, neve, árvores e decoração no fim das telas, selo "FELIZ NATAL!", gorro de Papai Noel em todo bonequinho e nos ícones 12×12 e a **figurinha de Natal 2026** (Perfil e página do jogador) para mandar no grupo. Nos resultados de **partidas a partir de 17 dez 2026**: presente no lugar do pacote, Craque "bom menino" e Perna de Pau como o duende **Estraga-Natal**, com frases de Natal; resultados anteriores não mudam. **Janela de novidades** reaproveitável (Papai Noel dando um aviso, uma vez por aparelho), que serve de modelo para as próximas releases. **Aviso push da release**, disparado à mão (workflow "Aviso da release", passo R7d do `docs/deploy.md`). Sem interruptor e sem migration; o Perna de Pau passou a ficar na abertura o mesmo tempo do Craque (vale sempre). Spec: `docs/specs/natal.md` |
+| 26 📋 | `melhores-do-ano` | Par | `recordistas` | **Premiação da Temporada 1, antes da confraternização de meados de jan 2027 (data a marcar).** Prêmios que saem dos dados do app (Artilheiro, Garçom, Paredão, Mais vitórias, Mais Craques, Melhor nota) e prêmios por **votação do grupo**, aberta uma semana antes (melhor meio-campo etc.), que formam o **time da temporada**. Provavelmente vira duas fatias ao especificar. Ver "Edição de fim de ano" abaixo |
+| 27 📋 | `resenha-aberta` | Par | `feed` | Qualquer jogador pode escrever resenha no Feed (hoje só admin). Pedido dos jogadores, 15 dez 2026. Ver "Resenha aberta aos jogadores" abaixo |
+| 28 📋 | `temporadas` | Par | `recordistas` | Ranking, Recordes e estatísticas separados por temporada, uma por ano e por pelada (2026 = Temporada 1, 2027 = Temporada 2), sem jogar fora as anteriores. Ideia do dono, 15 dez 2026. Ver "Temporadas" abaixo |
+| 29 📋 | `multi-pelada` | Par | — | Conferir e fechar as pontas do app com **mais de uma pelada** (o mesmo usuário em duas), primeiro no staging e depois um teste real em produção com outra pelada. Pedido do dono, 15 dez 2026. Ver "Mais peladas" abaixo |
+| 30 📋 | `votos-do-craque` | Par | `votacao` | Pequeno, pedido dos jogadores (15 dez 2026): mostrar **quantos votos o Craque recebeu** na rodada, para ter noção do tamanho da vitória. Ver "Nota e votos da rodada" abaixo |
+| 31 🔬 | `nota-da-rodada` | Pesquisa | `votacao` | Pesquisar e testar **como calcular a nota da rodada**: tirar peso das notas ruins e dar mais às notas que mais se repetem, e talvez bonificar gols, assistências e vitória e punir gol contra. Nada definido: o dono está pensando alto. Ver "Nota e votos da rodada" abaixo |
 
 ### Próximas prioridades (21 nov 2026)
-Entregues até aqui: as fatias 0 a 17, em <https://futstats-app.com.br>. Releases na `main`:
+Entregues até aqui: as fatias 0 a 21, 23 e 24, em <https://futstats-app.com.br>. Releases na `main`:
 
 | Release | Quando | O que levou |
 |---|---|---|
 | `v1.0.0` | 18 nov 2026 (PR #80) | A v1: o dono entrou, instalou o app no celular e criou a pelada |
 | `v1.0.1` | 19 nov 2026 (PR #83) | Workflow "Preparar homologação" (precisa estar na branch padrão) e a reserva de admin |
 | `v1.1.0` | 21 nov 2026 (PR #87) | A fatia 17 `ajustes-feedback`, o backup no PostgreSQL 18 (#85) e as variáveis do Sentry no cache do build (#84). Sem migration |
+| `v1.2.0` | 2 dez 2026 (PR #102) | O pacote `v1.2` abaixo (#92 a #99): correções do feedback, Recordes, Mensalistas e Avulsos, convidados e bonecos. Três migrations aditivas |
+
+**Na `develop`, aguardando a próxima release (17 dez 2026):** a fatia 25 `natal` (PR #106). O dono quer decidir se entra mais
+alguma coisa antes da release para a `main`. Como o tema acaba em 6 jan 2027, quanto antes a release, mais tempo no ar. Depois
+da release: rodar o "Aviso da release" (R7d); a janela do Papai Noel aparece sozinha na próxima abertura de cada aparelho.
 
 O roteiro do dono (`docs/deploy.md`) está completo: o backup diário (R7b) e o despertador (R7c) rodam na `main`.
 **Release com a proteção das branches atual:** a `develop` e a `main` exigem PR, o check `ci` e a branch em dia. Antes do
@@ -80,7 +92,7 @@ Cada release leva tag e release no GitHub. Ordem:
    cima (o model virou `AuditLog` e passou a cobrir as escritas do feed).
 3. ✅ **`jogo-ao-vivo`** (Par), ✅ **`pwa-e-push`** (Par) e ✅ **`producao`** (Back), que coloca a `main` no
    ar no domínio próprio (`futstats-app.com.br`).
-4. **Lançar para a pelada** (em andamento): primeiro os admins testam e dão feedback (semana de 18 nov 2026),
+4. ✅ **Lançar para a pelada** (feito: pelada de 22 nov 2026, com duas rodadas de feedback em 24 e 30 nov): primeiro os admins testam e dão feedback (semana de 18 nov 2026),
    depois os jogadores, na pelada de 22 nov 2026 (o dono manda o link e o texto de `docs/lancamento.md`). Coletar
    feedback em 2–3 rodadas. O `docs/lancamento.md` explica como instalar o app
    no Android e no **iPhone** (no Safari: Compartilhar → Adicionar à Tela de Início; sem instalar, o iPhone não
@@ -96,10 +108,10 @@ Cada release leva tag e release no GitHub. Ordem:
      outro goleiro foi para o time em que jogou de verdade e a votação, encerrada sem querer por um admin com poucos
      votos, foi **reaberta** até 1 dez 2026, 12:00. Bloco `DO` único com ensaio (`dry_run`), testado antes num banco
      local; procedimento em `docs/operacao/registro.md` ("Corrigir uma rodada à mão"). O dono avisou o grupo no WhatsApp.
-     Contorno do "Sem presença" (ver v1.2): reativar à mão, no Elenco, os dois inativos que jogaram.
+     O "Sem presença" dos dois inativos que jogaram foi corrigido na `v1.2.0`.
    - **Samsung Internet no modo escuro:** a `<meta name="color-scheme">` da `v1.1.0` é uma tentativa; só o jogador do
      Samsung A26 confirma, abrindo o app com o celular em modo escuro. Sem correção, o contorno é desligar o modo escuro
-     do navegador para o site (`docs/lancamento.md`).
+     do navegador para o site (`docs/lancamento.md`). Deixado de lado por ora (dono, 12 dez 2026).
    - **Staging x banco de produção:** o staging do Render chegou a apontar para o branch `prod` do Neon (19 nov 2026).
      O dono o moveu para o `dev`. Falta confirmar o host `Datasource` no log do deploy do staging e limpar no `prod` os
      grupos de teste criados por ele (jogador nunca é apagado: desativar, ou o procedimento manual de
@@ -113,15 +125,14 @@ Cada release leva tag e release no GitHub. Ordem:
    (Fase 5) e pagamentos (Fase 6). Cada um vira fatia com spec, e releases pequenos agrupam o que o dono quiser levar.
 
 ### Pacote `v1.2` ("gorda": um release só, decisão do dono em 30 nov 2026)
-Acabou a divisão `v1.2`/`v1.3`: tudo o que está abaixo é **uma v1.2 só, grande**. Fica na `develop` (staging) e só vai para a
-`main` quando o dono mandar. Cada item grande vira fatia, com spec e perguntas ao dono antes de construir. Origem: o feedback
+Acabou a divisão `v1.2`/`v1.3`: virou **uma v1.2 só, grande**, **publicada em produção em 2 dez 2026 (`v1.2.0`)**. O que não
+entrou segue abaixo, sem marcar, como próximos itens. Cada item grande vira fatia, com spec e perguntas ao dono antes de construir. Origem: o feedback
 das primeiras peladas (24 nov e 30 nov 2026), mais as ideias do dono e dos jogadores de 30 nov 2026.
 
-**Já entregue (fatia 18 `pacote-v1-2`, #92, na `develop`):**
+**Já entregue (fatia 18 `pacote-v1-2`, #92):**
 - [x] **Rolagem horizontal em 320 px** na contagem "BRANCO 0 DE 7 · 0 DE 7 PRETO" (`lineup-status.tsx`): a contagem quebra em
   duas linhas quando não cabe (também em 360 px).
-- [x] **Histórico não depende de "ativo"** (bug): a partir de `IN_PROGRESS` a presença vem só da `Attendance`. Contorno até o
-  release chegar à `main`: o dono reativa os dois inativos que jogaram.
+- [x] **Histórico não depende de "ativo"** (bug): a partir de `IN_PROGRESS` a presença vem só da `Attendance`.
 - [x] **"Encerrar votação?" avisa quantos votaram:** "Só X de Y votaram. Encerrar mesmo assim?" (incidente de 29 nov 2026).
 
 **Descartado:**
@@ -208,14 +219,14 @@ o gol, quem fez a assistência e mexe no placar. Hoje o jogador lança os própr
 todos. Perguntas: quem pode lançar e para quem; quem mexe no placar; como corrigir; como fica o registro de auditoria. Aproveita
 o canal SSE da `jogo-ao-vivo`, para todo mundo ver na hora. Alimenta o **D**.
 
-#### Estado e próximos passos (3 dez 2026)
+#### Estado e próximos passos (12 dez 2026)
 Limite de **duas equipes ao mesmo tempo** (o plano de uso do dono é apertado: já bateu o teto duas vezes) e **um dono do
-`schema.prisma` por vez**. Tudo abaixo está na `develop` (staging); a `main` e a produção seguem na `v1.1.0`.
+`schema.prisma` por vez**. A `v1.2.0` está em produção; `main` e `develop` estão com o mesmo conteúdo.
 
-**Entregue na `develop`:** fatia 18 (#92), onda 1 (#94 `ajustes-v1-2`, #95 `recordistas`), a parte 1 da onda 2 (#96
+**Entregue na `v1.2.0`:** fatia 18 (#92), onda 1 (#94 `ajustes-v1-2`, #95 `recordistas`), a parte 1 da onda 2 (#96
 `tipos-de-jogador`, migration `20261130230732_tipos_de_jogador`), os bonecos com barba e camiseta (#98 `bonecos-v1-2`, migration
 `20261202213938_avatar_barba_camiseta`) e os convidados (#99 `convidados`, migration `20261202223000_convidados`: `userId` opcional e
-`claimCode`). Três migrations aditivas esperam o release; a dos convidados fica depois da dos bonecos na ordem do histórico.
+`claimCode`). As três migrations são aditivas e foram aplicadas no deploy.
 
 **Candidatos à próxima implementação** (o dono escolhe; a ordem abaixo é a recomendação do orquestrador):
 
@@ -239,13 +250,167 @@ duas vagas: **F + um item com migration** (#22, A4 ou E2). Dois itens com migrat
 - **Convidados:** com os times publicados, o convidado entra confirmado, mas o admin precisa despublicar para escalá-lo (como o app
   já pede para mexer nos times). O dono aprovou assim por enquanto; ajustar se a usabilidade pedir.
 
-**Antes do release da `v1.2` para a `main` (checklist do orquestrador, com o ok do dono):**
-- A migration `tipos_de_jogador` é aditiva: **todos os membros atuais viram Mensalista** e o ranking não muda. Depois do deploy, o
-  dono ajusta no Elenco quem é **Avulso** (quem joga de vez em quando). Quem hoje está Inativo e for reativado sem trocar o tipo
-  **entra no ranking**.
-- Backup manual do banco de produção antes do deploy (workflow "Backup do banco").
-- Conferir o uso do mês nos painéis do Render, do Neon e da Vercel (ver o item "Monitorar os limites" abaixo).
-- PR de sincronização (`main` para `develop`), PR `develop` para `main`, merge com o ok do dono e `gh release create v1.2.0`.
+**Em aberto depois do release da `v1.2.0`:**
+- [x] Ajustar no Elenco quem é **Avulso** (todos os membros antigos viraram Mensalista na migration). Quem hoje está Inativo
+  e for reativado sem trocar o tipo **entra no ranking**.
+- [ ] **Despertador atrasado:** o cron pede de 30 em 30 minutos, mas em 8 a 12 dez 2026 o GitHub disparou só 2 a 3 vezes
+  por dia. A votação pode fechar bem depois do prazo se ninguém abrir o app. Pesa também no desenho da fatia 22 (abertura
+  automática da lista).
+
+### Edição de fim de ano (Natal e confraternização)
+Ideia do dono (15 dez 2026), **ajustada no mesmo dia**: a confraternização, que era no domingo 20 dez, **passou para meados de jan 2027**
+(falta de tempo para organizar; data a marcar). O Natal continua no fim do ano. Só registrado: o dono detalha melhor quando for
+implementar, então **nada abaixo é spec**; o que não veio dele está marcado como proposta.
+
+- ✅ **`natal` (fatia 25):** na `develop` desde 17 dez 2026 (PR #106), aguardando a release. Design conversado com o dono (16 e 17 dez):
+  data fixa até 6 jan, sem interruptor do admin, gorro dentro do desenho, fundo Noite com vermelho para todos, o presente no lugar do
+  pacote, Bom Menino e o duende Estraga-Natal (um vilão de Natal original, sem personagem de terceiros) nos resultados de partidas a
+  partir de 17 dez, figurinha de Natal, cenário extra, janela de novidades com o Papai Noel e aviso push da release à mão. Spec:
+  `docs/specs/natal.md`. A janela de novidades é o modelo para as próximas releases (trocar o conteúdo e o id).
+- **`melhores-do-ano` (fatia 26), nova versão:** como o app tem **poucos dados (desde 22 nov 2026)**, a premiação se divide em duas, e
+  as duas se misturam no fim:
+  1. **Prêmios dos dados do app:** Artilheiro, Garçom, Paredão, Mais vitórias, Mais Craques e Melhor nota, com as regras dos Recordes
+     (sem Perna de Pau, como o dono já decidiu).
+  2. **Prêmios por votação do grupo:** uma semana antes da confraternização abre uma **votação** para melhor meio-campo
+     e outras categorias (a definir).
+  3. **Consolidação:** com o resultado da votação, monta-se o **time da temporada** e entregam-se os prêmios individuais, misturados com
+     os que saíram dos dados do app, numa revelação só.
+- **Propostas a validar:** a revelação no estilo do pacote do Craque; o time da temporada na formação do app (1-2-3-1, um goleiro);
+  a votação com prazo, como a da rodada; resultado gravado ao encerrar a votação; reaproveitável a cada temporada. Provavelmente são
+  **duas fatias** (a votação dos prêmios e a revelação), a decidir ao especificar.
+- **Perguntas para quando for implementar:**
+  - Quais categorias a votação tem.
+  - Quem vota e quem pode ser votado (convidados, avulsos e inativos?).
+  - É um voto por categoria?
+  - Qual o prazo da votação, e quem a abre (o admin à mão ou sozinha; o despertador está atrasado).
+  - Como desempatar.
+  - O que fazer se votar pouca gente.
+  - "Melhor nota" é a média de todas as rodadas ou a de referência (as 5 últimas).
+  - Convidados e avulsos entram nos prêmios dos dados.
+  - A data da confraternização, para marcar os prazos.
+- **Retrospectiva do ano** (pedido do dono, 16 dez 2026, no teste do `natal`): uma retrospectiva no estilo das do Spotify e do
+  YouTube (o seu ano na pelada, em telas que passam). Fica para depois, junto do `melhores-do-ano`; nada definido.
+- **Ligação com as temporadas:** a premiação é o **fechamento da Temporada 1 (2026)** (ver "Temporadas"). Vale especificar as duas juntas.
+- **Limites:** duas equipes ao mesmo tempo. As fatias não mexem no `schema.prisma` a princípio (a votação dos prêmios pode pedir
+  tabelas novas, a confirmar). Cortar o que não couber no prazo (acessórios novos, por exemplo, ficam com a E2).
+
+### Nota e votos da rodada (fatias 30 `votos-do-craque` e 31 `nota-da-rodada`)
+Pedidos do dono (15 dez 2026), vindos dos jogadores. Só registrado: o dono está **pensando alto**, então **nada abaixo é definitivo**;
+o que não veio dele está marcado como proposta.
+
+- **`votos-do-craque` (30), pequeno:** mostrar **quantos votos o Craque da rodada recebeu**. Hoje o resultado diz quem foi o Craque, mas
+  não o tamanho da vitória. Os votos já são guardados (cada voto aponta o Craque e o Perna de Pau), então a proposta é sem migration.
+  Perguntas: onde aparece (resultado, carta do pacote, Histórico); o mesmo vale para o Perna de Pau (os Recordes escondem os Pernas de
+  Pau de propósito); mostra "X de Y votos".
+- **`nota-da-rodada` (31), pesquisa:**
+  - **Como é hoje:** a nota é a **média aparada**: com 4 notas ou mais descarta a maior e a menor, e com 3 ou menos é média simples
+    (`roundScore`). Foi decidido assim por ser um grupo de confiança ("a média aparada basta").
+  - **O que aconteceu:** na última rodada o Craque era claro, mas a nota dele ficou muito baixa, porque na resenha alguém deu uma nota
+    baixa. O corte só descarta **uma** nota baixa; duas ou mais passam.
+  - **Parte A, o peso das notas ruins:** reduzir o efeito delas e dar mais peso às **notas que se repetem mais**. Opções para pesquisar
+    (do orquestrador, nenhuma escolhida): mediana; descartar mais notas quando há muitos votos; média ponderada pela frequência da
+    nota; limitar o quanto uma nota pode se afastar do grupo.
+  - **Parte B, bônus e punição:** bonificar a nota de quem fez **gols e assistências** e de quem **ganhou**, e punir quem fez **gol
+    contra**. O domínio do Cartola já tem pontos por esses lances (`cartolaPoints`), uma fonte de regras. Risco: quem vota já pesa os
+    gols, então o bônus pode contar duas vezes.
+  - **Método proposto:** testar com as **rodadas reais**, comparando a nota e o ranking de hoje com os das alternativas (uma
+    simulação, como se fez com o seletor de times). Os parâmetros ficam como configuração com valor padrão no `domain`. O dono
+    decide.
+  - **Perguntas:** vale só daqui para a frente ou recalcula as rodadas já fechadas; o bônus entra na nota da rodada (e então no
+    ranking e na nota de referência do seletor) ou só no ranking; a regra é igual para goleiro e jogador de linha. A nota da rodada
+    alimenta o ranking, a referência do seletor e o Cartola, então qualquer mudança é grande.
+
+### Resenha aberta aos jogadores (fatia 27 `resenha-aberta`)
+Pedido do dono (15 dez 2026), que veio dos jogadores: hoje **só o admin escreve, edita e apaga resenha** no Feed (decisão da fatia
+`feed`: "só admin escreve", sem moderação além do admin apagar), e os jogadores reclamaram. Passa a valer: **qualquer jogador pode
+criar resenha**. Aqui "resenha" é o post do Feed, não a fase "Hora da Resenha" da rodada. Só registrado: o dono detalha quando for
+implementar, então **nada abaixo é spec**; o que não veio dele está marcado como proposta.
+
+- **Como é hoje:** `POST /groups/:groupId/posts` é só de admin (`canManagePost`); o card mostra o selo ADMIN; "Nova resenha" e o "⋯"
+  (editar, apagar, compartilhar no WhatsApp) só aparecem para admin; o jogador só reage e comenta. Reação e comentário já são de todos.
+- **Propostas a validar:** o jogador escreve a resenha com as mesmas regras de hoje (título opcional de até 60 caracteres, texto de
+  até 1000); edita e apaga **só a própria**; o admin continua podendo editar e apagar qualquer uma, como moderador; o selo ADMIN fica
+  só em quem é admin; a auditoria (`AuditLog`) já registra resenha e segue igual.
+- **Perguntas para quando for implementar:** o jogador pode compartilhar a própria resenha no WhatsApp; quem não é mensalista
+  (avulso) e o convidado escrevem (o convidado não tem conta, então não); algum limite contra excesso (por dia ou por pessoa) ou
+  o grupo é de confiança; sai aviso (push) quando alguém publica; a futura "resenha-enquete" (ver "Depois do lançamento") continua só
+  do admin; o admin pode travar o recurso no grupo.
+- **Impacto:** muda uma regra do domínio do Feed (`canManagePost`, `CONTEXT.md` e o spec do `feed`), a rota e a tela, sem migration a
+  princípio. Pequeno.
+
+### Temporadas (fatia 28 `temporadas`)
+Ideia do dono (15 dez 2026): a cada virada de ano **a temporada reinicia**, para a jornada toda caber dentro de um ano e ser mais justa.
+Reinicia as **notas e todas as estatísticas**, mas **sem jogar nada fora**: as anteriores ficam guardadas e separadas ("2026,
+Temporada 1", "2027, Temporada 2"), e **cada pelada tem as suas** (uma pelada que começa em outro ano começa na sua Temporada 1).
+Só registrado: o dono detalha quando for implementar, então **nada abaixo é spec**; o que não veio dele está marcado como proposta.
+
+- **Como é hoje:** o Ranking, os Recordes e o Perfil contam **todas as rodadas encerradas do grupo, desde o início**. Não existe
+  temporada no app. Os docs deixavam isso "para o Cartola (v1.1)" e o `docs/04-cartola.md` falava em temporada por **semestre**; o dono
+  decidiu **ano**.
+- **Propostas a validar:**
+  - Temporada = **ano civil** (1 jan a 31 dez, horário de Brasília), numerada em sequência por pelada, automática (sem botão).
+  - A rodada pertence à temporada pela **data marcada dela**.
+  - Reiniciam: média e posição do **Ranking**, os **Recordes** e os **selos**, as estatísticas do **Perfil** na temporada.
+  - O **Histórico** de rodadas continua inteiro.
+  - Um seletor de temporada no Ranking, nos Recordes e no Perfil, abrindo na atual; as anteriores ficam só para leitura. O Perfil
+    mostra também a **carreira** (todas as temporadas somadas).
+  - O mínimo de 3 rodadas se aplica dentro da temporada, então janeiro começa com "Poucos jogos", como a pelada nova.
+  - **Sem migration a princípio:** a temporada sai da data da rodada, sem tabela. Vantagem: dá para publicar **depois** da virada e
+    fatiar 2026 e 2027 de trás para frente. Só o "fechamento congelado" da temporada (prêmios gravados) pode pedir uma.
+- **Decidido pelo dono (15 dez 2026):** a **nota de referência** (média das 5 últimas rodadas, a que o seletor de times, o card de
+  equilíbrio e a lista de presença usam) **não reinicia**: a temporada nova **puxa a estimativa da anterior**. Reinicia só o que é
+  competição (ranking, recordes, selos e estatísticas). Sem isso, em janeiro todo mundo voltaria à nota inicial e os times sairiam
+  piores.
+- **A discutir depois (o dono quer conversar):** como fica a **nota inicial** (`initialRating`) e o resto da nota na virada.
+  - A janela das 5 últimas rodadas passa por cima da virada (em janeiro ela usa rodadas de dezembro) ou a estimativa congela no fim
+    da temporada e vai sendo substituída aos poucos?
+  - O que a nota inicial vira para quem é novo na temporada nova, e o admin pode ajustá-la como hoje (Elenco)?
+  - Ela é reescrita na virada com a referência final da temporada anterior?
+  - A média do Ranking nasce zerada, mas a estimativa não: como mostrar as duas sem confundir (o Elenco já mostra a de referência)?
+  - O mínimo de 3 rodadas com nota continua só dentro da temporada?
+- **Outras perguntas:** rodada marcada em dezembro e encerrada em janeiro conta em qual temporada; o admin pode mudar o recorte
+  (semestre) ou é sempre o ano; conquistas por temporada (Campeão da Temporada, a Coroa da E2); o preço do Cartola reinicia (o
+  Cartola ainda nem começou).
+- **Ao implementar, atualizar:** `docs/specs/ranking.md` ("temporada entra com o Cartola"), `CONTEXT.md` (Ranking pela nota) e
+  `docs/04-cartola.md` (semestre vira ano).
+- **Prazo:** não precisa ser antes de 1 jan 2027, pela proposta de derivar da data. Antes é melhor, para o ranking de janeiro já
+  nascer separado. Tamanho: médio. Depende só de `recordistas` (a base dos Recordes) e conversa com a `melhores-do-ano`.
+
+### Mais peladas (fatia 29 `multi-pelada`)
+Pedido do dono (15 dez 2026): a primeira pelada foi muito bem (poucas reclamações e boas ideias), então ele quer levar o app para **outras
+peladas até o fim do ano**. A primeira é uma em que ele também joga e que tem **jogadores que já estão na pelada atual** (a mesma conta
+Google nas duas). Por enquanto é **manual**: o dono cria a pelada e passa o convite. Só registrado: o dono detalha quando for
+implementar, então **nada abaixo é spec**; o que não veio dele está marcado como proposta.
+
+- **Em duas etapas:** (1) implementar as lacunas e testar no **staging** (homologação); (2) só depois o **teste real, em produção**,
+  com as pessoas da outra pelada.
+- **Já funciona** (lido no código, ainda não visto em tela): cada pessoa tem uma ficha por pelada (apelido, posição, nota inicial, boneco
+  e papel próprios); toda rota confere a ficha do grupo e dá 404 para quem não é de lá; há testes de integração com dois grupos; o Perfil
+  tem "Pelada que o app mostra" (a escolhida fica salva no aparelho); o cache da tela separa os dados por pelada; o aviso push traz o
+  nome da pelada e abre já nela; quem já está numa pelada entra noutra pelo link de convite; o "Preparar homologação" só recria a
+  "Pelada de Demonstração".
+- **Lacunas a tratar** (proposta): o nome da pelada atual só aparece no Perfil, então dá para esquecer em qual se está; não há caminho
+  no app para **criar ou entrar em outra pelada** (a tela de criar só abre sozinha para quem não tem nenhuma; era o "Segundo grupo" do
+  Futuro); quem está nas duas recebe os avisos das duas, diferenciados só pelo nome.
+- **Roteiro de teste no staging** (proposta): dois usuários e duas peladas; trocar de pelada no meio de uma tela; abrir por URL uma
+  rodada da outra pelada (deve dar 404); o mesmo apelido nas duas; rankings, Recordes e Histórico separados; avisos das duas; entrar por
+  convite já estando em outra. Rodado em tela, com console limpo.
+- **A conferir antes de passar o convite a gente de fora:** o login do Google (`docs/deploy.md`, 6.3: com a tela de consentimento em
+  **Testing** só entra quem estiver na lista de até 100 e-mails; o "Publish app" libera qualquer conta Google, e o convite continua
+  decidindo quem entra na pelada; **não está confirmado** em qual estado ela está, e só o dono vê isso no console do Google); o uso
+  dos planos grátis (ver "Monitorar os limites"); o backup, que já cobre todas as peladas; e quem recebe os problemas (hoje o dono).
+- **Fora do escopo agora:** cadastro aberto de pelada, planos e preços (ver "Produto e negócio").
+
+### Produto e negócio (para pensar mais para frente)
+O feedback da primeira pelada foi tão bom que o dono quer **repensar o app como produto**, talvez um negócio (a ideia inicial era não
+lucrar). Fica **para depois**, sem prazo; por enquanto tudo é manual (o dono cria a pelada e passa o convite). A pensar:
+- **Quem pode entrar e quem pode criar pelada** (hoje qualquer conta Google cria), e como é o cadastro.
+- **Preço e planos.** Ideia do dono: um **plano grátis para qualquer pessoa**, com mais funcionalidades conforme o plano.
+- **Marketing** e como as peladas ficam sabendo do app.
+- Anotações do orquestrador, a validar: termos de uso (só existe a página de privacidade); o direito de pedir exclusão de dados
+  contra a regra "jogador nunca é apagado, só desativado" (não é parecer jurídico); limite contra criação de pelada em massa;
+  moderação com a resenha aberta (fatia 27); custo dos serviços por pelada; a Fase 5 (Cartola) e a Fase 6 (pagamentos de
+  mensalidade) como base de funcionalidades pagas.
 
 ### Depois do lançamento: ideias aprovadas pelo dono
 Ainda sem spec nem ordem. Entram na trilha depois do feedback das primeiras rodadas.
@@ -260,6 +425,7 @@ Ainda sem spec nem ordem. Entram na trilha depois do feedback das primeiras roda
 | Outros jeitos de entrar | Login por link no e-mail ou por outro provedor além do Google | Dono, 19 nov 2026 |
 | Camisetas no Perfil | Passou para o pacote `v1.2` (item **E1**, junto com barba/bigode e acessórios) | Dono, 21 nov 2026 |
 | Monitorar os limites dos serviços grátis | Passo a passo em `docs/operacao/` para ver o uso do Render (750 h/mês por workspace, e o app cai se acabar), do Neon (100 CU-horas e 1 GB por projeto; `prod` e `dev` dividem a cota) e da Vercel, e um lembrete mensal. Se a produção chegar perto das 750 h, passar só a API de produção para o plano pago do Render | Dono, 1 dez 2026 |
+| Produto, planos e marketing | Repensar o app como produto: quem entra, quem cria pelada, cadastro, preço e planos (grátis para qualquer um e mais funcionalidades conforme o plano), marketing. Ver "Produto e negócio" acima | Dono, 15 dez 2026 |
 
 Limite de três equipes ao mesmo tempo, somando Claude e Codex; cada orquestrador cuida das equipes que lançou e
 os avisos entre equipes vão no quadro (`.claude/scripts/quadro.sh`).
@@ -323,7 +489,7 @@ Roda **em paralelo** com a Fase 0 e o backend da Fase 1. **Bloqueia apenas a imp
 - [x] Cards de alerta (times publicados, votação aberta) (votação aberta e resultado já no início, pela `votacao` e o `pacote-do-craque`; o resto vem no `feed`)
 - [x] PWA instalável + Web Push
 - [x] Produção (`main`), Sentry, backup do banco
-- [ ] **Lançar para a pelada**, coletar feedback em 2–3 rodadas
+- [x] **Lançar para a pelada**, coletar feedback em 2–3 rodadas
 
 ## Fase 5: Cartola (v1.1)
 - [ ] Preços iniciais a partir das notas acumuladas
@@ -342,5 +508,5 @@ Roda **em paralelo** com a Fase 0 e o backend da Fase 1. **Bloqueia apenas a imp
 - Calibrar o seletor com dados reais: gravar a sugestão x o que o admin publicou e a nota de cada um no dia da
   rodada (muda o banco), e recalibrar λ, μ e τ com `pnpm --filter @fut-stats/api simular:seletor` e os placares reais
 - Notificações via WhatsApp
-- Segundo grupo (sua outra pelada), com "Criar outra pelada" para quem já está num grupo
+- Segundo grupo (sua outra pelada), com "Criar outra pelada" para quem já está num grupo (passou para a fatia 29 `multi-pelada`)
 - App nativo (Expo), se o PWA não bastar

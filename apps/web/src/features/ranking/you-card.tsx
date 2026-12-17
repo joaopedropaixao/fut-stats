@@ -1,4 +1,5 @@
 import type { RankingPlayer } from '@fut-stats/shared';
+import { SnowCapHost } from '../../components/ui/christmas-lazy';
 import { PixelDigits } from '../../components/ui/pixel-digits';
 import { PixelText } from '../../components/ui/pixel-text';
 import { Bump } from '../../components/ui/bump';
@@ -52,80 +53,82 @@ export function YouCard({ me, minRatedGames, closedRounds }: YouCardProps) {
   const missing = missingRounds(minRatedGames, stats.ratedGames);
 
   return (
-    <section
-      aria-label={
-        rank === null
-          ? missingRoundsText(missing)
-          : podiumLabel(rank)
-            ? `Você está em ${podiumLabel(rank)}`
-            : `Você está em ${rank}º`
-      }
-      style={
-        tier
-          ? {
-              // Moldura do pódio: contorno na cor do degrau e um fio por dentro, na sombra dele
-              borderColor: `var(--color-${tier})`,
-              boxShadow: `inset 0 0 0 3px var(--color-${tier}-shadow), 4px 4px 0 var(--color-shadow)`,
-            }
-          : undefined
-      }
-      className="moment-frame animate-moment-in relative flex flex-col overflow-hidden bg-surface-raised"
-    >
-      <div className="flex items-center gap-4 p-4">
-        {/* O palco do holofote: escuro, com o feixe atrás do bonequinho (a grade 16 x 16 cabe em 80 e 96 px de 5 e 6 px) */}
-        <span
-          aria-hidden
-          className="relative inline-flex size-20 shrink-0 items-end justify-center overflow-hidden bg-[#07140c] pb-2 shadow-[inset_0_0_0_3px_#000] min-[360px]:size-24"
-        >
-          <Spotlight />
-          <PlayerSprite team={null} avatar={me.avatar} scale={5} className="relative" />
-        </span>
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          {rank === null ? (
-            <>
-              <WrappedPixel text={missingRoundsText(missing)} />
-              <p className="text-sm text-text-muted">{`Você tem ${stats.ratedGames} de ${minRatedGames} rodadas com nota.`}</p>
-            </>
-          ) : (
-            <>
-              <PixelText wrap className="text-text-muted">
-                Você está em
-              </PixelText>
-              <span className="flex items-start gap-1" aria-hidden>
-                <Bump value={shownRank ?? rank} scale={1.25}>
-                  <PixelDigits value={shownRank ?? rank} scale={6} decorative className={tone} />
-                </Bump>
-                <Ordinal scale={3} className={cn('mt-1', tone)} />
-                {tier && <Medal tier={tier} scale={4} className="ml-2 mt-1" />}
-              </span>
-            </>
-          )}
-        </div>
-      </div>
-      {rank !== null && stats.average !== null && (
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 shadow-[inset_0_3px_0_0_var(--color-border-strong)]">
-          <span className="flex items-center gap-3">
-            <PixelText className="text-text-muted">Média</PixelText>
-            <PixelDigits
-              value={formatAverage(stats.average)}
-              scale={3}
-              label={`Média ${formatAverage(stats.average)}`}
-              className={tone}
-            />
+    <SnowCapHost>
+      <section
+        aria-label={
+          rank === null
+            ? missingRoundsText(missing)
+            : podiumLabel(rank)
+              ? `Você está em ${podiumLabel(rank)}`
+              : `Você está em ${rank}º`
+        }
+        style={
+          tier
+            ? {
+                // Moldura do pódio: contorno na cor do degrau e um fio por dentro, na sombra dele
+                borderColor: `var(--color-${tier})`,
+                boxShadow: `inset 0 0 0 3px var(--color-${tier}-shadow), 4px 4px 0 var(--color-shadow)`,
+              }
+            : undefined
+        }
+        className="moment-frame animate-moment-in relative flex flex-col overflow-hidden bg-surface-raised"
+      >
+        <div className="flex items-center gap-4 p-4">
+          {/* O palco do holofote: escuro, com o feixe atrás do bonequinho (a grade 16 x 16 cabe em 80 e 96 px de 5 e 6 px) */}
+          <span
+            aria-hidden
+            className="relative inline-flex size-20 shrink-0 items-end justify-center overflow-hidden bg-[#07140c] pb-2 shadow-[inset_0_0_0_3px_#000] min-[360px]:size-24"
+          >
+            <Spotlight />
+            <PlayerSprite team={null} avatar={me.avatar} scale={5} className="relative" />
           </span>
-          {trend !== null && (
-            <span className="flex items-center gap-2">
-              <Bump value={reveal.finished ? 1 : 0} scale={1.6} origin="50% 50%">
-                <TrendMark trend={trend} />
-              </Bump>
-              <span aria-hidden className="text-sm text-text-muted">
-                {trendLabel(trend)}
-              </span>
-            </span>
-          )}
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            {rank === null ? (
+              <>
+                <WrappedPixel text={missingRoundsText(missing)} />
+                <p className="text-sm text-text-muted">{`Você tem ${stats.ratedGames} de ${minRatedGames} rodadas com nota.`}</p>
+              </>
+            ) : (
+              <>
+                <PixelText wrap className="text-text-muted">
+                  Você está em
+                </PixelText>
+                <span className="flex items-start gap-1" aria-hidden>
+                  <Bump value={shownRank ?? rank} scale={1.25}>
+                    <PixelDigits value={shownRank ?? rank} scale={6} decorative className={tone} />
+                  </Bump>
+                  <Ordinal scale={3} className={cn('mt-1', tone)} />
+                  {tier && <Medal tier={tier} scale={4} className="ml-2 mt-1" />}
+                </span>
+              </>
+            )}
+          </div>
         </div>
-      )}
-      {reveal.celebrate && <RankConfetti />}
-    </section>
+        {rank !== null && stats.average !== null && (
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 shadow-[inset_0_3px_0_0_var(--color-border-strong)]">
+            <span className="flex items-center gap-3">
+              <PixelText className="text-text-muted">Média</PixelText>
+              <PixelDigits
+                value={formatAverage(stats.average)}
+                scale={3}
+                label={`Média ${formatAverage(stats.average)}`}
+                className={tone}
+              />
+            </span>
+            {trend !== null && (
+              <span className="flex items-center gap-2">
+                <Bump value={reveal.finished ? 1 : 0} scale={1.6} origin="50% 50%">
+                  <TrendMark trend={trend} />
+                </Bump>
+                <span aria-hidden className="text-sm text-text-muted">
+                  {trendLabel(trend)}
+                </span>
+              </span>
+            )}
+          </div>
+        )}
+        {reveal.celebrate && <RankConfetti />}
+      </section>
+    </SnowCapHost>
   );
 }

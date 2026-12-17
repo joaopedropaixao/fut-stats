@@ -53,3 +53,31 @@ export function frameAnnouncement(card: PackCard, faceShown: boolean, roundNumbe
   if (card.kind === 'craque' && !faceShown) return '';
   return cardAnnouncement(card, roundNumber);
 }
+
+/** A tecla da página do resultado que abre a abertura outra vez: no período do Natal o pacote é um presente. */
+export function openAgainLabel(gift: boolean): string {
+  return gift ? 'Abrir o presente de novo' : 'Abrir o pacote de novo';
+}
+
+/** O texto do esqueleto enquanto o pedaço da abertura chega. */
+export function preparingLabel(gift: boolean): string {
+  return gift ? 'Preparando o presente' : 'Preparando o pacote';
+}
+
+/** O nome da seção da abertura para leitor de tela. */
+export function packSectionLabel(gift: boolean, roundNumber: number): string {
+  return `${gift ? 'Presente' : 'Pacote'} da rodada ${roundNumber}`;
+}
+
+/** O título do fim da abertura, em cima das cartas. */
+export function cardsHeading(gift: boolean): string {
+  return gift ? 'Cartas do presente' : 'Cartas do pacote';
+}
+
+/**
+ * A escala dos dígitos do número da rodada na etiqueta do presente: a etiqueta tem 128 px de miolo; "RODADA" ocupa 82, então
+ * até 2 dígitos cabem na escala 2 (14 px cada) e de 3 em diante, na escala 1 (7 px cada, até "RODADA 999").
+ */
+export function giftLabelDigitScale(number: number): 1 | 2 {
+  return String(number).length <= 2 ? 2 : 1;
+}

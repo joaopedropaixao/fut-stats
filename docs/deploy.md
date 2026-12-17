@@ -623,6 +623,27 @@ GitHub avisa por e-mail.
 > a 40 minutos de folga. O último voto e quem abre o app depois do prazo continuam fechando na hora, e voto depois do
 > prazo é recusado na hora.
 
+### R7d. Aviso da release (depois do R7 e do R7c, uma vez por release)
+
+Manda **um** push curto a todos os aparelhos com avisos ligados, convidando o pessoal a abrir o app (na release de Natal,
+a janela de novidades aparece na abertura). É **sempre à mão**: nada dispara sozinho (nem no deploy, nem no CI).
+
+1. Só depois que a release estiver no ar e a API respondendo: `https://futstats-app.com.br/api/health` com
+   `{"status":"ok"}` e o despertador (R7c) verde. Usa os segredos do despertador (`TICK_SECRET` e `PROD_TICK_URL`); o
+   endereço do aviso sai do `PROD_TICK_URL`, trocando `/tick` por `/announce`.
+2. **Actions → Aviso da release → Run workflow** (branch `main`). Preencha:
+   - **titulo**: de 1 a 60 caracteres (padrão `Ho ho ho! O Natal chegou`);
+   - **texto**: de 1 a 160 caracteres (padrão `Tem novidade no app. Entra pra dar uma olhada!`);
+   - **confirmar**: digite exatamente `ENVIAR`. Qualquer outra coisa faz o job parar na hora, sem chamar a API.
+3. **Conferir:** o job fica verde e o log termina com o resultado da API, `{"sent":N,"failed":N,"removed":N}`: `sent` são
+   os aparelhos que receberam, `failed` os que deram erro (o motivo está no Sentry, tag `source: push-announce`, e no log
+   da API) e `removed` as assinaturas mortas que a API apagou. Depois, abra o app num celular com os avisos ligados e
+   toque na notificação: ela abre o app. Com `401` os dois `TICK_SECRET` são diferentes; com `404` o Render não tem o
+   `TICK_SECRET`; com `400` o título ou o texto passou do limite; com `503` o push está desligado no Render
+   (faltam as variáveis VAPID).
+4. **Rode uma vez só.** Rodar de novo manda o aviso de novo para todo mundo. Se o job falhar no meio (`failed` maior que
+   zero), não repita para todos: confira o motivo no Sentry primeiro.
+
 ### R8. Fumaça em produção
 
 Em aparelho real, **Android e iPhone** (o passo a passo para o grupo está em `docs/lancamento.md`):

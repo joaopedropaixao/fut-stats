@@ -1,9 +1,16 @@
 import type { PlayerAvatar } from '@fut-stats/shared';
 import { shirtFor, type AvatarHair } from '../../lib/avatar';
-import { personalShirtPalette } from './pixel-avatar-parts';
+import {
+  applyHat,
+  applyVillain,
+  hatKindOf,
+  personalShirtPalette,
+  type HatKind,
+} from './pixel-avatar-parts';
 import {
   avatarPalette,
   layerAvatar,
+  noBeardOrRim,
   shadeHair,
   type SpriteMap,
   type SpriteTeam,
@@ -92,13 +99,25 @@ const FACE_BOTTOM_LONG = [
   'TTTTTTTTTTTT',
 ] as const;
 
-/** O mapa do rosto (12 linhas de 12 colunas): cabelo, barba e camiseta (a do time vence a pessoal). */
-export function faceMap(avatar: PlayerAvatar, team: SpriteTeam | null = null): SpriteMap {
-  const map = shadeHair([
+/**
+ * O mapa do rosto (12 linhas de 12 colunas): cabelo, barba e camiseta (a do time vence a pessoal). Com `hat`, o gorro
+ * de Natal por cima (a camada de acessório).
+ */
+export function faceMap(
+  avatar: PlayerAvatar,
+  team: SpriteTeam | null = null,
+  hat: boolean | HatKind = false,
+  villain = false,
+): SpriteMap {
+  const base = shadeHair([
     ...FACE_TOP[avatar.hair],
     ...(avatar.hair === 'LONG' ? FACE_BOTTOM_LONG : FACE_BOTTOM_COMMON),
   ]);
-  return layerAvatar(map, avatar, team, 'head12');
+  const layered = villain
+    ? layerAvatar(applyVillain(base, 'face'), noBeardOrRim(avatar), team, 'head12')
+    : layerAvatar(base, avatar, team, 'head12');
+  const kind = hatKindOf(hat);
+  return kind ? applyHat(layered, 'face', kind) : layered;
 }
 
 /** Paleta do rosto: pele, cabelo, contorno e a camisa do time (ou o tom neutro, sem time). */

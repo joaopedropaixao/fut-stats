@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildDeck } from './deck';
-import { buildFrames, cluesAt, clueTimes, frameDuration, WALKOUT_AT } from './frames';
+import { buildFrames, cluesAt, clueTimes, FRAME_MS, frameDuration, WALKOUT_AT } from './frames';
 import { player, result } from './fixtures';
 import { ratingSteps } from './rating-steps';
 
@@ -46,7 +46,7 @@ describe('quadros do pacote', () => {
     ]);
   });
 
-  it('C23: o fechado e o final esperam; o Craque (+ pausa de leitura) segue sozinho e as outras cartas em ~2 s', () => {
+  it('C23: o fechado e o final esperam; o Craque e o Perna de Pau (+ pausa de leitura) seguem sozinhos e a sua carta em ~2 s', () => {
     const deck = buildDeck(
       result({ mvps: [ronaldinho], flops: [zague], players: [ronaldinho, eu, zague] }),
     );
@@ -56,7 +56,8 @@ describe('quadros do pacote', () => {
     // fechado, suspense, rasgo, Craque, Perna de Pau, sua carta, final
     // quem abre não é o Craque nem o Perna de Pau: 4,75 s no total para ler gols, assistências e a frase
     expect(durations[3]).toBe(4750);
-    expect(durations[4]).toBe(2000);
+    // o Perna de Pau fica o mesmo tempo do Craque (o `hold`)
+    expect(durations[4]).toBe(4750);
     expect(durations[5]).toBe(2000);
     // do toque até a última carta parar, o walkout do Craque termina dentro do quadro
     expect(WALKOUT_AT.face + 600).toBeLessThanOrEqual(durations[3]!);
@@ -69,11 +70,12 @@ describe('quadros do pacote', () => {
     );
     const durations = buildFrames(deck).map(frameDuration);
     expect(durations[3]).toBe(4000);
-    expect(durations[4]).toBe(2000);
+    // o Perna de Pau dos outros fica o mesmo tempo do Craque (4 s: a carta que é sua)
+    expect(durations[4]).toBe(4000);
     expect(durations[3]! - WALKOUT_AT.face).toBeGreaterThanOrEqual(1800);
   });
 
-  it('V3: o Perna de Pau sendo você segura ~4 s; a sua carta e o Perna de Pau dos outros ficam em ~2 s', () => {
+  it('V3: o Perna de Pau sendo você segura ~4 s (não diminui); a sua carta fica em ~2 s', () => {
     const flopEu = player('me', 'Dedé', 4.0, 9);
     const deck = buildDeck(
       result({ mvps: [ronaldinho], flops: [flopEu], players: [ronaldinho, flopEu] }),
@@ -99,7 +101,40 @@ describe('quadros do pacote', () => {
     expect(durations[3]).toBe(3000);
     expect(durations[4]).toBe(3000);
     expect(durations[5]).toBe(4750);
-    expect(durations[6]).toBe(2000);
+    expect(durations[6]).toBe(4750);
+    expect(durations[7]).toBe(2000);
+  });
+
+  it('o Perna de Pau nunca fica menos tempo que o Craque do mesmo quadro, em todo caso de quem abre', () => {
+    const outro = player('c', 'Zé', 9.1, 1);
+    const craqueEu = player('me', 'Dedé', 8.4, 1);
+    const flopEu = player('me', 'Dedé', 4.0, 9);
+    const cases = [
+      // quem abre: um jogador comum, o Craque, o Perna de Pau, e o empate de Craque
+      result({ mvps: [ronaldinho], flops: [zague], players: [ronaldinho, eu, zague] }),
+      result({ mvps: [craqueEu], flops: [zague], players: [craqueEu, zague] }),
+      result({ mvps: [ronaldinho], flops: [flopEu], players: [ronaldinho, flopEu] }),
+      result({
+        mvps: [ronaldinho, outro],
+        flops: [zague],
+        players: [ronaldinho, outro, eu, zague],
+      }),
+    ];
+    for (const r of cases) {
+      const frames = buildFrames(buildDeck(r));
+      const flop = frames.find((f) => f.kind === 'card' && f.card.kind === 'flop')!;
+      const craqueTimes = frames
+        .filter((f) => (f.kind === 'card' && f.card.kind === 'craque') || f.kind === 'duo')
+        .map((f) => frameDuration(f)!);
+      expect(frameDuration(flop)!).toBeGreaterThanOrEqual(Math.max(...craqueTimes));
+    }
+  });
+
+  it('o Craque que sou eu e o Perna de Pau dos outros: 4 s (igual ao `craqueYou`); comum: 4,75 s (igual ao `craqueHeld`)', () => {
+    expect(FRAME_MS.flop).toBe(FRAME_MS.craqueYou);
+    expect(FRAME_MS.flopHeld).toBe(FRAME_MS.craqueHeld);
+    expect(FRAME_MS.flopHeld).toBe(FRAME_MS.duoHeld);
+    expect(FRAME_MS.flopYou).toBe(4000);
   });
 });
 

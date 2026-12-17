@@ -12,6 +12,7 @@ import { InviteCard } from '../../features/group/invite-card';
 import { useMember } from '../../features/group/members';
 import { PlayerCard } from '../../features/group/player-card';
 import { setCurrentGroupId, useCurrentGroup } from '../../features/group/use-current-group';
+import { StickerButton } from '../../features/natal/sticker-button';
 import { InstallCard } from '../../features/pwa/install-card';
 import { PushCard } from '../../features/pwa/push-card';
 import { unsubscribeDevice } from '../../features/pwa/unsubscribe-device';
@@ -91,6 +92,8 @@ export function ProfilePage() {
             <PlayerCardSkeleton />
           )}
           <div className="flex flex-col gap-3">
+            {/* Edição de Natal: só no período e só com o perfil carregado (os números vêm dele) */}
+            {stats.data && <StickerButton profile={stats.data} mine />}
             <RouteButton
               to="/perfil/editar"
               label="Editar perfil"

@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { FLOP_PHRASES, flopPhrase, impactPhrase } from './impact-phrase';
+import {
+  CRAQUE_XMAS_PHRASES,
+  craqueXmasPhrase,
+  FLOP_PHRASES,
+  FLOP_XMAS_PHRASES,
+  flopPhrase,
+  flopXmasPhrase,
+  impactPhrase,
+} from './impact-phrase';
 
 const line = { goals: 0, assists: 0, position: 'MIDFIELDER' } as const;
 const lost = { won: false };
@@ -97,5 +105,67 @@ describe('flopPhrase', () => {
     const phrases = new Set<string>();
     for (let i = 0; i < 30; i += 1) phrases.add(flopPhrase(`rodada-${i}`, `jogador-${i * 7}`));
     expect(phrases.size).toBe(3);
+  });
+});
+
+describe('frases de Natal (C23, C24, C26)', () => {
+  const ids = Array.from({ length: 40 }, (_, i) => [`rodada-${i}`, `jogador-${i * 7}`] as const);
+
+  it('o Craque ganha uma das seis frases de "bom menino", estável e a mesma em todo aparelho', () => {
+    expect(CRAQUE_XMAS_PHRASES).toEqual([
+      'Ficou com a coxa do peru',
+      'Ganhou o primeiro pedaço da rabanada',
+      'Foi o presente do time',
+      'Papai Noel está orgulhoso',
+      'Foi um bom menino e ganhou presente',
+      'Presente merecido',
+    ]);
+    for (const [round, id] of ids) {
+      const phrase = craqueXmasPhrase(round, id);
+      expect(CRAQUE_XMAS_PHRASES).toContain(phrase);
+      expect(craqueXmasPhrase(round, id)).toBe(phrase);
+    }
+    expect(new Set(ids.map(([r, i]) => craqueXmasPhrase(r, i))).size).toBe(6);
+  });
+
+  it('o Estraga-Natal ganha uma das seis frases, estável, no mesmo tom de zoeira', () => {
+    expect(FLOP_XMAS_PHRASES).toEqual([
+      'Ganhou arroz com uva-passa',
+      'Ganhou um par de meias',
+      'Jogou igual pisca-pisca: só funcionou metade',
+      'Tirou o próprio nome no amigo secreto',
+      'Sobrou pra lavar a louça da ceia',
+      'Foi pra lista dos malcriados',
+    ]);
+    for (const [round, id] of ids) {
+      const phrase = flopXmasPhrase(round, id);
+      expect(FLOP_XMAS_PHRASES).toContain(phrase);
+      expect(flopXmasPhrase(round, id)).toBe(phrase);
+    }
+    expect(new Set(ids.map(([r, i]) => flopXmasPhrase(r, i))).size).toBe(6);
+  });
+
+  it('as frases de hoje seguem iguais (o Perna de Pau de sempre não muda)', () => {
+    expect(FLOP_PHRASES).toEqual(['Hoje não deu', 'O pé tava torto', 'Na próxima vai']);
+    expect(flopPhrase('rodada-9', 'dede')).toBe(flopPhrase('rodada-9', 'dede'));
+  });
+});
+
+describe('frases de Natal: mesma rodada, mesma frase (C32)', () => {
+  it('o Craque da rodada tem a mesma frase para todo jogador que abre, e ela varia entre rodadas', () => {
+    const same = new Set(
+      Array.from({ length: 12 }, () => craqueXmasPhrase('rodada-9', 'craque-1')),
+    );
+    expect(same.size).toBe(1);
+    const rounds = new Set(
+      Array.from({ length: 30 }, (_, i) => craqueXmasPhrase(`rodada-${i}`, 'craque-1')),
+    );
+    expect(rounds.size).toBeGreaterThan(3);
+  });
+
+  it('nenhuma frase passa de 45 caracteres (cabe em duas linhas na carta de 320 px e na imagem)', () => {
+    for (const phrase of [...CRAQUE_XMAS_PHRASES, ...FLOP_XMAS_PHRASES]) {
+      expect(phrase.length).toBeLessThanOrEqual(45);
+    }
   });
 });

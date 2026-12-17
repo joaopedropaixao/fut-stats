@@ -1,5 +1,6 @@
 import { INVALID_CURSOR_LABEL, type PlayerAvatar } from '@fut-stats/shared';
 import { Button } from '../../components/ui/button';
+import { ChristmasFooter } from '../../components/ui/christmas-lazy';
 import { PixelText } from '../../components/ui/pixel-text';
 import { EmptyState, ErrorState, SkeletonList } from '../../components/ui/states';
 import { useCurrentGroup } from '../../features/group/use-current-group';
@@ -74,6 +75,8 @@ function History({ groupId, avatar }: { groupId: string; avatar: PlayerAvatar })
           )}
         </>
       )}
+      {/* Edição de Natal: a cena de rodapé, sempre depois do último conteúdo */}
+      <ChristmasFooter />
     </>
   );
 }

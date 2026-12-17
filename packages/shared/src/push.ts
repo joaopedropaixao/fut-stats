@@ -54,7 +54,7 @@ export const notificationTypeSchema = z.enum(NOTIFICATION_TYPES);
 
 /** O que vai dentro do push e o que o service worker mostra. */
 export const pushPayloadSchema = z.object({
-  type: notificationTypeSchema.or(z.literal('TEST')),
+  type: notificationTypeSchema.or(z.literal('TEST')).or(z.literal('ANNOUNCEMENT')),
   /** Nome da pelada. */
   title: z.string(),
   body: z.string(),
@@ -64,10 +64,32 @@ export const pushPayloadSchema = z.object({
   tag: z.string(),
 });
 
+/**
+ * Aviso geral da release (natal, item 6): disparado só à mão, pela rota interna `POST /internal/announce`.
+ * `url` é um caminho interno do app (começa com "/", nunca "//": endereço relativo ao protocolo sai do app).
+ */
+export const announcePushInputSchema = z.object({
+  title: z.string().trim().min(1).max(60),
+  body: z.string().trim().min(1).max(160),
+  url: z
+    .string()
+    .max(500)
+    .regex(/^\/(?![/\\])/, 'Caminho interno do app, começando com "/"')
+    .default('/'),
+});
+/** Resposta do aviso geral: aparelhos que receberam, que falharam e assinaturas mortas apagadas. */
+export const announcePushResultSchema = z.object({
+  sent: z.number().int(),
+  failed: z.number().int(),
+  removed: z.number().int(),
+});
+
 export type PushConfig = z.infer<typeof pushConfigSchema>;
 export type PushSubscriptionInput = z.infer<typeof pushSubscriptionInputSchema>;
 export type PushUnsubscribeInput = z.infer<typeof pushUnsubscribeSchema>;
 export type PushTestResult = z.infer<typeof pushTestResultSchema>;
+export type AnnouncePushInput = z.infer<typeof announcePushInputSchema>;
+export type AnnouncePushResult = z.infer<typeof announcePushResultSchema>;
 export type PushPayload = z.infer<typeof pushPayloadSchema>;
 
 export type NotificationData = {

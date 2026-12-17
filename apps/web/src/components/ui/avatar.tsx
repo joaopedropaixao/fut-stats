@@ -1,6 +1,7 @@
 import type { PlayerAvatar } from '@fut-stats/shared';
 import type { CSSProperties } from 'react';
 import { cn } from '../../lib/cn';
+import type { HatKind } from './pixel-avatar-parts';
 import { PixelDigits } from './pixel-digits';
 import { PixelFace } from './pixel-face';
 import { PixelText } from './pixel-text';
@@ -28,12 +29,15 @@ export function FaceDisc({
   size,
   className,
   style,
+  hat,
 }: {
   avatar: PlayerAvatar;
   team: AvatarTeam | null;
   size: AvatarSize;
   className?: string;
   style?: CSSProperties;
+  /** Gorro de Natal; sem ele vale o período. O editor do bonequinho passa `false`. */
+  hat?: boolean | HatKind;
 }) {
   return (
     <span
@@ -45,7 +49,7 @@ export function FaceDisc({
         className,
       )}
     >
-      <PixelFace avatar={avatar} team={team} scale={FACE_SCALE[size]} />
+      <PixelFace avatar={avatar} team={team} scale={FACE_SCALE[size]} hat={hat} />
     </span>
   );
 }

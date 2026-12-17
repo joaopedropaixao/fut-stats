@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><style>body{background:#0a0f0c;color:#f3ead3;font:13px system-ui;margin:0;padding:12px}.g{display:flex;flex-wrap:wrap;gap:14px}figure{margin:0}figcaption{padding:4px 0}img{display:block;border:2px solid #000}</style>
+<div class="g" id="g"></div><script>
+const sets=(new URLSearchParams(location.search).get('s')||'').split(',');
+document.getElementById('g').innerHTML=sets.map(s=>`<figure><figcaption>${s}</figcaption><img src="telas/${s}.png" style="width:${s.startsWith('320')?320:s.startsWith('430')?430:390}px"></figure>`).join('');
+</script>

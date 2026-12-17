@@ -2,11 +2,14 @@ import {
   ConflictException,
   Injectable,
   Logger,
+  ServiceUnavailableException,
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
   isPushServiceEndpoint,
+  type AnnouncePushInput,
+  type AnnouncePushResult,
   type PushConfig,
   type PushPayload,
   type PushSubscriptionInput,
@@ -113,13 +116,45 @@ export class PushService {
   }
 
   /**
+   * Aviso geral da release: manda para todos os aparelhos ligados, pelo mesmo caminho dos outros avisos (assinatura
+   * morta é apagada, falha de um aparelho não impede os outros). Sem VAPID é 503 (o job do dono fica vermelho: um
+   * aviso que não saiu não pode parecer enviado). O motivo de cada falha fica no log e no Sentry, nunca na resposta.
+   */
+  async announce({ title, body, url }: AnnouncePushInput): Promise<AnnouncePushResult> {
+    if (!this.enabled)
+      throw new ServiceUnavailableException({
+        code: 'PUSH_DISABLED',
+        message: 'Os avisos push estão desligados neste ambiente.',
+      });
+    const subscriptions = await this.prisma.pushSubscription.findMany({
+      select: { endpoint: true, p256dh: true, auth: true },
+    });
+    const { sent, removed, errors } = await this.sendToSubscriptions(subscriptions, {
+      type: 'ANNOUNCEMENT',
+      title,
+      body,
+      url,
+      tag: 'ANNOUNCEMENT',
+    });
+    for (const error of errors) {
+      this.logger.error({
+        event: 'push-announce-failed',
+        requestId: getRequestId(),
+        ...describePushError(error),
+      });
+      reportPushError(error, { source: 'push-announce', requestId: getRequestId() });
+    }
+    return { sent, failed: errors.length, removed };
+  }
+
+  /**
    * Envia para cada aparelho em paralelo. Só apaga a assinatura quando o serviço de push diz que ela morreu (`gone`);
    * erro de rede não apaga (fica para a próxima) e não impede os outros: volta em `errors` para quem chamou registrar.
    */
   async sendToSubscriptions(
     subscriptions: readonly PushTarget[],
     payload: PushPayload,
-  ): Promise<{ sent: number; errors: unknown[] }> {
+  ): Promise<{ sent: number; removed: number; errors: unknown[] }> {
     const outcomes = await Promise.allSettled(
       subscriptions.map(async (subscription) => {
         // A API faz o pedido para o endereço guardado: o que não é de um serviço de push conhecido (uma linha de antes
@@ -140,11 +175,13 @@ export class PushService {
       }),
     );
     let sent = 0;
+    let removed = 0;
     const errors: unknown[] = [];
     for (const outcome of outcomes) {
       if (outcome.status === 'rejected') errors.push(outcome.reason);
       else if (outcome.value === 'sent') sent += 1;
+      else if (outcome.value === 'gone') removed += 1;
     }
-    return { sent, errors };
+    return { sent, removed, errors };
   }
 }

@@ -1,0 +1,249 @@
+/*
+ * Edição de Natal (lib/natal.ts): estilo das peças de components/ui/christmas.tsx. Fica fora do CSS inicial: entra
+ * junto do pedaço do Natal, só no período. Tudo decorativo (aria-hidden), nada recebe toque e nada anima com
+ * "reduzir movimento".
+ */
+
+/* Faixa do topo: rola com a página (absoluta, não fixa) e fica atrás dos avisos e das gavetas */
+.xmas-top {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 40px;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+.xmas-top-band {
+  height: 10px;
+  background: linear-gradient(var(--color-xmas-red) 40%, var(--color-xmas-red-shadow));
+}
+.xmas-top svg {
+  display: block;
+}
+.xmas-lights {
+  position: absolute;
+  left: 0;
+  top: 16px;
+}
+
+/* Pisca-pisca: pisca em degraus, duas fases defasadas */
+.xmas-bulb {
+  animation: xmas-blink 1.2s steps(1, end) infinite;
+}
+.xmas-bulb-1 {
+  animation-delay: -0.6s;
+}
+@keyframes xmas-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* Neve caindo: camada fixa atrás do conteúdo (z-index negativo: só aparece nos vãos entre os cards) */
+.xmas-snow {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.xmas-flake {
+  position: absolute;
+  background: var(--color-snow);
+  animation: xmas-fall linear infinite;
+}
+/* Floco pixel em cruz de 6 px */
+.xmas-flake-cross {
+  background:
+    linear-gradient(var(--color-snow), var(--color-snow)) center / 2px 100% no-repeat,
+    linear-gradient(var(--color-snow), var(--color-snow)) center / 100% 2px no-repeat;
+}
+@keyframes xmas-fall {
+  from {
+    transform: translateY(-40px);
+  }
+  to {
+    transform: translateY(110vh);
+  }
+}
+
+/* Neve assentada: fora do card (o VOCÊ do Ranking corta o que passa da borda) e sem a animação de entrada dele */
+.xmas-cap {
+  position: absolute;
+  top: -14px;
+  right: -3px;
+  left: -3px;
+  z-index: 1;
+  line-height: 0;
+  pointer-events: none;
+}
+
+/* Chão: dunas baixas fixas atrás da barra de abas (abaixo dela, --z-nav) */
+.xmas-ground {
+  position: fixed;
+  inset: auto 0 0;
+  height: 30px;
+  z-index: 5;
+  overflow: hidden;
+  line-height: 0;
+  pointer-events: none;
+}
+
+/* Em tela larga o chão fica só atrás da barra de abas (390 px, centralizada, a largura máxima dela): inteiro, ele
+   cobriria a base do texto que rola nas faixas ao lado da barra */
+@media (min-width: 431px) {
+  .xmas-ground {
+    right: auto;
+    left: 50%;
+    width: 390px;
+    translate: -50% 0;
+  }
+}
+
+/* Mini gorro no canto da pílula da aba ativa */
+.xmas-hat-mini {
+  position: absolute;
+  top: -3px;
+  left: 8px;
+  line-height: 0;
+  pointer-events: none;
+}
+
+/* Fim das páginas: a cena de rodapé (pinheiros, boneco de neve, presentes, bengala) */
+.xmas-end {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+  padding: 24px 0 8px;
+  line-height: 0;
+}
+.xmas-pine {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 0;
+}
+
+/* A estrela dos pinheiros pisca em degraus */
+.xmas-star {
+  animation: xmas-twinkle 1.6s steps(1, end) infinite;
+}
+@keyframes xmas-twinkle {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* O trenó com as renas: atravessa a faixa do topo a cada ~40 s (8 s de travessia, em 32 degraus) */
+.xmas-sleigh {
+  position: absolute;
+  top: 6px;
+  left: -110px;
+  animation: xmas-sleigh 40s infinite 6s backwards;
+}
+@keyframes xmas-sleigh {
+  0% {
+    left: -110px;
+    animation-timing-function: steps(32, end);
+  }
+  20%,
+  100% {
+    left: 100%;
+  }
+}
+
+/* Selo "FELIZ NATAL!" ao lado do título do Feed (vermelho de decoração, nunca de controle) */
+.xmas-ribbon {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 8px;
+  border: 2px solid var(--color-outline);
+  background: var(--color-xmas-red);
+  color: var(--color-snow);
+  font-family: var(--font-pixel);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-transform: uppercase;
+  -webkit-font-smoothing: none;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Selo da carta do Natal: no pé da carta, por cima da moldura (BOM MENINO no Craque, ESTRAGA-NATAL no Perna de Pau) */
+.xmas-card-seal {
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+  z-index: 3;
+  translate: -50% 0;
+  padding: 2px 8px;
+  border: 2px solid var(--color-outline);
+  box-shadow: 3px 3px 0 var(--color-outline);
+  font-family: var(--font-pixel);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-transform: uppercase;
+  -webkit-font-smoothing: none;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.xmas-card-seal-craque {
+  background: var(--color-xmas-red);
+  color: var(--color-snow);
+}
+.xmas-card-seal-flop {
+  background: #3b4047;
+  color: var(--color-text);
+}
+
+/* Nuvem de chuva do Estraga-Natal: em cima da carta, a chuva cai em degraus (parada com reduzir movimento) */
+.xmas-cloud {
+  position: absolute;
+  top: -26px;
+  left: 50%;
+  z-index: 3;
+  translate: -50% 0;
+  width: 64px;
+  height: 24px;
+  line-height: 0;
+  pointer-events: none;
+}
+.xmas-drop {
+  position: absolute;
+  top: 22px;
+  width: 2px;
+  height: 6px;
+  background: var(--color-snow-shadow);
+  animation: xmas-rain 0.8s steps(4, end) infinite;
+}
+.xmas-drop-1 {
+  animation-delay: -0.3s;
+}
+.xmas-drop-2 {
+  animation-delay: -0.55s;
+}
+@keyframes xmas-rain {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-bulb,
+  .xmas-flake,
+  .xmas-drop,
+  .xmas-star {
+    animation: none !important;
+  }
+
+  .xmas-top .xmas-sleigh {
+    display: none;
+  }
+}

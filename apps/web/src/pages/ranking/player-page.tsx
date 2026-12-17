@@ -4,6 +4,7 @@ import { PixelText } from '../../components/ui/pixel-text';
 import { PlayerCard } from '../../features/group/player-card';
 import { useCurrentGroup } from '../../features/group/use-current-group';
 import { usePlayerProfile } from '../../features/ranking/queries';
+import { StickerButton } from '../../features/natal/sticker-button';
 import { PlayerStats } from '../../features/ranking/player-stats';
 import { RouteButton } from '../../features/rounds/route-button';
 import { ApiError } from '../../lib/api';
@@ -89,6 +90,7 @@ function Player({
             badges={data.badges}
             ranking={{ rank: data.rank, average: data.stats.average, inRanking: data.inRanking }}
           />
+          <StickerButton profile={data} mine={data.membershipId === myId} />
           <PlayerStats profile={data} />
         </>
       )}
