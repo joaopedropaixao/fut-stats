@@ -5,7 +5,7 @@
 | **Fatia** | `votos-do-craque` (#30 da Trilha) |
 | **Modo** | Par |
 | **Parte de** | — |
-| **Status** | rascunho (Portão 1) |
+| **Status** | aprovado em 17 dez 2026 |
 | **Base** | develop @ebcc839 |
 | **Depende de** | `votacao` |
 | **Toca em** | `packages/domain/src/round-score`, `packages/shared/src/voting.ts`, `apps/api/src/voting`, `apps/web/src/pages/voting/result-page.tsx`, `apps/web/src/features/pack/craque-extras.tsx`, `apps/web/src/features/voting/result-block.tsx`, `CONTEXT.md` |
@@ -136,7 +136,16 @@ depois de `CLOSED`.
 - Recordes, Ranking e Perfil.
 
 ## Perguntas respondidas pelo dono
-(Portão 1)
+Portão 1, 17 dez 2026: ok com todas as recomendações.
+- Onde aparece → página do resultado (placa) e Histórico (linha); não na carta do pacote/presente nem na imagem de compartilhar.
+- Perna de Pau → não mostra contagem de votos.
+- Formato → "7 de 12 votos" (12 = quem votou).
+- Empate de Craques → cada um mostra o mesmo número na própria placa; desempate pela nota: só o vencedor mostra. Sem "2º colocado".
+- Rodadas antigas → sim, sem recálculo.
+- Rodapé → "Os votos são anônimos: ninguém vê quem votou em quem."
+- Atenção do orquestrador: no print de 390 px a neve do chão de Natal parecia cobrir o pé da placa. É o chão fixo
+  (atrás da barra de abas) aparecendo no recorte de um elemento mais alto que a tela; o QA confere na tela real (C15)
+  que, rolando, a placa nunca fica embaixo do chão nem da barra de abas.
 
 ## QA
 (Preenchido no fim.)
