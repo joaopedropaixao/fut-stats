@@ -12,6 +12,7 @@ import { Sheet } from '../../components/ui/sheet';
 import { apiErrorMessage } from '../../lib/api';
 import { MemberAvatar } from '../rounds/member-avatar';
 import { CommentSection } from './comment-section';
+import { postMenuActions } from './post-menu';
 import { postWhen } from './post-when';
 import { whatsappUrl } from './post-share';
 import { useDeletePost, useReact } from './queries';
@@ -28,7 +29,8 @@ type PostCardProps = {
 /**
  * Uma resenha: grande momento (contorno de 3px, sombra dura, entrada em degraus nos 3 primeiros) com o autor
  * (rosto, apelido, selo ADMIN, quando), o título em pixel, o texto corrido com as quebras de linha, as 5 reações
- * e os comentários, que abrem no card. O "⋯" (editar, compartilhar, apagar) só vem para o admin (`canManage`).
+ * e os comentários, que abrem no card. O "⋯" vem em todo card, só com o que quem vê pode fazer: compartilhar no
+ * WhatsApp é de todos; editar e apagar só com `canManage` (a API diz: admin em qualquer uma, jogador na própria).
  */
 export function PostCard({ groupId, post, index, notify }: PostCardProps) {
   const [open, setOpen] = useState(false);
@@ -60,7 +62,7 @@ export function PostCard({ groupId, post, index, notify }: PostCardProps) {
             {post.editedAt && <span className="text-caption text-text-muted">editada</span>}
           </span>
         </div>
-        {post.canManage && <PostMenu groupId={groupId} post={post} notify={notify} />}
+        <PostMenu groupId={groupId} post={post} notify={notify} />
       </header>
 
       <div className="flex flex-col gap-3 p-4">
@@ -126,6 +128,7 @@ function PostMenu({
   const navigate = useNavigate();
   const [confirm, setConfirm] = useState(false);
   const remove = useDeletePost(groupId);
+  const actions = postMenuActions(post.canManage);
 
   const share = () =>
     window.open(whatsappUrl(post, `${window.location.origin}/`), '_blank', 'noopener,noreferrer');
@@ -148,14 +151,16 @@ function PostMenu({
       <RowMenu label={`Mais opções da resenha de ${post.author.nickname}`}>
         {(close) => (
           <>
-            <MenuItem
-              icon="pencil"
-              label="Editar"
-              onClick={() => {
-                close();
-                void navigate(`/resenhas/${post.id}/editar`);
-              }}
-            />
+            {actions.includes('edit') && (
+              <MenuItem
+                icon="pencil"
+                label="Editar"
+                onClick={() => {
+                  close();
+                  void navigate(`/resenhas/${post.id}/editar`);
+                }}
+              />
+            )}
             <MenuItem
               icon="share"
               label="Compartilhar no WhatsApp"
@@ -164,19 +169,21 @@ function PostMenu({
                 share();
               }}
             />
-            <MenuItem
-              icon="trash"
-              label="Apagar"
-              className="text-[#fca5a5]"
-              onClick={() => {
-                close();
-                setConfirm(true);
-              }}
-            />
+            {actions.includes('delete') && (
+              <MenuItem
+                icon="trash"
+                label="Apagar"
+                className="text-[#fca5a5]"
+                onClick={() => {
+                  close();
+                  setConfirm(true);
+                }}
+              />
+            )}
           </>
         )}
       </RowMenu>
-      {confirm && (
+      {actions.includes('delete') && confirm && (
         <Sheet
           title="Apagar a resenha?"
           onClose={() => setConfirm(false)}
