@@ -127,7 +127,7 @@ function Posts({
           Resenhas
         </PixelText>
         {!empty && <NewPostKey limited={limited} size={44} />}
-        {limited && <PostLimitNote id="limite-resenhas" className="basis-full" />}
+        {limited && !empty && <PostLimitNote id="limite-resenhas" className="basis-full" />}
       </div>
       {posts.isError && !posts.data ? (
         <ErrorState
