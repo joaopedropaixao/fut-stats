@@ -60,7 +60,7 @@ export const pushPayloadSchema = z.object({
   body: z.string(),
   /** Caminho no app, com `?grupo=<groupId>`. */
   url: z.string(),
-  /** `${type}:${roundId}`: o aviso novo substitui o antigo na bandeja. */
+  /** `${type}:${roundId}` (`POST_PUBLISHED:${postId}` na resenha): o aviso novo substitui o antigo na bandeja. */
   tag: z.string(),
 });
 
@@ -92,7 +92,11 @@ export type AnnouncePushInput = z.infer<typeof announcePushInputSchema>;
 export type AnnouncePushResult = z.infer<typeof announcePushResultSchema>;
 export type PushPayload = z.infer<typeof pushPayloadSchema>;
 
-export type NotificationData = {
+/** Os avisos que vêm de um evento da rodada. */
+export type RoundNotificationType = Exclude<NotificationType, 'POST_PUBLISHED'>;
+
+/** O que o aviso de rodada precisa (`ROUND_CREATED`, `TEAMS_PUBLISHED`, `VOTING_OPENED`, `RESULT_OUT`). */
+export type RoundNotificationData = {
   groupId: string;
   groupName: string;
   roundId: string;
@@ -102,6 +106,20 @@ export type NotificationData = {
   /** ISO; só em `VOTING_OPENED`. */
   votingDeadline?: string;
 };
+
+/** O que o aviso de resenha nova (`POST_PUBLISHED`) precisa. */
+export type PostNotificationData = {
+  groupId: string;
+  groupName: string;
+  postId: string;
+  /** Apelido de quem publicou. */
+  authorNickname: string;
+  /** Título da resenha (até 60 caracteres); `null` quando não tem. */
+  postTitle: string | null;
+};
+
+/** Os dados do aviso de rodada (nome de antes da `resenha-aberta`). */
+export type NotificationData = RoundNotificationData;
 
 const WEEKDAYS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'] as const;
 const MONTHS = [
@@ -151,15 +169,39 @@ function deadlineAt(iso: string): string {
  * Monta título (o nome da pelada), texto, url e tag de cada tipo. Fonte única dos textos (tabela do spec). Datas no
  * formato do app, no fuso de Brasília. O resultado não diz quem foi o Craque: o suspense é do pacote.
  */
-export function notificationContent(type: NotificationType, data: NotificationData): PushPayload {
-  const { groupId, groupName, roundId, roundNumber } = data;
-  const withGroup = (path: string) => `${path}?grupo=${encodeURIComponent(groupId)}`;
+export function notificationContent(
+  type: 'POST_PUBLISHED',
+  data: PostNotificationData,
+): PushPayload;
+export function notificationContent(
+  type: RoundNotificationType,
+  data: RoundNotificationData,
+): PushPayload;
+export function notificationContent(
+  type: NotificationType,
+  data: RoundNotificationData | PostNotificationData,
+): PushPayload {
+  const withGroup = (path: string) => `${path}?grupo=${encodeURIComponent(data.groupId)}`;
+  if (type === 'POST_PUBLISHED') {
+    const post = data as PostNotificationData;
+    return {
+      type,
+      title: post.groupName,
+      body: post.postTitle
+        ? `${post.authorNickname} publicou uma resenha: "${post.postTitle}"`
+        : `${post.authorNickname} publicou uma resenha no Feed.`,
+      url: withGroup('/'),
+      tag: `${type}:${post.postId}`,
+    };
+  }
+  const round = data as RoundNotificationData;
+  const { groupName, roundId, roundNumber } = round;
   const base = { type, title: groupName, tag: `${type}:${roundId}` };
   switch (type) {
     case 'ROUND_CREATED':
       return {
         ...base,
-        body: `Rodada ${roundNumber} marcada: ${roundWhen(data.scheduledAt)}. Confirme sua presença.`,
+        body: `Rodada ${roundNumber} marcada: ${roundWhen(round.scheduledAt)}. Confirme sua presença.`,
         url: withGroup(`/rodadas/${roundId}`),
       };
     case 'TEAMS_PUBLISHED':
@@ -171,8 +213,8 @@ export function notificationContent(type: NotificationType, data: NotificationDa
     case 'VOTING_OPENED':
       return {
         ...base,
-        body: data.votingDeadline
-          ? `Votação aberta. Dê suas notas até ${deadlineAt(data.votingDeadline)}.`
+        body: round.votingDeadline
+          ? `Votação aberta. Dê suas notas até ${deadlineAt(round.votingDeadline)}.`
           : 'Votação aberta. Dê suas notas.',
         url: withGroup(`/rodadas/${roundId}/votar`),
       };

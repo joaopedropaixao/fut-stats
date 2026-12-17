@@ -406,8 +406,7 @@ describe('registro do feed', () => {
       });
       const body = { title: 'T', body: 'Corpo' };
 
-      // 403: jogador mexe em resenha; jogador apaga comentário de outro.
-      await createPost(c, c.davi, body).expect(403);
+      // 403: jogador mexe na resenha de outro (escrever a própria é de todos); jogador apaga comentário de outro.
       await editPost(c, c.davi, post.id, body).expect(403);
       await deletePost(c, c.davi, post.id).expect(403);
       await deleteComment(c, c.davi, post.id, comment.id).expect(403);

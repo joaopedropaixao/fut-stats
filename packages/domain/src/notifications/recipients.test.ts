@@ -63,6 +63,16 @@ describe('notificationRecipients', () => {
     expect(byAdmin).not.toContain('m7');
   });
 
+  it('resenha-aberta C16: resenha publicada vai para todos os ativos menos o autor (inclusive se o autor é admin)', () => {
+    const active = ids(20);
+    const recipients = notificationRecipients('POST_PUBLISHED', {
+      activeMemberIds: active,
+      actorId: 'm4',
+    });
+    expect(recipients).toEqual(active.filter((id) => id !== 'm4'));
+    expect(recipients).toHaveLength(19);
+  });
+
   it('C5: lista vazia de escalados não tem destinatário, em qualquer tipo', () => {
     for (const type of ['TEAMS_PUBLISHED', 'VOTING_OPENED'] as const) {
       expect(

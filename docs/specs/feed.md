@@ -39,7 +39,7 @@ escrevem, com reações e comentários de todo mundo. É o que dá vida ao app e
   6. `PRESENCE`: presença aberta para a próxima rodada (`SCHEDULED`).
   Os tipos 1, 2, 5 e 6 olham a **rodada da vez** (`pickCurrentRound`); no máximo um aviso por tipo. O primeiro da
   lista é o aviso grande; os outros aparecem em linha.
-- **Resenha:** só admin escreve (visão do produto). Título opcional com até 60 caracteres; texto obrigatório com
+- **Resenha:** só admin escreve (visão do produto) _(mudou na `resenha-aberta` (17 dez 2026): todo jogador escreve, com limite de 2 por dia, o admin edita e apaga qualquer uma e o jogador só a própria; ver `docs/specs/resenha-aberta.md`)_. Título opcional com até 60 caracteres; texto obrigatório com
   até 1000, com quebra de linha. **Só texto na v1** (imagem pede um serviço de arquivos novo).
 - **Reação:** uma por pessoa por resenha, de uma lista fechada de 5 (`POST_REACTIONS`): bola ("golaço, curti o lance"), bagre
   (a zoeira de "joga mal hoje"), OSS! (respeito e raça), cartão amarelo ("essa foi feia") e pipocou ("amarelou, fugiu
