@@ -236,3 +236,18 @@ a 1ª rodada do QA teve falhas de banco de teste usado ao mesmo tempo por outro 
 Console sem erros do app (só os 403/404/409 provocados de propósito). Sugestão do QA, para o dono: depois do 409 o
 formulário ainda mostra "Você ainda pode publicar 1 resenha hoje." junto do erro (igual ao p6 aprovado). Resolvida no
 ajuste `aviso-limite-resenha`: a linha foi removida do formulário.
+
+### QA do ajuste `aviso-limite-resenha` (17 dez 2026, volta 1: aprovado)
+
+| Cenário | Resultado | Evidência |
+|---|---|---|
+| C24 (2 e 1 vaga) | ✅ | formulário sem linha de vagas; Publicar logo depois do contador, no mesmo lugar do admin |
+| C25 (0 vagas) | ✅ | tecla apagada + quadro no Feed; rota com quadro e "Voltar" |
+| C26 (409 real) | ✅ | aviso com a mensagem do limite, texto mantido, sem linha, Publicar à mostra |
+| Erro de rede 390x844 | ✅ | aviso não cobre o Publicar (antes cobria, com a linha) |
+| C29 (320/375/390/430/1280) | ✅ | sem rolagem horizontal, corte ou alvo < 44 px |
+| C30 (admin) | ✅ | igual a antes |
+| Teste | ✅ | `apps/web/src/pages/feed/post-form-page.test.tsx` |
+
+Fora do escopo, para o dono: em telas baixas (375x667, 320x568) o aviso de erro global ainda cobre o Publicar (já
+existia, também no admin); vira ajuste do componente de aviso se o dono quiser.
