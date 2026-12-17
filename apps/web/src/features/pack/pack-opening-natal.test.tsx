@@ -33,14 +33,14 @@ describe('a abertura só vira presente para partida a partir de 17 dez, no perí
     expect(html).not.toContain('var(--color-xmas-red)');
   });
 
-  it('C44: partida de 17 dez às 00h00 (Brasília), no período: o presente no lugar do pacote', () => {
+  it('C45: partida de 17 dez às 00h00 (Brasília), no período: o presente no lugar do pacote', () => {
     const html = open('2026-12-17T03:00:00.000Z', true);
     expect(html).toContain('aria-label="Presente da rodada 12"');
     expect(html).toContain('aria-label="Abrir o presente da rodada 12"');
     expect(html).toContain('var(--color-xmas-red)');
   });
 
-  it('C45: depois de 6 jan, mesmo a partida de Natal abre o pacote de sempre', () => {
+  it('C46: depois de 6 jan, mesmo a partida de Natal abre o pacote de sempre', () => {
     const html = open('2026-12-24T23:00:00.000Z', false);
     expect(html).toContain('aria-label="Pacote da rodada 12"');
     expect(html).toContain('aria-label="Abrir o pacote da rodada 12"');

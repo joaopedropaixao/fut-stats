@@ -49,13 +49,13 @@ describe('resultado de Natal: só partida a partir de 17 dez 2026, 00h00 de Bras
     expect(isChristmasResult(new Date('2026-12-16T23:59:59-03:00'), NOW)).toBe(false);
   });
 
-  it('C44: partida em 17 dez às 00h00 de Brasília é resultado de Natal', () => {
+  it('C45: partida em 17 dez às 00h00 de Brasília é resultado de Natal', () => {
     expect(isChristmasResult(new Date('2026-12-17T00:00:00-03:00'), NOW)).toBe(true);
     expect(isChristmasResult(new Date('2026-12-17T03:00:00.000Z'), NOW)).toBe(true);
     expect(isChristmasResult(new Date('2026-12-30T20:00:00-03:00'), NOW)).toBe(true);
   });
 
-  it('C45: depois de 6 jan o resultado volta ao normal, mesmo de partida de Natal', () => {
+  it('C46: depois de 6 jan o resultado volta ao normal, mesmo de partida de Natal', () => {
     const match = new Date('2026-12-24T20:00:00-03:00');
     expect(isChristmasResult(match, new Date('2027-01-06T23:59:59-03:00'))).toBe(true);
     expect(isChristmasResult(match, new Date('2027-01-07T00:00:00-03:00'))).toBe(false);

@@ -25,12 +25,12 @@ function inSeason<T>(run: () => T): T {
 }
 
 describe('useChristmasResult: o relógio no período E a partida a partir de 17 dez (C44, C45, C46)', () => {
-  it('C44: partida de 16 dez 23h59 (Brasília) não; de 17 dez 00h00 sim, no período', () => {
+  it('C44/C45: partida de 16 dez 23h59 (Brasília) não; de 17 dez 00h00 sim, no período', () => {
     expect(inSeason(() => render('2026-12-17T02:59:59.000Z'))).toContain('normal');
     expect(inSeason(() => render('2026-12-17T03:00:00.000Z'))).toContain('natal');
   });
 
-  it('C45: com o relógio fora do período, nenhuma partida é de Natal', () => {
+  it('C46: com o relógio fora do período, nenhuma partida é de Natal', () => {
     expect(render('2026-12-24T23:00:00.000Z')).toContain('normal');
   });
 

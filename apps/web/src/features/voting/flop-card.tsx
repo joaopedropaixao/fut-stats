@@ -82,8 +82,9 @@ export function FlopCard({
       )}
       <EdgeCrack height={12} scale={3} className="left-36" />
       <FootSprite className="pointer-events-none absolute -bottom-4 -left-3 h-11 w-12" />
-      <ChristmasCardSeal kind="flop" />
-      <ChristmasRainCloud />
+      {/* Só no resultado de Natal (partida a partir de 17 dez, no período): o selo e a nuvem não olham só o relógio */}
+      {christmas && <ChristmasCardSeal kind="flop" />}
+      {christmas && <ChristmasRainCloud />}
     </article>
   );
 }

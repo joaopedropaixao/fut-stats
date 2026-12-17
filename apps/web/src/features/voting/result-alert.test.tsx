@@ -38,7 +38,7 @@ describe('aviso grande do resultado (ouro de identidade e tecla amarela)', () =>
   });
 });
 
-describe('aviso grande do resultado no período do Natal (C22, C44, C45)', () => {
+describe('aviso grande do resultado no período do Natal (C22, C44, C45, C46)', () => {
   const season = (on: boolean) => vi.mocked(useChristmas).mockReturnValue(on);
 
   it('no período, partida de Natal: o ícone vira o presente e a tecla diz "Abrir presente"', () => {
@@ -79,7 +79,7 @@ describe('aviso grande do resultado no período do Natal (C22, C44, C45)', () =>
     }
   });
 
-  it('C45: fora do período (depois de 6 jan), até a partida de Natal vê o pacote dourado e "Abrir pacote"', () => {
+  it('C46: fora do período (depois de 6 jan), até a partida de Natal vê o pacote dourado e "Abrir pacote"', () => {
     const html = render(true, NATAL_MATCH);
     expect(html).toContain('Abrir pacote');
     expect(html).not.toContain('Abrir presente');
