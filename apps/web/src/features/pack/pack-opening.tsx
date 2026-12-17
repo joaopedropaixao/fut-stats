@@ -1,5 +1,6 @@
 import type { RoundResult } from '@fut-stats/shared';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
+import { PixelDigits } from '../../components/ui/pixel-digits';
 import { PixelText } from '../../components/ui/pixel-text';
 import { Button } from '../../components/ui/button';
 import { cn } from '../../lib/cn';
@@ -10,7 +11,12 @@ import { buildDeck, type PackCard } from './deck';
 import { CraqueNumbers, PhraseBanner } from './craque-extras';
 import { buildFrames, clueTimes, cluesAt, frameDuration, type Frame } from './frames';
 import { FlopPackCard, MinePackCard } from './pack-cards';
-import { cardsHeading, frameAnnouncement, packSectionLabel } from './pack-text';
+import {
+  cardsHeading,
+  frameAnnouncement,
+  giftLabelDigitScale,
+  packSectionLabel,
+} from './pack-text';
 import { BurstSprite, PackBody, PackFlap, PackSprite, StarSprite } from './pack-sprites';
 import { ShareButton } from './share-button';
 
@@ -265,11 +271,20 @@ function PackLabel({ number }: { number: number }) {
     <div
       className={cn(
         'absolute inset-x-0 flex flex-col items-center text-on-accent',
-        gift ? 'top-[136px] h-8 justify-center [&>*]:leading-4' : 'top-[132px] gap-0.5',
+        gift ? 'top-[134px] h-8 justify-center [&_*]:leading-4' : 'top-[132px] gap-0.5',
       )}
     >
       <PixelText>Craque</PixelText>
-      <PixelText>{`Rodada ${number}`}</PixelText>
+      {gift ? (
+        // Na etiqueta do presente o número tem escala própria: com 2 ou 3 dígitos ("RODADA 11", "RODADA 999") ele
+        // precisa caber dentro do contorno
+        <span className="inline-flex items-center gap-2">
+          <PixelText>Rodada</PixelText>
+          <PixelDigits value={number} scale={giftLabelDigitScale(number)} decorative />
+        </span>
+      ) : (
+        <PixelText>{`Rodada ${number}`}</PixelText>
+      )}
     </div>
   );
 }

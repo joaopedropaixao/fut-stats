@@ -37,8 +37,8 @@ function buildGift(): string[] {
   // A etiqueta: contorno preto e miolo creme
   for (let y = 16; y <= 21; y++) {
     const border = y === 16 || y === 21;
-    const label = border ? 'K'.repeat(16) : `K${'C'.repeat(14)}K`;
-    rows[y] = `${rows[y]!.slice(0, 3)}${label}${rows[y]!.slice(19)}`;
+    const label = border ? 'K'.repeat(18) : `K${'C'.repeat(16)}K`;
+    rows[y] = `${rows[y]!.slice(0, 2)}${label}${rows[y]!.slice(20)}`;
   }
   return rows;
 }

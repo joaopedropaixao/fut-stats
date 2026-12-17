@@ -4,6 +4,7 @@ import {
   cardAnnouncement,
   frameAnnouncement,
   cardsHeading,
+  giftLabelDigitScale,
   openAgainLabel,
   packSectionLabel,
   preparingLabel,
@@ -114,5 +115,12 @@ describe('título e seção da abertura (Natal)', () => {
   it('no período: presente', () => {
     expect(packSectionLabel(true, 8)).toBe('Presente da rodada 8');
     expect(cardsHeading(true)).toBe('Cartas do presente');
+  });
+});
+
+describe('número da rodada na etiqueta do presente', () => {
+  it('até 2 dígitos na escala 2 (18 px de altura); de 3 dígitos em diante na escala 1, para caber em "RODADA 999"', () => {
+    for (const n of [1, 9, 10, 11, 99]) expect(giftLabelDigitScale(n)).toBe(2);
+    for (const n of [100, 101, 999, 1000]) expect(giftLabelDigitScale(n)).toBe(1);
   });
 });

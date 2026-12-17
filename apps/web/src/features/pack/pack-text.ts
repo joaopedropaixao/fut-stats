@@ -73,3 +73,11 @@ export function packSectionLabel(gift: boolean, roundNumber: number): string {
 export function cardsHeading(gift: boolean): string {
   return gift ? 'Cartas do presente' : 'Cartas do pacote';
 }
+
+/**
+ * A escala dos dígitos do número da rodada na etiqueta do presente: a etiqueta tem 128 px de miolo; "RODADA" ocupa 82, então
+ * até 2 dígitos cabem na escala 2 (14 px cada) e de 3 em diante, na escala 1 (7 px cada, até "RODADA 999").
+ */
+export function giftLabelDigitScale(number: number): 1 | 2 {
+  return String(number).length <= 2 ? 2 : 1;
+}

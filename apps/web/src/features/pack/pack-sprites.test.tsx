@@ -38,13 +38,13 @@ describe('presente de Natal no lugar do pacote (C19)', () => {
     expect(GIFT_MAP[1]!.slice(18)).toBe('....');
   });
 
-  it('a etiqueta creme com contorno preto ocupa as linhas 16 a 21, colunas 3 a 18', () => {
+  it('a etiqueta creme com contorno preto ocupa as linhas 16 a 21, colunas 2 a 19 (cabe "RODADA 999")', () => {
     for (let y = 16; y <= 21; y++) {
-      const label = GIFT_MAP[y]!.slice(3, 19);
+      const label = GIFT_MAP[y]!.slice(2, 20);
       expect(label[0]).toBe('K');
-      expect(label[15]).toBe('K');
-      if (y === 16 || y === 21) expect(label).toBe('K'.repeat(16));
-      else expect(label.slice(1, 15)).toBe('C'.repeat(14));
+      expect(label[17]).toBe('K');
+      if (y === 16 || y === 21) expect(label).toBe('K'.repeat(18));
+      else expect(label.slice(1, 17)).toBe('C'.repeat(16));
     }
     // fora das linhas da etiqueta não há creme
     expect(GIFT_MAP.slice(0, 16).join('')).not.toContain('C');
