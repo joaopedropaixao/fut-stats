@@ -97,6 +97,8 @@ export const resultPlayerSchema = votingPlayerSchema.extend({
   ownGoals: z.number().int(),
   isMvp: z.boolean(),
   isFlop: z.boolean(),
+  /** Votos de Craque que recebeu (pacotes que o escolheram). Só para quem é Craque (`isMvp`); null para os outros. */
+  mvpVotes: z.number().int().nonnegative().nullable(),
 });
 
 export const roundResultSchema = z.object({

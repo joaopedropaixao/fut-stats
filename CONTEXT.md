@@ -253,6 +253,9 @@ aceitam o que foi carimbado (passar array cru não compila). Calcule as notas an
 - `tallyAwards`: mais votado leva. Empate: `ROUND_SCORE` (padrão) dá o Craque à maior nota da rodada e o Perna de Pau
   à menor; quem não tem nota perde o desempate; se a nota empatar (ou ninguém tiver nota), todos levam.
   `SHARE` = todos os empatados levam; `NONE` = ninguém leva.
+- `countAwardVotes(ballots: readonly Pick<AwardBallot, 'mvpId' | 'flopId'>[]): Record<string, { mvp: number; flop: number }>`:
+  quantos votos de Craque e de Perna de Pau cada jogador recebeu; só quem recebeu algum voto aparece (lista vazia → `{}`).
+  Não apura nada (quem leva o prêmio é `tallyAwards`); só conta. A API usa para o `mvpVotes` do resultado.
 
 **Não faz:** não lança erro; não controla prazo nem abertura/fechamento da votação; não guarda votos (recebe ids);
 não exige que todos votem (só que quem vota avalie todos); não diz se ainda dá para votar ou editar (`isVotingOpen`,
@@ -571,6 +574,12 @@ o pacote inteiro numa transação (nenhuma nota antiga sobra). `Round.closedAt` 
 - `GET /result` → `RoundResult` (`CLOSED`; senão 409 `RESULT_NOT_READY`): placar, `mvps`, `flops`, `players` em ordem
   de nota (sem nota por último, depois pelo apelido) com `rank` da rodada (empate divide a posição, como `rankByRating`),
   gols, assistências e gols contra. `votes` = `{ voted: votos enviados, total: quem jogou }`.
+  `mvpVotes` (fatia `votos-do-craque`): quantos pacotes escolheram o jogador Craque, **só em quem é Craque** (`isMvp`;
+  `null` nos outros, e o Perna de Pau não mostra contagem: decisão do dono, 17 dez 2026). É a contagem
+  (`countAwardVotes`) lida dos votos da rodada ao montar a resposta, não um campo gravado: os votos não mudam depois de
+  `CLOSED`, então o número é estável, vale para as rodadas antigas sem migration nem recálculo e continua contando o voto
+  de quem foi desativado depois. No duo os dois mostram o mesmo número; se o desempate foi pela nota, só quem levou o
+  Craque mostra. Sem votos: sem Craque, todos `null`. Anonimato mantido: só a contagem, nunca quem votou em quem.
 - Quem erra de grupo, não é membro ou está inativo → 404; rodada de outro grupo pedida pelo grupo do usuário → 404.
 - **Trava por rodada:** `RoundLockService` (`apps/api/src/rounds/round-lock.service.ts`), usada por `match` e `voting`.
   Votar, encerrar e fechar sozinho rodam nela: dois `PUT` do mesmo votante dão dois 200 e um voto só (o último vence);
@@ -602,7 +611,7 @@ a resenha não apaga as linhas dela, senão ninguém descobre quem apagou). O co
 placar), `MATCH_FINISHED`, `VOTING_OPENED`, `VOTING_CLOSED` (pelo admin, pelo prazo ou porque todos votaram),
 `EVENT_LAUNCHED` e `EVENT_REMOVED`.
 
-**Ações do feed** (7, `FEED_LOG_ACTIONS`): `POST_CREATED`, `POST_EDITED`, `POST_DELETED`, `COMMENT_CREATED`,
+**Ações do feed** (7, `FEED_LOG_ACTIONS`; o `POST_CREATED` também é o contador do limite diário de resenhas, ver "Feed"): `POST_CREATED`, `POST_EDITED`, `POST_DELETED`, `COMMENT_CREATED`,
 `COMMENT_DELETED`, `REACTION_SET` (colocar ou trocar) e `REACTION_REMOVED`. O que fica em `before`/`after`:
 `POST_CREATED` `null` → `{ postId, title, body }`; `POST_EDITED` `{ postId, title, body }` → `{ postId, title, body }`;
 `POST_DELETED` `{ postId, authorId, title, body, reactionCount, commentCount }` → `null`; `COMMENT_CREATED` `null` →
@@ -1124,9 +1133,9 @@ guarda (12 h).
 ### Feed: avisos e resenhas: `feedAlerts` / `validatePostInput` / `validateCommentText` ✅
 
 **O que é:** a tela inicial do app (`packages/domain/src/feed`): em cima, os **avisos** do que está acontecendo (um
-grande por vez, os outros em linha); embaixo, as **resenhas** que os admins escrevem, com reações e comentários de
+grande por vez, os outros em linha); embaixo, as **resenhas** que os jogadores escrevem, com reações e comentários de
 todo mundo. Decidido pelo dono (22 out 2026: um aviso grande por vez, ordem resultado > votação > presença; 14 nov
-2026, P6: resenha só de texto na v1).
+2026, P6: resenha só de texto na v1; 17 dez 2026, `resenha-aberta`: todo jogador escreve, com limite e aviso).
 
 **Avisos, `feedAlerts(rounds, now)`:** saem do estado das rodadas, **não ficam gravados**. Cada aviso é
 `{ type, roundId }`, no máximo um por tipo, na ordem de prioridade de `FEED_ALERT_TYPES` (o primeiro é o aviso grande):
@@ -1142,13 +1151,28 @@ Na tela, o `RESULT` cujo pacote já foi aberto **neste aparelho** (`hasOpenedRes
 da lista vira o aviso grande. Sem aviso grande (nenhum aviso, ou só resultados já abertos), o Feed mostra "Nenhuma
 rodada marcada" (admin com a tecla "Criar rodada") e as linhas ficam abaixo. No máximo uma tecla amarela na tela.
 
-**Resenha:** só **admin** escreve, edita e apaga (qualquer admin, de qualquer resenha). Título opcional até 60
+**Resenha:** todo **membro ativo com conta** escreve (admin, mensalista e avulso; o convidado, sem conta, não; se
+vincular a conta, escreve como os outros). Mudou na `resenha-aberta` (17 dez 2026): antes só o admin escrevia. Quem
+edita e apaga: o **admin, qualquer resenha** (o autor continua o original; o registro guarda quem editou ou apagou);
+o **jogador, só a própria**, e outra dá 403 `NOT_OWN_POST` (depois do 404 de resenha de outro grupo). A permissão
+vem por resenha na lista (`canManage`: admin em todas, jogador só nas dele); **compartilhar no WhatsApp é de todos,
+em qualquer resenha** (o front não decide permissão). Título opcional até 60
 caracteres (`POST_TITLE_MAX_LENGTH`); texto obrigatório até 1000 (`POST_BODY_MAX_LENGTH`), com quebra de linha. Só texto.
 `validatePostInput({ title, body }): PostInputError[]` (`TITLE_TOO_LONG`, `BODY_EMPTY`, `BODY_TOO_LONG`,
 `INVALID_CHARACTERS`; lista vazia = válida). Conta o caractere visível (grafema), como o apelido, e a quebra de linha
 (`\n` ou `\r\n`) vale e conta como um; controle solto (`\r`, tab, `\0`) e invisível não. Entrada já sem espaço nas
 pontas e em NFC (o schema do shared faz). Título vazio vira `null`. Apagar a resenha apaga reações e comentários;
 o autor que ficou inativo continua aparecendo como autor.
+
+**Limite de publicação** (`resenha-aberta`): o jogador publica no máximo `POSTS_PER_DAY = 2` resenhas por **dia civil de
+Brasília** (00h00 a 23h59, UTC-3 fixo; `brasiliaDayStart(now)`), o admin sem limite. `postsLeftToday(actor, publishedToday,
+{ dailyLimit })` devolve as vagas (0 a 2; `null` para o admin). A conta vem do `AuditLog` (`POST_CREATED` do autor
+no grupo desde as 00h00 de Brasília, sem coluna nova), então **a resenha apagada conta** (apagar não devolve a vaga,
+senão dava para publicar, apagar e publicar de novo, mandando push sem fim; vale também quando o admin apaga a do
+jogador). Duas publicações juntas do mesmo jogador andam uma de cada vez (trava `pg_advisory_xact_lock` por membro
+na transação), então nunca passa do limite. Estourou: 409 `POST_DAILY_LIMIT` (`{ code, message }`), nada gravado.
+Quem deixa de ser admin passa a ter limite na hora (contando o que já publicou no dia). `GET /posts` devolve
+`postsLeftToday` (o Feed sabe das vagas antes de abrir o formulário). Não há trava de escrita por grupo (decisão do dono).
 
 **Reação:** uma por pessoa por resenha, de uma lista fechada de 5 (`POST_REACTIONS`, nesta ordem: `BALL` Bola "golaço, curti o
 lance"; `CATFISH` Bagre, a zoeira de "joga mal hoje"; `OSS` OSS!, respeito e raça; `YELLOW_CARD` Cartão amarelo, "essa foi feia"; `POPCORN` Pipocou, "amarelou, fugiu da dividida"; enum `PostReactionType` do Prisma igual, `domain-enums.spec.ts` garante). Tocar em outra troca; tocar na
@@ -1159,16 +1183,19 @@ pelo dono à regra "o amarelo é só da tecla de ação": o ícone do cartão am
 **Comentário:** qualquer membro, até 280 caracteres (`COMMENT_MAX_LENGTH`), sem edição.
 `validateCommentText(text): TextFieldError | null` (mesma regra de caractere da resenha). Apaga o autor ou um admin
 (`canDeleteComment`); outro jogador recebe 403 `NOT_OWN_COMMENT`. A lista devolve no máximo os 200 mais recentes, em
-ordem de envio. Permissões: `canManagePost(actor)` (admin) e `canDeleteComment(actor, authorId)`.
+ordem de envio. Permissões: `canManagePost(actor, authorId)` (admin ou o autor: editar e apagar resenha) e
+`canDeleteComment(actor, authorId)`.
 
 **Contrato:** `packages/shared/src/feed.ts`; rotas sob `/api/groups/:groupId`: `GET /feed/alerts`, `GET|POST /posts`
 (paginado por cursor, 10 por página, da mais nova para a mais antiga), `GET|PATCH|DELETE /posts/:postId`,
 `PUT|DELETE /posts/:postId/reaction`, `GET|POST /posts/:postId/comments`, `DELETE /posts/:postId/comments/:commentId`.
-Usuário de outro grupo ou membro inativo: 404 em tudo. Seed: 3 resenhas de exemplo (uma sem título, uma longa com
+Usuário de outro grupo ou membro inativo: 404 em tudo. `POST /posts` é de todo membro (409 `POST_DAILY_LIMIT`);
+`PATCH|DELETE /posts/:postId` é do admin ou do autor (403 `NOT_OWN_POST`). Seed: 3 resenhas de exemplo (uma sem título, uma longa com
 quebra de linha) com reações e comentários.
 
 **Não faz:** imagem ou vídeo; link clicável e menção; responder, editar ou reagir a comentário; resenha gerada sozinha
-do resultado; moderação além do admin apagar (grupo de confiança); tempo real em reação e comentário; push.
+do resultado; moderação além do admin editar e apagar (grupo de confiança); tempo real em reação e comentário; trava de escrita
+por grupo; resenha-enquete (futura, continua só do admin). Editar resenha não avisa por push (publicar avisa: ver "Avisos (push)").
 
 **Evite:** gravar aviso no banco (tem que sair do estado das rodadas); repetir a ordem de prioridade na tela; deixar o
 front decidir quem pode editar ou apagar (`canManage` e `canDelete` vêm da API); contar caractere por `length`.
@@ -1196,9 +1223,10 @@ ao vivo direto dos services (eles só sinalizam).
 
 ### Avisos (push): `notificationRecipients` / `notificationContent` ✅
 
-**O que é:** o app avisa pelo celular, com o app fechado (Web Push), quando acontece algo da pelada. São 4 avisos
+**O que é:** o app avisa pelo celular, com o app fechado (Web Push), quando acontece algo da pelada. São 5 avisos
 (`NOTIFICATION_TYPES`, em `packages/domain/src/notifications`), todos por evento, nenhum agendado (resposta do dono à
-P7, 14 nov 2026; lembrete com hora marcada pede um agendador e a API gratuita dorme):
+P7, 14 nov 2026; lembrete com hora marcada pede um agendador e a API gratuita dorme). O 5º, `POST_PUBLISHED`, entrou
+na `resenha-aberta` (17 dez 2026):
 
 | Tipo              | Quando                                                                           | Quem recebe                                           | Abre              |
 | ----------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------- | ----------------- |
@@ -1206,6 +1234,7 @@ P7, 14 nov 2026; lembrete com hora marcada pede um agendador e a API gratuita do
 | `TEAMS_PUBLISHED` | o admin publica os times (despublicar não avisa; publicar de novo avisa de novo) | os escalados (titulares e reservas) que seguem ativos | aba Times         |
 | `VOTING_OPENED`   | o admin abre a votação                                                           | quem jogou a rodada e segue ativo                     | votar             |
 | `RESULT_OUT`      | a votação fecha (admin, último voto ou prazo, uma vez só por fechamento)         | todos os ativos do grupo                              | resultado         |
+| `POST_PUBLISHED`  | alguém publica uma resenha no Feed (jogador ou admin; **editar não avisa**)      | todos os ativos do grupo, menos o autor               | o Feed            |
 
 **Quem recebe:** `notificationRecipients(type, { activeMemberIds, lineupIds?, actorId })` devolve membershipIds, sem
 repetir, só de membro **ativo**, e **sem o ator** (quem causou a ação não recebe o próprio aviso; `actorId` `null` =
@@ -1215,7 +1244,11 @@ têm destinatário. Quem foi desativado depois de jogar não recebe.
 **O texto:** `notificationContent(type, data)` (shared) é a fonte única de título, texto, `url` e `tag`. O título é o
 **nome da pelada**; a data é a **real da rodada**, no formato do app e no fuso de Brasília ("sáb, 24 out, 9h"; o
 prazo da votação, "até sáb às 21h"), nunca um dia da semana fixo. O `RESULT_OUT` **não diz quem foi o Craque**: o
-suspense é do pacote. A `url` leva `?grupo=<groupId>` (o aviso pode ser de outra pelada do usuário; o app só troca
+suspense é do pacote. A resenha nova diz `<apelido> publicou uma resenha: "<título>"` (o título vai inteiro, até 60
+caracteres; o corpo da resenha não vai no aviso) ou, sem título, `<apelido> publicou uma resenha no Feed.`; abre o
+Feed (`/?grupo=<groupId>`) e a `tag` é `POST_PUBLISHED:<postId>`. Esse aviso não vem do sinal de eventos da rodada
+(resenha não é evento de rodada): o `PostsService` chama `NotificationsService.notifyPostPublished` depois do
+commit. A `url` leva `?grupo=<groupId>` (o aviso pode ser de outra pelada do usuário; o app só troca
 para uma pelada que é dele). A `tag` é `${type}:${roundId}`: o aviso novo substitui o antigo na bandeja.
 
 **Por aparelho:** a assinatura (`PushSubscription`: `endpoint` único, chaves, `userAgent`) é de um aparelho de um

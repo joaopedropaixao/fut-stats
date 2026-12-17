@@ -1,6 +1,10 @@
 import { Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { notificationRecipients, votingDeadline, type NotificationType } from '@fut-stats/domain';
-import { notificationContent, type PushPayload } from '@fut-stats/shared';
+import {
+  notificationContent,
+  type PushPayload,
+  type RoundNotificationType,
+} from '@fut-stats/shared';
 import { getRequestId } from '../common/request-context';
 import { RoundEventsService, type RoundEventType } from '../events/round-events.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -12,7 +16,7 @@ import { PushSender } from './push-sender';
  * Qual evento da rodada vira qual aviso. `TEAMS_UNPUBLISHED` e o resto não avisam. `VOTING_CLOSED` é um evento só para
  * o admin, o último voto, o prazo e o relógio: o aviso sai uma vez por fechamento.
  */
-const EVENT_TO_NOTIFICATION: Partial<Record<RoundEventType, NotificationType>> = {
+const EVENT_TO_NOTIFICATION: Partial<Record<RoundEventType, RoundNotificationType>> = {
   ROUND_CREATED: 'ROUND_CREATED',
   TEAMS_PUBLISHED: 'TEAMS_PUBLISHED',
   VOTING_OPENED: 'VOTING_OPENED',
@@ -26,8 +30,16 @@ export interface NotifyInput {
   actorId: string | null;
 }
 
+export interface NotifyPostInput {
+  groupId: string;
+  postId: string;
+  /** Membership de quem publicou (não recebe o próprio aviso). */
+  actorId: string;
+}
+
 /**
- * Os avisos da pelada (`ROUND_CREATED`, `TEAMS_PUBLISHED`, `VOTING_OPENED`, `RESULT_OUT`). Chamado depois que a ação
+ * Os avisos da pelada (`ROUND_CREATED`, `TEAMS_PUBLISHED`, `VOTING_OPENED`, `RESULT_OUT` e `POST_PUBLISHED`, o da
+ * resenha nova, que o `PostsService` pede direto: resenha não é evento de rodada). Chamado depois que a ação
  * gravou: não bloqueia quem chamou e nunca falha a ação (aviso é cortesia). Quem recebe é do domain
  * (`notificationRecipients`); o texto é do shared (`notificationContent`); o envio é do `PushSender`.
  */
@@ -69,14 +81,14 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
     await this.whenIdle();
   }
 
-  /** Dispara e volta na hora. Erro vai para o log com o `requestId` de quem pediu; nada sobe. */
-  notify(type: NotificationType, input: NotifyInput): void {
-    if (!this.push.enabled) return;
-    const requestId = getRequestId();
-    const task = this.dispatch(type, input, requestId)
-      .catch((error: unknown) => this.logFailure(type, requestId, error))
-      .finally(() => this.pending.delete(task));
-    this.pending.add(task);
+  /** Dispara o aviso de rodada e volta na hora. Erro vai para o log com o `requestId` de quem pediu; nada sobe. */
+  notify(type: RoundNotificationType, input: NotifyInput): void {
+    this.run(type, (requestId) => this.dispatchRound(type, input, requestId));
+  }
+
+  /** Dispara o aviso de resenha nova e volta na hora (cortesia: nunca falha a publicação). */
+  notifyPostPublished(input: NotifyPostInput): void {
+    this.run('POST_PUBLISHED', (requestId) => this.dispatchPost(input, requestId));
   }
 
   /** Espera os avisos em andamento terminarem (testes e desligamento da API). */
@@ -84,8 +96,17 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
     while (this.pending.size > 0) await Promise.all([...this.pending]);
   }
 
-  private async dispatch(
-    type: NotificationType,
+  private run(type: NotificationType, job: (requestId: string | null) => Promise<void>): void {
+    if (!this.push.enabled) return;
+    const requestId = getRequestId();
+    const task = job(requestId)
+      .catch((error: unknown) => this.logFailure(type, requestId, error))
+      .finally(() => this.pending.delete(task));
+    this.pending.add(task);
+  }
+
+  private async dispatchRound(
+    type: RoundNotificationType,
     { groupId, roundId, actorId }: NotifyInput,
     requestId: string | null,
   ): Promise<void> {
@@ -101,27 +122,7 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
     });
     if (!round) return;
 
-    const members = await this.prisma.membership.findMany({
-      where: { groupId, active: true },
-      select: { id: true, userId: true },
-    });
-    const recipientIds = new Set(
-      notificationRecipients(type, {
-        activeMemberIds: members.map((m) => m.id),
-        lineupIds: round.teamPlayers.map((p) => p.membershipId),
-        actorId,
-      }),
-    );
-    // Convidado (sem conta) nunca recebe push.
-    const userIds = members.flatMap((m) =>
-      m.userId !== null && recipientIds.has(m.id) ? [m.userId] : [],
-    );
-    if (userIds.length === 0) return;
-
-    const subscriptions = await this.prisma.pushSubscription.findMany({
-      where: { userId: { in: userIds } },
-      select: { endpoint: true, p256dh: true, auth: true },
-    });
+    const subscriptions = await this.subscriptionsFor(type, groupId, actorId, round.teamPlayers);
     if (subscriptions.length === 0) return;
 
     const payload: PushPayload = notificationContent(type, {
@@ -134,7 +135,72 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
         ? votingDeadline(round.votingOpenedAt, round.group.votingDeadlineHours).toISOString()
         : undefined,
     });
+    await this.deliver(type, subscriptions, payload, requestId);
+  }
 
+  private async dispatchPost(
+    { groupId, postId, actorId }: NotifyPostInput,
+    requestId: string | null,
+  ): Promise<void> {
+    const post = await this.prisma.post.findFirst({
+      where: { id: postId, groupId },
+      select: {
+        title: true,
+        author: { select: { nickname: true } },
+        group: { select: { name: true } },
+      },
+    });
+    // Apagada entre a publicação e o envio: não há o que avisar.
+    if (!post) return;
+
+    const subscriptions = await this.subscriptionsFor('POST_PUBLISHED', groupId, actorId, []);
+    if (subscriptions.length === 0) return;
+
+    const payload = notificationContent('POST_PUBLISHED', {
+      groupId,
+      groupName: post.group.name,
+      postId,
+      authorNickname: post.author.nickname,
+      postTitle: post.title,
+    });
+    await this.deliver('POST_PUBLISHED', subscriptions, payload, requestId);
+  }
+
+  /** Os aparelhos de quem recebe o aviso (regra do domain), só de membros ativos com conta. */
+  private async subscriptionsFor(
+    type: NotificationType,
+    groupId: string,
+    actorId: string | null,
+    lineup: readonly { membershipId: string }[],
+  ) {
+    const members = await this.prisma.membership.findMany({
+      where: { groupId, active: true },
+      select: { id: true, userId: true },
+    });
+    const recipientIds = new Set(
+      notificationRecipients(type, {
+        activeMemberIds: members.map((m) => m.id),
+        lineupIds: lineup.map((p) => p.membershipId),
+        actorId,
+      }),
+    );
+    // Convidado (sem conta) nunca recebe push.
+    const userIds = members.flatMap((m) =>
+      m.userId !== null && recipientIds.has(m.id) ? [m.userId] : [],
+    );
+    if (userIds.length === 0) return [];
+    return this.prisma.pushSubscription.findMany({
+      where: { userId: { in: userIds } },
+      select: { endpoint: true, p256dh: true, auth: true },
+    });
+  }
+
+  private async deliver(
+    type: NotificationType,
+    subscriptions: Awaited<ReturnType<NotificationsService['subscriptionsFor']>>,
+    payload: PushPayload,
+    requestId: string | null,
+  ): Promise<void> {
     const { errors } = await this.push.sendToSubscriptions(subscriptions, payload);
     // Um aparelho fora do ar não impede os outros; a assinatura fica para a próxima.
     for (const error of errors) this.logFailure(type, requestId, error);

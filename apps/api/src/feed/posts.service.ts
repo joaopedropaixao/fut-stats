@@ -1,18 +1,23 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import {
+  brasiliaDayStart,
   canDeleteComment,
   canManagePost,
   POST_REACTIONS,
+  postsLeftToday,
   type PostReaction,
   type RoundActor,
 } from '@fut-stats/domain';
 import {
   NOT_OWN_COMMENT_LABEL,
+  NOT_OWN_POST_LABEL,
+  POST_DAILY_LIMIT_LABEL,
   type Author,
   type Comment,
   type CommentInput,
@@ -28,6 +33,7 @@ import { AVATAR_SELECT, toAvatar, type AvatarColumns } from '../common/avatar';
 import type { Prisma } from '../generated/prisma/client';
 import type { Role } from '../generated/prisma/enums';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationsService } from '../push/notifications.service';
 
 type Tx = Prisma.TransactionClient;
 
@@ -95,6 +101,7 @@ export class PostsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   /** Da mais nova para a mais antiga, em páginas. Reações, a minha e o número de comentários vêm em consultas por página. */
@@ -118,9 +125,14 @@ export class PostsService {
     });
     const page = rows.slice(0, limit);
     const last = page[page.length - 1];
+    const [items, left] = await Promise.all([
+      this.toPosts(membership, page),
+      this.postsLeft(this.prisma, membership),
+    ]);
     return {
-      items: await this.toPosts(membership, page),
+      items,
       nextCursor: rows.length > limit && last ? encodeCursor(last) : null,
+      postsLeftToday: left,
     };
   }
 
@@ -128,10 +140,23 @@ export class PostsService {
     return this.view(membership, postId);
   }
 
+  /**
+   * Todo membro ativo escreve; o jogador publica até `POSTS_PER_DAY` por dia de Brasília (o admin não tem limite),
+   * contadas no registro (`POST_CREATED`), então a resenha apagada continua contando. Duas publicações juntas do
+   * mesmo jogador andam uma de cada vez (trava por membro na transação). O aviso ao grupo sai depois do commit e
+   * nunca falha a publicação.
+   */
   async create(membership: GroupMembership, input: PostInput): Promise<Post> {
-    // Rota só de admin (guard); a regra do domain fica como segunda trava.
-    this.requireManager(membership);
     const post = await this.prisma.$transaction(async (tx) => {
+      if (!toActor(membership).isAdmin) {
+        await this.lockPostCreation(tx, membership.id);
+        if ((await this.postsLeft(tx, membership)) === 0) {
+          throw new ConflictException({
+            code: 'POST_DAILY_LIMIT',
+            message: POST_DAILY_LIMIT_LABEL,
+          });
+        }
+      }
       const created = await tx.post.create({
         data: {
           groupId: membership.groupId,
@@ -155,18 +180,26 @@ export class PostsService {
       );
       return created;
     });
+    this.notifications.notifyPostPublished({
+      groupId: membership.groupId,
+      postId: post.id,
+      actorId: membership.id,
+    });
     return this.view(membership, post.id);
   }
 
-  /** Qualquer admin edita qualquer resenha; o autor continua o original. O registro guarda o texto antigo e o novo. */
+  /**
+   * O admin edita qualquer resenha e o jogador, a própria (outra: 403 `NOT_OWN_POST`, depois do 404 de resenha de
+   * outro grupo); o autor continua o original. O registro guarda o texto antigo e o novo. Editar não avisa ninguém.
+   */
   async update(membership: GroupMembership, postId: string, input: PostInput): Promise<Post> {
-    this.requireManager(membership);
     await this.prisma.$transaction(async (tx) => {
       await this.lockPost(tx, membership, postId);
       const before = await tx.post.findFirstOrThrow({
         where: { id: postId, groupId: membership.groupId },
-        select: { title: true, body: true },
+        select: { authorId: true, title: true, body: true },
       });
+      this.requireManager(membership, before.authorId);
       const after = await tx.post.update({
         where: { id: postId },
         data: { title: input.title ?? null, body: input.body, editedAt: new Date() },
@@ -184,15 +217,15 @@ export class PostsService {
     return this.view(membership, postId);
   }
 
-  /** Reações e comentários saem junto (cascata no banco). O registro guarda o texto apagado e as contagens. */
+  /** Mesma regra do editar. Reações e comentários saem junto (cascata no banco). O registro guarda o texto apagado e as contagens. */
   async remove(membership: GroupMembership, postId: string): Promise<void> {
-    this.requireManager(membership);
     await this.prisma.$transaction(async (tx) => {
       await this.lockPost(tx, membership, postId);
       const post = await tx.post.findFirstOrThrow({
         where: { id: postId, groupId: membership.groupId },
         select: { authorId: true, title: true, body: true },
       });
+      this.requireManager(membership, post.authorId);
       const [reactionCount, commentCount] = await Promise.all([
         tx.postReaction.count({ where: { postId } }),
         tx.postComment.count({ where: { postId } }),
@@ -360,8 +393,37 @@ export class PostsService {
     });
   }
 
-  private requireManager(membership: GroupMembership): void {
-    if (!canManagePost(toActor(membership))) throw new ForbiddenException();
+  /** Admin em qualquer resenha; jogador só na própria (o 404 de outro grupo já veio antes). */
+  private requireManager(membership: GroupMembership, authorId: string): void {
+    if (!canManagePost(toActor(membership), authorId)) {
+      throw new ForbiddenException({ code: 'NOT_OWN_POST', message: NOT_OWN_POST_LABEL });
+    }
+  }
+
+  /** Um pedido de publicação por vez, por membro (vale até o fim da transação). */
+  private async lockPostCreation(tx: Tx, membershipId: string): Promise<void> {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`post-create:${membershipId}`}))`;
+  }
+
+  /**
+   * Quantas resenhas quem pede ainda publica hoje (dia de Brasília); `null` = sem limite (admin). Conta as
+   * `POST_CREATED` do registro, que não somem quando a resenha é apagada: apagar não devolve a vaga.
+   */
+  private async postsLeft(
+    db: PrismaService | Tx,
+    membership: GroupMembership,
+  ): Promise<number | null> {
+    const actor = toActor(membership);
+    if (actor.isAdmin) return null;
+    const publishedToday = await db.auditLog.count({
+      where: {
+        groupId: membership.groupId,
+        actorId: membership.id,
+        action: 'POST_CREATED',
+        createdAt: { gte: brasiliaDayStart(new Date()) },
+      },
+    });
+    return postsLeftToday(actor, publishedToday);
   }
 
   /** Trava a resenha (`FOR UPDATE`) para o "antes" do registro ser o que o pedido anterior deixou. Outro grupo ou sem resenha: 404. */
@@ -434,7 +496,7 @@ export class PostsService {
     }
     const myReactionOf = new Map(mine.map((row) => [row.postId, row.reaction]));
     const commentsOf = new Map(commentCounts.map((row) => [row.postId, row._count._all]));
-    const canManage = canManagePost(toActor(membership));
+    const actor = toActor(membership);
 
     return rows.map((row) => ({
       id: row.id,
@@ -446,7 +508,7 @@ export class PostsService {
       reactions: reactionsOf.get(row.id) ?? emptyReactions(),
       myReaction: myReactionOf.get(row.id) ?? null,
       commentCount: commentsOf.get(row.id) ?? 0,
-      canManage,
+      canManage: canManagePost(actor, row.author.id),
     }));
   }
 
