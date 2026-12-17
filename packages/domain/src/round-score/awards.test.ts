@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  countAwardVotes,
   isValidAwardBallot,
   parseBallots,
   tallyAwards,
@@ -150,5 +151,32 @@ describe('tallyAwards', () => {
     it('NONE: ninguém leva', () => {
       expect(tally(tied, { tieBreak: 'NONE' })).toEqual({ mvpIds: [], flopIds: [] });
     });
+  });
+});
+
+describe('countAwardVotes', () => {
+  it('C1: conta votos de Craque e de Perna de Pau por jogador', () => {
+    const ballots = [
+      { mvpId: 'a', flopId: 'c' },
+      { mvpId: 'a', flopId: 'c' },
+      { mvpId: 'a', flopId: 'c' },
+      { mvpId: 'b', flopId: 'c' },
+      { mvpId: 'b', flopId: 'a' },
+    ];
+    expect(countAwardVotes(ballots)).toEqual({
+      a: { mvp: 3, flop: 1 },
+      b: { mvp: 2, flop: 0 },
+      c: { mvp: 0, flop: 4 },
+    });
+  });
+
+  it('C1: só quem recebeu algum voto aparece', () => {
+    const counts = countAwardVotes([{ mvpId: 'a', flopId: 'b' }]);
+    expect(Object.keys(counts).sort()).toEqual(['a', 'b']);
+    expect(counts.zeca).toBeUndefined();
+  });
+
+  it('C2: lista vazia dá objeto vazio', () => {
+    expect(countAwardVotes([])).toEqual({});
   });
 });

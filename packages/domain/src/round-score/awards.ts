@@ -143,3 +143,16 @@ function resolveTie(tied: string[], options: AwardOptions, best: 'HIGHEST' | 'LO
   const target = best === 'HIGHEST' ? Math.max(...scores) : Math.min(...scores);
   return scored.filter((id) => roundScores[id] === target);
 }
+
+/** Quantos votos de Craque e de Perna de Pau cada jogador recebeu. Só quem recebeu algum voto aparece. */
+export function countAwardVotes(
+  ballots: readonly Pick<AwardBallot, 'mvpId' | 'flopId'>[],
+): Record<string, { mvp: number; flop: number }> {
+  const counts: Record<string, { mvp: number; flop: number }> = {};
+  const entry = (id: string) => (counts[id] ??= { mvp: 0, flop: 0 });
+  for (const { mvpId, flopId } of ballots) {
+    entry(mvpId).mvp += 1;
+    entry(flopId).flop += 1;
+  }
+  return counts;
+}
