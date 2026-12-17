@@ -183,3 +183,25 @@ janela, Tab e Shift+Tab ficam entre X e BORA!; BORA!, X e Esc fecham, e ela não
 Com reduzir movimento, nenhuma animação (sem `moment-in`); leitor de tela: `dialog "HO HO HO! O NATAL CHEGOU NO APP!"`,
 desenho `aria-hidden`. Tempo do Perna de Pau na abertura da rodada 8 (Diegão, nem Craque nem Perna de Pau): 4.758 ms
 (Craque 4,75 s; sua carta 2.024 ms). Console sem erros.
+
+## Volta 7 (resultado de Natal só para partida a partir de 17 dez)
+
+QA da volta 7 (REPROVADO). Antigo = rodada 8 (partida 10 dez); novo = rodada 11 (partida 17 dez 20h, criada pela API
+para o teste). Relógio real (16 dez, no período), exceto no C46 (`clock` em 7 jan 2027). Logado como Carlão, contexto
+de navegador novo. O aviso antigo do Feed foi simulado trocando o `scheduledAt` da rodada 11 para 16 dez 23h59 na
+resposta de `/feed/alerts` (a rodada 10 ainda está em votação).
+
+| Print | Cenário | O que olhar |
+|---|---|---|
+| `r5-c44-feed-antigo-390.png` × `r5-c45-feed-novo-390.png` | C44/C45 | Aviso "O resultado saiu": pacote dourado e "ABRIR PACOTE" × presente e "ABRIR PRESENTE" |
+| `r5-c44-fechado-antigo-390.png` × `r5-c45-fechado-novo-390.png` | C44/C45 | Palco fechado: pacote × presente (etiqueta CRAQUE / RODADA 11) |
+| `r5-c44-perna-abertura-antigo-390.png` × `r5-c45-perna-abertura-novo-390.png` | C44/C45 | Perna de Pau na abertura: de sempre (gorro do tema, "Na próxima vai") × duende, nuvem, ESTRAGA-NATAL e frase de Natal |
+| `r5-c44-cartas-antigo-390.png` × `r5-c45-cartas-novo-390.png` | C44/C45 | Final: "Cartas do pacote" × "Cartas do presente" com BOM MENINO e ESTRAGA-NATAL |
+| `r5-c44-resultado-antigo-390.png`/`-320` × `r5-c45-resultado-novo-390.png`/`-320` | C44/C45 | Página do resultado: "Abrir o pacote de novo" × "Abrir o presente de novo" |
+| `r5-c44-compartilhar-craque-antigo.png` × `r5-c45-compartilhar-craque-novo.png` | C44/C45 | Imagem do Craque: sem selo, frase de sempre × BOM MENINO e frase de Natal (gorro nos dois, é tema) |
+| `r5-c46-fechado-depois-390.png`, `r5-c46-resultado-depois-390.png` | C46 | Rodada 11 com `clock` em 7 jan: pacote, sem selos nem duende |
+| `r5-falha-c44-rodada7-perna-selo-nuvem-390.png`, `r5-falha-c44-rodada8-perna-selo.png` | C44 (falha) | Página do resultado de partida anterior (rodadas 4, 7, 8): o Perna de Pau ainda sai com o selo ESTRAGA-NATAL e a nuvem de chuva |
+| `r5-falha-c19-etiqueta-rodada11-zoom.png` | C19 (falha) | Presente fechado com rodada de 2 dígitos: "RODADA 11" não cabe na etiqueta (o R entra no contorno, o 11 encosta na borda) |
+
+Tempo na abertura (Carlão, nem Craque nem Perna de Pau), antigo e novo: Craque 4.750 ms, Perna de Pau 4.750 ms, sua carta
+~2.020 ms.
