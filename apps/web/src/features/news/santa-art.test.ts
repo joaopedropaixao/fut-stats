@@ -47,16 +47,16 @@ describe('o Papai Noel pixel do recado (nosso, 20 x 23: o corpo no traço de 16 
     expect(SANTA_A[8]).toMatch(/KRRK/);
   });
 
-  it('aceno: os quadros A e B só diferem no braço (linhas 2 a 10, da coluna 14 em diante); a cabeça e o resto são iguais', () => {
+  it('aceno: os quadros A e B só diferem no braço (linhas 2 a 9, da coluna 14 em diante); a cabeça, o ombro e o resto são iguais', () => {
     const changed = SANTA_A.flatMap((row, y) => (row === SANTA_B[y] ? [] : [y]));
     expect(changed.length).toBeGreaterThan(0);
     for (const y of changed) {
       expect(y).toBeGreaterThanOrEqual(2);
-      expect(y).toBeLessThanOrEqual(10);
+      expect(y).toBeLessThanOrEqual(9);
       expect(col(SANTA_A[y]!, 0, 14), `linha ${y}`).toBe(col(SANTA_B[y]!, 0, 14));
     }
     // fora das linhas do braço, nada muda
-    expect(SANTA_A.slice(11)).toEqual(SANTA_B.slice(11));
+    expect(SANTA_A.slice(10)).toEqual(SANTA_B.slice(10));
     expect(SANTA_A.slice(0, 2)).toEqual(SANTA_B.slice(0, 2));
   });
 
@@ -78,5 +78,14 @@ describe('o Papai Noel pixel do recado (nosso, 20 x 23: o corpo no traço de 16 
   it('não mostra o duende: nenhum verde nem o vermelho dos olhos do vilão', () => {
     const colors = Object.values(SANTA_PALETTE).join(' ');
     expect(colors).not.toMatch(/#5fa040|#3d7a2a|#ff3b3b|#737a84/i);
+  });
+
+  it('o ombro (linha 10) é igual nos dois quadros e sem buraco entre o corpo e o braço, nem no quadro B', () => {
+    expect(SANTA_B[10]).toBe(SANTA_A[10]);
+    for (const frame of SANTA_FRAMES) {
+      // do contorno da esquerda ao da direita, sem pixel vazio no meio
+      const row = frame[10]!;
+      expect(row.slice(row.indexOf('K'), row.lastIndexOf('K') + 1)).not.toContain('.');
+    }
   });
 });

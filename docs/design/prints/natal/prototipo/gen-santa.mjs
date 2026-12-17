@@ -49,7 +49,8 @@ function shiftHand(map) {
   });
 }
 const NEW_B = NEW_A.map((r, y) => {
-  if (y < 2 || y > 10) return r;
+  // linhas 2 a 9: a linha 10 (ombro e cotovelo) fica igual à do A, para não abrir um buraco entre o corpo e o braço
+  if (y < 2 || y > 9) return r;
   return r.slice(0, 14) + '.' + r.slice(14, 19);
 });
 

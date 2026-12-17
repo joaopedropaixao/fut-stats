@@ -33,11 +33,11 @@ export const SANTA_A = [
 ] as const;
 
 /**
- * O quadro B do aceno: a mão e o antebraço (linhas 2 a 10, da coluna 14 em diante) uma coluna para a direita; o resto é
+ * O quadro B do aceno: a mão e o antebraço (linhas 2 a 9, da coluna 14 em diante) uma coluna para a direita; o resto é
  * igual ao A. A janela alterna A e B em degraus (parada no A com "reduzir movimento").
  */
 export const SANTA_B = SANTA_A.map((row, y) =>
-  y < 2 || y > 10 ? row : `${row.slice(0, 14)}.${row.slice(14, 19)}`,
+  y < 2 || y > 9 ? row : `${row.slice(0, 14)}.${row.slice(14, 19)}`,
 );
 
 /** Os dois quadros do aceno, na ordem. */
