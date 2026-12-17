@@ -229,3 +229,22 @@ rodada 11 nas respostas da API no navegador (banco intocado).
 Medidas da etiqueta (px no sprite de 176, miolo creme 24–152): "RODADA 11" de 29 a 147; "RODADA 999"/"RODADA 100" de 32
 a 144. Tempo na abertura da rodada 11 (Carlão): Craque 4.756 ms, Perna de Pau 4.755 ms, sua carta 2.015 ms. Sem rolagem
 horizontal em 320/390; console sem erros.
+
+## Volta 9 (o novo Papai Noel da janela de novidades)
+
+QA da volta 9. Commit conferido: `eda0692` (desenho aprovado em `prototipo/portao-santa.png`, mapas `NEW_A`/`NEW_B` de
+`gen-santa.mjs`, idênticos a `SANTA_A`/`SANTA_B`). Relógio real (17 dez), logado como Carlão, contexto de navegador
+próprio sem `fut-stats:novidades-vistas`. Quadros congelados pausando a animação `news-wave` (A em 200 ms, B em 1.200 ms).
+
+| Print | Cenário | O que olhar |
+|---|---|---|
+| `r7-janela-quadro-a-390.png` × `r7-janela-quadro-b-390.png` | C34 / item 5 | Janela em 390: quadro A (mão levantada) × quadro B (mão e antebraço uma coluna à direita) |
+| `r7-zoom-quadro-a.png`, `r7-zoom-quadro-b.png` | item 5 | Desenho em 4× (escala 5 × DPR 4): cotovelo, punho branco, mão com polegar, mão na cintura, botas marrons |
+| `r7-janela-320x568.png` | item 5 | Tela baixa: desenho em escala 4 (80×92), X e BORA! visíveis |
+| `r7-janela-320x640.png`, `r7-janela-desktop.png` | item 5 | Escala 5 (100×115), janela inteira na tela |
+| `r7-reduzir-movimento-390.png` | item 5 | Reduzir movimento: parado no quadro A (sem animação) |
+
+Aceno medido: A/B alternam em degraus a cada ~1.010 ms (`steps(1)`, ciclo de 2 s); com reduzir movimento, `animation:
+none` e só o A visível. C35 (BORA!, X, Esc) e C37 (`clock` em 7 jan 2027) sem regressão; console sem erros.
+
+> Depois da volta 9: o buraco de 1 px no ombro do quadro B (visível em `r7-zoom-quadro-b.png` e `r7-janela-quadro-b-390.png`) foi corrigido em `edf35bb` (o aceno só desloca as linhas 2 a 9), com teste em `santa-art.test.ts`.
