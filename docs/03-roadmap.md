@@ -62,7 +62,7 @@ abaixo).
 | 27 📋 | `resenha-aberta` | Par | `feed` | Qualquer jogador pode escrever resenha no Feed (hoje só admin). Pedido dos jogadores, 15 dez 2026. Ver "Resenha aberta aos jogadores" abaixo |
 | 28 📋 | `temporadas` | Par | `recordistas` | Ranking, Recordes e estatísticas separados por temporada, uma por ano e por pelada (2026 = Temporada 1, 2027 = Temporada 2), sem jogar fora as anteriores. Ideia do dono, 15 dez 2026. Ver "Temporadas" abaixo |
 | 29 📋 | `multi-pelada` | Par | — | Conferir e fechar as pontas do app com **mais de uma pelada** (o mesmo usuário em duas), primeiro no staging e depois um teste real em produção com outra pelada. Pedido do dono, 15 dez 2026. Ver "Mais peladas" abaixo |
-| 30 📋 | `votos-do-craque` | Par | `votacao` | Pequeno, pedido dos jogadores (15 dez 2026): mostrar **quantos votos o Craque recebeu** na rodada, para ter noção do tamanho da vitória. Ver "Nota e votos da rodada" abaixo |
+| 30 ✅ | `votos-do-craque` | Par | `votacao` | Pequeno, pedido dos jogadores (15 dez 2026): mostrar **quantos votos o Craque recebeu** na rodada, para ter noção do tamanho da vitória. Ver "Nota e votos da rodada" abaixo |
 | 31 🔬 | `nota-da-rodada` | Pesquisa | `votacao` | Pesquisar e testar **como calcular a nota da rodada**: tirar peso das notas ruins e dar mais às notas que mais se repetem, e talvez bonificar gols, assistências e vitória e punir gol contra. Nada definido: o dono está pensando alto. Ver "Nota e votos da rodada" abaixo |
 
 ### Próximas prioridades (21 nov 2026)
@@ -299,7 +299,7 @@ implementar, então **nada abaixo é spec**; o que não veio dele está marcado 
 Pedidos do dono (15 dez 2026), vindos dos jogadores. Só registrado: o dono está **pensando alto**, então **nada abaixo é definitivo**;
 o que não veio dele está marcado como proposta.
 
-- **`votos-do-craque` (30), pequeno:** mostrar **quantos votos o Craque da rodada recebeu**. Hoje o resultado diz quem foi o Craque, mas
+- ✅ **`votos-do-craque` (30), pequeno** (entregue em 17 dez 2026: placa "Votos de Craque" no resultado e "X de Y votos" no Histórico, só o Craque, sem migration; spec `docs/specs/votos-do-craque.md`): mostrar **quantos votos o Craque da rodada recebeu**. Hoje o resultado diz quem foi o Craque, mas
   não o tamanho da vitória. Os votos já são guardados (cada voto aponta o Craque e o Perna de Pau), então a proposta é sem migration.
   Perguntas: onde aparece (resultado, carta do pacote, Histórico); o mesmo vale para o Perna de Pau (os Recordes escondem os Pernas de
   Pau de propósito); mostra "X de Y votos".

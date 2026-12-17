@@ -5,7 +5,7 @@
 | **Fatia** | `votos-do-craque` (#30 da Trilha) |
 | **Modo** | Par |
 | **Parte de** | — |
-| **Status** | aprovado em 17 dez 2026 |
+| **Status** | aprovado em 17 dez 2026; QA aprovado na volta 1 |
 | **Base** | develop @ebcc839 |
 | **Depende de** | `votacao` |
 | **Toca em** | `packages/domain/src/round-score`, `packages/shared/src/voting.ts`, `apps/api/src/voting`, `apps/web/src/pages/voting/result-page.tsx`, `apps/web/src/features/pack/craque-extras.tsx`, `apps/web/src/features/voting/result-block.tsx`, `CONTEXT.md` |
@@ -148,4 +148,26 @@ Portão 1, 17 dez 2026: ok com todas as recomendações.
   que, rolando, a placa nunca fica embaixo do chão nem da barra de abas.
 
 ## QA
-(Preenchido no fim.)
+Volta 1 (17 dez 2026), `VEREDITO: APROVADO`, no código integrado (back + front). `pnpm lint && pnpm typecheck &&
+pnpm test && pnpm build` verde na raiz (API 963 testes, web 131 arquivos, domain 41 arquivos). Na rodada 8 do seed a
+API real devolve Felipinho com `mvpVotes: 4` e `votes.voted: 12` (conferido no banco); Natal, duo, 2 e 30 votos com
+`page.route`.
+
+| Cenário | Teste | Resultado | Evidência |
+|---|---|---|---|
+| C1, C2 | unitário | ✅ | `packages/domain/src/round-score/awards.test.ts` |
+| C3 | integração + API real | ✅ | `voting.spec.ts` C3; rodada 8: Craque 4 de 12, os outros 15 `null` |
+| C4–C7 | integração | ✅ | `voting.spec.ts` (desempate pela nota, duo, sem votos, votante desativado) |
+| C8 | integração + curl | ✅ | outro grupo/inativo 404, sem login 401 |
+| C9 | Playwright | ✅ | placa "4 de 12 votos", medidor 4/12, borda dourada, sombra dura, entrada em degraus |
+| C10 | Playwright | ✅ | Natal intacto (BOM MENINO, frase, Estraga-Natal, presente) com a mesma placa |
+| C11 | Playwright | ✅ | duo: uma placa em cada "Números de X" |
+| C12 | Playwright | ✅ | Histórico: "4 de 12 votos" dourado no Craque; Perna de Pau sem número |
+| C13 | Playwright + diff | ✅ | pacote/presente, cartas, compartilhar e Feed sem mudança |
+| C14 | Playwright | ✅ | reduzir movimento: medidor aceso, sem animação |
+| C15 | Playwright | ✅ | 320/375/390/430/1280, 2/12/30 votos: sem rolagem horizontal, sem cruzamento, barra com 30; chão de neve e barra de abas nunca cobrem a placa |
+| C16 | Playwright + árvore de acessibilidade | ✅ | `img` "4 de 12 votos de Craque" uma vez, medidor `aria-hidden` |
+| C17 | Playwright | ✅ | rodapé "Os votos são anônimos: ninguém vê quem votou em quem." |
+
+Console sem erros (só o aviso antigo de `HydrateFallback` do router). A checagem de sobreposição acusou só peças de
+antes desta fatia (rótulos da barra de abas e linhas da carta do Craque), fora do diff.
