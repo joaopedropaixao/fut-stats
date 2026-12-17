@@ -84,6 +84,9 @@ logado como o jogador Dedé; não é código do app). Nada novo de layout: o jog
   jogador lê "Quando um admin escrever...").
 - Feed sem limite (admin) ou com vaga: nada de contador na tela; a linha "Você ainda pode publicar N resenha(s) hoje."
   só no formulário do jogador.
+- Ajuste `aviso-limite-resenha` (17 dez 2026, sugestão do QA aprovada pelo dono): depois do 409 `POST_DAILY_LIMIT` no
+  formulário, a linha de vagas **some** (não pode dizer "ainda pode publicar 1" junto de "Você já publicou 2 resenhas
+  hoje."); o texto continua no formulário. Outros erros (internet, validação) não mexem na linha.
 - Rota `/resenhas/nova` abre para todos; com 0 vagas, abre com o quadro do limite no lugar do formulário e a tecla
   "Voltar". `/resenhas/:id/editar` abre só para quem pode editar (`canManage`); senão volta ao Feed.
 - Cara de jogo: os cards e o quadro do limite com contorno de 3 px e sombra dura; 320 a 430 px sem sobreposição.
