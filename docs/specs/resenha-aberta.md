@@ -5,7 +5,7 @@
 | **Fatia** | `resenha-aberta` (#27 da Trilha) |
 | **Modo** | Par |
 | **Parte de** | PR #111 (junto com `votos-do-craque`, pedido do dono em 17 dez 2026) |
-| **Status** | rascunho (Portão 1) |
+| **Status** | aprovado em 17 dez 2026 |
 | **Base** | develop @ebcc839 |
 | **Depende de** | `feed`, `pwa-e-push` |
 | **Toca em** | `packages/domain/src/feed`, `packages/domain/src/notifications`, `packages/shared/src/feed.ts`, `packages/shared/src/push.ts`, `apps/api/src/feed`, `apps/api/src/push`, `apps/web/src/pages/feed`, `apps/web/src/features/feed`, `CONTEXT.md`, `docs/specs/feed.md` |
@@ -200,8 +200,15 @@ existe) para o limite. Models lidos: `Post`, `AuditLog`, `Membership`, `PushSubs
 - `votos-do-craque` (já aprovado neste PR, não mexer).
 
 ## Perguntas respondidas pelo dono
-Decisões de 17 dez 2026 (regras 1 a 7 acima). Em aberto para o Portão 1: o que é "dia", se a apagada conta, o texto do
-push e o protótipo.
+Decisões de 17 dez 2026 (regras 1 a 7 acima). Portão 1, 17 dez 2026: ok com todas as recomendações.
+- "Dia" → dia civil de Brasília (zera às 00h00).
+- Apagada conta no limite → sim, inclusive quando o admin apaga a do jogador.
+- Sem migration → limite pelo `AuditLog` (`POST_CREATED` do autor desde 00h00), e duas publicações juntas não furam o limite.
+- Push → toda resenha nova avisa, inclusive a do admin, todos os ativos menos o autor; editar não avisa; título = nome da
+  pelada; texto `<apelido> publicou uma resenha: "<título>"` (sem título: `<apelido> publicou uma resenha no Feed.`); abre o Feed.
+- "⋯" → em todo card, só com as ações permitidas a quem vê (própria ou admin: Editar, Compartilhar, Apagar; de outro
+  jogador: só Compartilhar). Vale no front **e** a API recusa a ação não permitida com 403, com teste (C11).
+- Telas → aprovadas como no protótipo.
 
 ## QA
 (Preenchido no fim.)
