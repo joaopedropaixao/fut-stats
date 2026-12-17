@@ -24,7 +24,7 @@ import {
   type PostsQuery,
   type ReactionInput,
 } from '@fut-stats/shared';
-import { CurrentMembership, GroupMember, GroupRole } from '../auth/group-access.decorator';
+import { CurrentMembership, GroupMember } from '../auth/group-access.decorator';
 import type { GroupMembership } from '../auth/request';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
 import { PostsService } from './posts.service';
@@ -52,7 +52,8 @@ export class PostsController {
     return this.posts.get(membership, postId);
   }
 
-  @GroupRole('ADMIN')
+  /** Todo membro ativo escreve (limite diário no service). */
+  @GroupMember()
   @Post()
   create(
     @CurrentMembership() membership: GroupMembership,
@@ -61,7 +62,8 @@ export class PostsController {
     return this.posts.create(membership, body);
   }
 
-  @GroupRole('ADMIN')
+  /** Admin ou o autor, conferido no service (`NOT_OWN_POST` com `{ code, message }`). */
+  @GroupMember()
   @Patch(':postId')
   update(
     @CurrentMembership() membership: GroupMembership,
@@ -71,7 +73,7 @@ export class PostsController {
     return this.posts.update(membership, postId, body);
   }
 
-  @GroupRole('ADMIN')
+  @GroupMember()
   @Delete(':postId')
   @HttpCode(HttpStatus.NO_CONTENT)
   remove(
