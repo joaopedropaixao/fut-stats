@@ -5,7 +5,7 @@
 | **Fatia** | `resenha-aberta` (#27 da Trilha) |
 | **Modo** | Par |
 | **Parte de** | PR #111 (junto com `votos-do-craque`, pedido do dono em 17 dez 2026) |
-| **Status** | aprovado em 17 dez 2026 |
+| **Status** | aprovado em 17 dez 2026; QA aprovado na volta 1 |
 | **Base** | develop @ebcc839 |
 | **Depende de** | `feed`, `pwa-e-push` |
 | **Toca em** | `packages/domain/src/feed`, `packages/domain/src/notifications`, `packages/shared/src/feed.ts`, `packages/shared/src/push.ts`, `apps/api/src/feed`, `apps/api/src/push`, `apps/web/src/pages/feed`, `apps/web/src/features/feed`, `CONTEXT.md`, `docs/specs/feed.md` |
@@ -211,4 +211,22 @@ Decisões de 17 dez 2026 (regras 1 a 7 acima). Portão 1, 17 dez 2026: ok com to
 - Telas → aprovadas como no protótipo.
 
 ## QA
-(Preenchido no fim.)
+Volta 1 (17 dez 2026), `VEREDITO: APROVADO`, no código integrado, contra a API real (403 e 409 reais).
+`pnpm lint && pnpm typecheck && pnpm test && pnpm build` verde na raiz (API 986, web 133 arquivos, domain 41, shared 4;
+a 1ª rodada do QA teve falhas de banco de teste usado ao mesmo tempo por outro processo, e a repetição completa com
+`--force` passou inteira).
+
+| Cenário | Teste | Resultado | Evidência |
+|---|---|---|---|
+| C1–C4 | unitário | ✅ | `packages/domain/src/feed/posts.test.ts` (`canManagePost`, `postsLeftToday`, `brasiliaDayStart` com virada de mês e ano) |
+| C5–C15 | integração | ✅ | `apps/api/src/feed/resenha-aberta.spec.ts`; real: Vini 2→1→0, apagada continua contando, 403 `NOT_OWN_POST` em PATCH/DELETE de outro, admin apaga a de jogador (204) |
+| C16–C20 | integração (sender falso) + unitário | ✅ | push para os ativos menos autor e inativo, admin também avisa, editar e 409 não avisam, falha de envio não derruba; `push.test.ts`, `recipients.test.ts` |
+| C21 | Playwright | ✅ | "⋯" em todo card; própria: Editar/Compartilhar/Apagar; de outro: só Compartilhar |
+| C22–C23 | Playwright | ✅ | publica no topo sem selo; "editada"; apagar com confirmação |
+| C24–C26 | Playwright | ✅ | linha de vagas (só jogador); tecla apagada + quadro; rota com quadro e "Voltar"; 409 real com o texto mantido |
+| C27–C28 | Playwright | ✅ | editar de outro volta ao Feed; vazio "Conte como foi a última pelada." |
+| C29 | Playwright | ✅ | 320/375/390/430/1280 × Feed, menu e formulário: sem rolagem horizontal, sobreposição, corte ou alvo < 44 px |
+| C30 | Playwright | ✅ | admin como hoje |
+
+Console sem erros do app (só os 403/404/409 provocados de propósito). Sugestão do QA, para o dono: depois do 409 o
+formulário ainda mostra "Você ainda pode publicar 1 resenha hoje." junto do erro (igual ao p6 aprovado).
