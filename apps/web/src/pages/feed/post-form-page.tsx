@@ -14,7 +14,7 @@ import { TextArea } from '../../components/ui/text-area';
 import { TextField } from '../../components/ui/text-field';
 import { useNotice } from '../../components/ui/use-notice';
 import { PostLimitNote } from '../../features/feed/post-limit';
-import { postsLeftText } from '../../features/feed/posts-left';
+import { isDailyLimitError, postsLeftText, showPostsLeft } from '../../features/feed/posts-left';
 import { useCreatePost, usePost, usePosts, useUpdatePost } from '../../features/feed/queries';
 import { countCharacters } from '../../features/feed/text-count';
 import { flashState } from '../../features/group/flash';
@@ -152,6 +152,8 @@ function PostForm({
   const [title, setTitle] = useState(post?.title ?? '');
   const [body, setBody] = useState(post?.body ?? '');
   const [errors, setErrors] = useState<FieldErrors>({});
+  // O Publicar esbarrou no limite do dia: a linha de vagas some e não volta nesta tela
+  const [limitReached, setLimitReached] = useState(false);
 
   const create = useCreatePost(groupId);
   const update = useUpdatePost(groupId, post?.id ?? '');
@@ -186,12 +188,14 @@ function PostForm({
     }
     setErrors({});
     const done = () => setSaved(true);
-    const fail = (err: unknown) =>
+    const fail = (err: unknown) => {
+      if (isDailyLimitError(err)) setLimitReached(true);
       notice.show({
         kind: 'error',
         title: 'Não deu para salvar',
         message: apiErrorMessage(err, 'Falha de conexão. Tente de novo.'),
       });
+    };
     if (post) update.mutate(parsed.data, { onSuccess: done, onError: fail });
     else create.mutate(parsed.data, { onSuccess: done, onError: fail });
   };
@@ -232,7 +236,7 @@ function PostForm({
             setErrors((prev) => ({ ...prev, body: undefined }));
           }}
         />
-        {postsLeft != null && postsLeft > 0 && (
+        {postsLeft != null && showPostsLeft(postsLeft, limitReached) && (
           <p className="text-sm text-text-muted">{postsLeftText(postsLeft)}</p>
         )}
         <Button
