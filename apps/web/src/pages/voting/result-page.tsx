@@ -172,7 +172,7 @@ function CraqueStage({ result, cards }: { result: RoundResult; cards: PackCard[]
               className="text-center text-gold"
             >{`Números de ${card.player.nickname}`}</PixelText>
           )}
-          <CraqueNumbers player={card.player} />
+          <CraqueNumbers player={card.player} voted={result.votes.voted} />
           {match.data && <CraqueMoves events={match.data.events} player={card.player} />}
         </div>
       ))}
@@ -299,8 +299,8 @@ function LoadedView({ result, gift }: { result: RoundResult; gift: boolean }) {
           </section>
           <p className="flex items-center gap-2 text-sm text-text-muted">
             <Icon name="lock" size={14} className="shrink-0" />
-            {VOTING_END_REASON_LABELS[result.closeReason]}. Os votos são anônimos: só a média
-            aparece.
+            {VOTING_END_REASON_LABELS[result.closeReason]}. Os votos são anônimos: ninguém vê quem
+            votou em quem.
           </p>
         </>
       )}
