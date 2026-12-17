@@ -253,6 +253,9 @@ aceitam o que foi carimbado (passar array cru não compila). Calcule as notas an
 - `tallyAwards`: mais votado leva. Empate: `ROUND_SCORE` (padrão) dá o Craque à maior nota da rodada e o Perna de Pau
   à menor; quem não tem nota perde o desempate; se a nota empatar (ou ninguém tiver nota), todos levam.
   `SHARE` = todos os empatados levam; `NONE` = ninguém leva.
+- `countAwardVotes(ballots: readonly Pick<AwardBallot, 'mvpId' | 'flopId'>[]): Record<string, { mvp: number; flop: number }>`:
+  quantos votos de Craque e de Perna de Pau cada jogador recebeu; só quem recebeu algum voto aparece (lista vazia → `{}`).
+  Não apura nada (quem leva o prêmio é `tallyAwards`); só conta. A API usa para o `mvpVotes` do resultado.
 
 **Não faz:** não lança erro; não controla prazo nem abertura/fechamento da votação; não guarda votos (recebe ids);
 não exige que todos votem (só que quem vota avalie todos); não diz se ainda dá para votar ou editar (`isVotingOpen`,
@@ -571,6 +574,12 @@ o pacote inteiro numa transação (nenhuma nota antiga sobra). `Round.closedAt` 
 - `GET /result` → `RoundResult` (`CLOSED`; senão 409 `RESULT_NOT_READY`): placar, `mvps`, `flops`, `players` em ordem
   de nota (sem nota por último, depois pelo apelido) com `rank` da rodada (empate divide a posição, como `rankByRating`),
   gols, assistências e gols contra. `votes` = `{ voted: votos enviados, total: quem jogou }`.
+  `mvpVotes` (fatia `votos-do-craque`): quantos pacotes escolheram o jogador Craque, **só em quem é Craque** (`isMvp`;
+  `null` nos outros, e o Perna de Pau não mostra contagem: decisão do dono, 17 dez 2026). É a contagem
+  (`countAwardVotes`) lida dos votos da rodada ao montar a resposta, não um campo gravado: os votos não mudam depois de
+  `CLOSED`, então o número é estável, vale para as rodadas antigas sem migration nem recálculo e continua contando o voto
+  de quem foi desativado depois. No duo os dois mostram o mesmo número; se o desempate foi pela nota, só quem levou o
+  Craque mostra. Sem votos: sem Craque, todos `null`. Anonimato mantido: só a contagem, nunca quem votou em quem.
 - Quem erra de grupo, não é membro ou está inativo → 404; rodada de outro grupo pedida pelo grupo do usuário → 404.
 - **Trava por rodada:** `RoundLockService` (`apps/api/src/rounds/round-lock.service.ts`), usada por `match` e `voting`.
   Votar, encerrar e fechar sozinho rodam nela: dois `PUT` do mesmo votante dão dois 200 e um voto só (o último vence);
