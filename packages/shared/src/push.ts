@@ -60,7 +60,7 @@ export const pushPayloadSchema = z.object({
   body: z.string(),
   /** Caminho no app, com `?grupo=<groupId>`. */
   url: z.string(),
-  /** `${type}:${roundId}` (`POST_PUBLISHED:${postId}` na resenha): o aviso novo substitui o antigo na bandeja. */
+  /** `${type}:${roundId}` (`POST_PUBLISHED:${postId}` na resenha, `${type}:${groupId}:${season}` na premiação): o aviso novo substitui o antigo na bandeja. */
   tag: z.string(),
 });
 
@@ -92,8 +92,24 @@ export type AnnouncePushInput = z.infer<typeof announcePushInputSchema>;
 export type AnnouncePushResult = z.infer<typeof announcePushResultSchema>;
 export type PushPayload = z.infer<typeof pushPayloadSchema>;
 
+/** Os avisos da premiação da temporada (Melhores do ano). */
+export type AwardsNotificationType = 'AWARDS_OPENED' | 'AWARDS_REVEALED';
+
 /** Os avisos que vêm de um evento da rodada. */
-export type RoundNotificationType = Exclude<NotificationType, 'POST_PUBLISHED'>;
+export type RoundNotificationType = Exclude<
+  NotificationType,
+  'POST_PUBLISHED' | AwardsNotificationType
+>;
+
+/** O que os avisos da premiação (`AWARDS_OPENED`, `AWARDS_REVEALED`) precisam. */
+export type AwardsNotificationData = {
+  groupId: string;
+  groupName: string;
+  /** A temporada (ano) da premiação. */
+  season: number;
+  /** ISO; só em `AWARDS_OPENED` (o prazo da votação). */
+  deadline?: string;
+};
 
 /** O que o aviso de rodada precisa (`ROUND_CREATED`, `TEAMS_PUBLISHED`, `VOTING_OPENED`, `RESULT_OUT`). */
 export type RoundNotificationData = {
@@ -174,14 +190,34 @@ export function notificationContent(
   data: PostNotificationData,
 ): PushPayload;
 export function notificationContent(
+  type: AwardsNotificationType,
+  data: AwardsNotificationData,
+): PushPayload;
+export function notificationContent(
   type: RoundNotificationType,
   data: RoundNotificationData,
 ): PushPayload;
 export function notificationContent(
   type: NotificationType,
-  data: RoundNotificationData | PostNotificationData,
+  data: RoundNotificationData | PostNotificationData | AwardsNotificationData,
 ): PushPayload {
   const withGroup = (path: string) => `${path}?grupo=${encodeURIComponent(data.groupId)}`;
+  if (type === 'AWARDS_OPENED' || type === 'AWARDS_REVEALED') {
+    const awards = data as AwardsNotificationData;
+    return {
+      type,
+      title: awards.groupName,
+      body:
+        type === 'AWARDS_OPENED'
+          ? awards.deadline
+            ? `A votação dos melhores do ano abriu. Vote até ${deadlineAt(awards.deadline)}.`
+            : 'A votação dos melhores do ano abriu. Vote agora.'
+          : 'A premiação dos melhores do ano foi liberada. Vem ver quem levou!',
+      url: withGroup(`/premiacao/${awards.season}`),
+      // Um aviso por grupo e temporada: o novo substitui o antigo na bandeja.
+      tag: `${type}:${awards.groupId}:${awards.season}`,
+    };
+  }
   if (type === 'POST_PUBLISHED') {
     const post = data as PostNotificationData;
     return {
