@@ -143,7 +143,8 @@ function Loaded({
       {view.status === 'VOTING' && (
         <>
           <VotingPanel view={view} remaining={remaining} />
-          <PrizeList view={view} />
+          {/* Para o admin, os ajustes já listam todos os prêmios */}
+          {!view.permissions.edit && <PrizeList view={view} />}
           {view.permissions.close && (
             <AdminPanel
               view={view}

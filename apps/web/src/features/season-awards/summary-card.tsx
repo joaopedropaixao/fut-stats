@@ -3,10 +3,10 @@ import { useEffect, useState } from 'react';
 import { Badge } from '../../components/ui/badge';
 import { Icon } from '../../components/ui/icons';
 import { PixelText } from '../../components/ui/pixel-text';
-import { formatRoundWhen } from '../../lib/round-format';
 import { Meter } from '../voting/meter';
 import { RouteButton } from '../rounds/route-button';
 import { AwardsFrame } from './awards-frame';
+import { DeadlineLine } from './deadline-line';
 import { awardsClosesInLabel } from './deadline-label';
 import { useSeasonAwardsCurrent } from './queries';
 import { summaryContent } from './summary-text';
@@ -53,14 +53,12 @@ export function SummaryCard({ summary }: { summary: Summary }) {
       }
     >
       <PixelText wrap className="text-gold">
-        {`${content.status} · Temporada ${summary.seasonNumber}`}
+        {content.status}
       </PixelText>
       <p className="text-sm text-text-muted">{content.body}</p>
       {voting && (
         <>
-          <PixelText wrap className="text-text-muted">
-            {`Até ${formatRoundWhen(summary.deadline)}`}
-          </PixelText>
+          <DeadlineLine deadline={summary.deadline} className="text-text-muted" />
           <Meter voted={summary.progress.voted} total={summary.progress.total} tone="gold" />
           {summary.me.voted && (
             <span className="inline-flex items-center gap-2 text-text">

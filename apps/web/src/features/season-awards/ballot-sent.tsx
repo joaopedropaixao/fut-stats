@@ -2,7 +2,7 @@ import type { SeasonAwardsView } from '@fut-stats/shared';
 import { Button } from '../../components/ui/button';
 import { FaceDisc } from '../../components/ui/avatar';
 import { PixelText } from '../../components/ui/pixel-text';
-import { formatRoundWhen } from '../../lib/round-format';
+import { formatDeadlineAt } from '../voting/deadline';
 import { AwardsFrame } from './awards-frame';
 import { sentSummary } from './sent-summary';
 
@@ -16,7 +16,7 @@ export function BallotSent({ view, onChange }: { view: SeasonAwardsView; onChang
       <p className="text-sm text-text-muted">
         Ninguém vê em quem você votou.
         {view.deadline
-          ? ` Dá para mudar até ${formatRoundWhen(view.deadline)}.`
+          ? ` Dá para mudar até ${formatDeadlineAt(view.deadline)}.`
           : ' Dá para mudar até o fim do prazo.'}
       </p>
       <ul className="flex flex-col">

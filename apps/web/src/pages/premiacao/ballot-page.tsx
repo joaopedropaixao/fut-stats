@@ -23,13 +23,13 @@ import {
   type BallotState,
 } from '../../features/season-awards/ballot-flow';
 import { CandidateGrid } from '../../features/season-awards/candidate-grid';
+import { DeadlineLine } from '../../features/season-awards/deadline-line';
 import { FormError } from '../../features/season-awards/config-form';
 import { awardsErrorMessage } from '../../features/season-awards/error-text';
 import { useSeasonAwards, useSeasonAwardsActions } from '../../features/season-awards/queries';
 import { AwardsFrame } from '../../features/season-awards/awards-frame';
 import { ApiError } from '../../lib/api';
 import { cn } from '../../lib/cn';
-import { formatRoundWhen } from '../../lib/round-format';
 
 /** /premiacao/:season/votar: a cédula, uma categoria por vez, e no fim o resumo do voto enviado. */
 export function BallotPage() {
@@ -70,9 +70,10 @@ function Content({ groupId, season }: { groupId: string; season: number }) {
           Melhores do ano
         </PixelText>
         {view && view.deadline && view.status === 'VOTING' && (
-          <PixelText wrap className="text-gold">
-            {`Temporada ${view.seasonNumber} · até ${formatRoundWhen(view.deadline)}`}
-          </PixelText>
+          <>
+            <PixelText wrap className="text-gold">{`Temporada ${view.seasonNumber}`}</PixelText>
+            <DeadlineLine deadline={view.deadline} className="text-text-muted" />
+          </>
         )}
       </header>
       {awards.isError && !view ? (

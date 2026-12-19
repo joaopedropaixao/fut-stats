@@ -4,12 +4,12 @@ import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Icon } from '../../components/ui/icons';
 import { PixelText } from '../../components/ui/pixel-text';
-import { formatRoundWhen } from '../../lib/round-format';
 import { Meter } from '../voting/meter';
 import { RouteButton } from '../rounds/route-button';
 import { AwardsFrame } from './awards-frame';
 import { hasUpdate, initDraft, toOpenInput, toUpdateInput, type ConfigDraft } from './config-draft';
 import { ConfigForm, FormError } from './config-form';
+import { DeadlineLine } from './deadline-line';
 import { awardsClosesInLabel } from './deadline-label';
 import { awardsErrorMessage } from './error-text';
 import type { useSeasonAwardsActions } from './queries';
@@ -110,9 +110,7 @@ export function VotingPanel({
         ) : undefined
       }
     >
-      {view.deadline && (
-        <PixelText wrap className="text-gold">{`Até ${formatRoundWhen(view.deadline)}`}</PixelText>
-      )}
+      {view.deadline && <DeadlineLine deadline={view.deadline} className="text-gold" />}
       {!view.permissions.close && (
         <Meter voted={view.progress.voted} total={view.progress.total} tone="gold" />
       )}
@@ -195,7 +193,7 @@ export function ClosedPanel({ view }: { view: SeasonAwardsView }) {
   return (
     <AwardsFrame
       label={revealed ? 'Premiação liberada' : 'Prêmios guardados até a festa'}
-      title={revealed ? 'Premiação liberada' : 'Prêmios guardados'}
+      title={revealed ? 'Premiação liberada' : 'Votação encerrada'}
     >
       <span className="inline-flex items-start gap-2 text-gold">
         <Icon name="lock" size={18} className="mt-0.5 shrink-0" />
@@ -211,7 +209,7 @@ export function ClosedPanel({ view }: { view: SeasonAwardsView }) {
       </p>
       {view.permissions.reveal && (
         <p className="text-sm text-text-muted">
-          Na confraternização, o admin libera os prêmios por aqui, um de cada vez.
+          Na confraternização, o admin libera os prêmios por aqui.
         </p>
       )}
     </AwardsFrame>
