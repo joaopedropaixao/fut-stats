@@ -35,8 +35,14 @@ export function Switch({
   const hintId = useId();
 
   return (
-    <div className={cn('flex min-h-19 items-center justify-between gap-3 px-4 py-3', className)}>
-      <div className="flex min-w-0 flex-col gap-1.5">
+    <div
+      className={cn(
+        // Em tela estreita a chave desce para a linha de baixo em vez de espremer o nome e o estado (nada cruza a chave)
+        'flex min-h-19 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-3',
+        className,
+      )}
+    >
+      <div className="flex min-w-36 flex-1 flex-col gap-1.5">
         <PixelText wrap>{label}</PixelText>
         <span
           id={labelId}
@@ -70,7 +76,7 @@ export function Switch({
         disabled={disabled || loading}
         aria-busy={loading || undefined}
         onClick={() => onCheckedChange(!checked)}
-        className="flex h-12 w-20 shrink-0 items-center justify-center disabled:opacity-60"
+        className="ml-auto flex h-12 w-20 shrink-0 items-center justify-center disabled:opacity-60"
       >
         <span
           className={cn(
