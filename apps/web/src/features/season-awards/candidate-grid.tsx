@@ -21,11 +21,7 @@ type CandidateGridProps = {
  */
 export function CandidateGrid({ label, candidates, chosen, onToggle }: CandidateGridProps) {
   return (
-    <div
-      role="group"
-      aria-label={label}
-      className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2"
-    >
+    <div role="group" aria-label={label} className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-2">
       {candidates.map((candidate, i) => {
         const picked = chosen.includes(candidate.membershipId);
         return (
@@ -37,10 +33,10 @@ export function CandidateGrid({ label, candidates, chosen, onToggle }: Candidate
             onClick={() => onToggle(candidate.membershipId)}
             style={{ '--moment-delay': `${Math.min(i, 8) * 40}ms` } as CSSProperties}
             className={cn(
-              // Apelido de 10 letras em pixel tem ~130 px: até 359 px a grade é de uma coluna (rosto ao lado do nome);
+              // Apelido de 10 letras em pixel tem ~130 px: até 379 px a grade é de uma coluna (rosto ao lado do nome);
               // dali em diante, duas colunas com o rosto em cima
               'animate-row-in flex min-h-16 min-w-0 items-center gap-3 px-3 py-2',
-              'min-[360px]:min-h-28 min-[360px]:flex-col min-[360px]:gap-2 min-[360px]:px-1 min-[360px]:py-3',
+              'min-[380px]:min-h-28 min-[380px]:flex-col min-[380px]:gap-2 min-[380px]:px-0 min-[380px]:py-3',
               'transition-[translate,background-color] duration-(--duration-fast) ease-out active:translate-y-0.5',
               picked
                 ? 'bg-gold/10 shadow-[inset_0_0_0_3px_var(--color-gold)]'
@@ -48,10 +44,13 @@ export function CandidateGrid({ label, candidates, chosen, onToggle }: Candidate
             )}
           >
             <FaceDisc avatar={candidate.avatar} team={null} size={56} />
-            <span className="flex min-w-0 flex-col items-start gap-1.5 min-[360px]:items-center">
-              <PixelText>{candidate.nickname}</PixelText>
-              <span className="flex flex-col items-start gap-1 min-[360px]:items-center">
-                {candidate.guest && <GuestTag />}
+            <span className="flex min-w-0 max-w-full flex-col items-start gap-1.5 min-[380px]:items-center">
+              {/* O apelido nunca passa da borda do quadrado: se não cabe numa linha (10 letras largas), quebra dentro dele, inteiro */}
+              <PixelText wrap className="max-w-full text-left break-words min-[380px]:text-center">
+                {candidate.nickname}
+              </PixelText>
+              <span className="flex flex-col items-start gap-1 min-[380px]:items-center">
+                {candidate.guest && <GuestTag className="px-0.5" />}
                 {picked && (
                   <span className="inline-flex items-center gap-1 text-gold">
                     <Icon name="check" size={14} strokeWidth={3} />

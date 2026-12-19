@@ -22,6 +22,14 @@ describe('grade de rostos da cédula (V22, V24)', () => {
     expect(out).not.toContain('draggable');
   });
 
+  it('o apelido nunca passa do quadrado: quebra dentro dele, inteiro, sem reticências', () => {
+    const out = html([]);
+    expect(out).toContain('break-words');
+    expect(out).toContain('min-w-0');
+    expect(out).not.toContain('truncate');
+    expect(out).not.toContain('text-ellipsis');
+  });
+
   it('o escolhido leva o selo VOTO com o ✓ e o contorno dourado; os outros, não', () => {
     const out = html(['rafa']);
     expect(out).toContain('aria-checked="true"');

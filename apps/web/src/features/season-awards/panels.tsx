@@ -34,8 +34,8 @@ export function PrizeList({ view }: { view: SeasonAwardsView }) {
             key={c.category}
             className={
               i > 0
-                ? 'flex min-h-14 items-center justify-between gap-3 px-4 py-2 shadow-[inset_0_2px_0_0_var(--color-border)]'
-                : 'flex min-h-14 items-center justify-between gap-3 px-4 py-2'
+                ? 'flex min-h-14 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2 shadow-[inset_0_2px_0_0_var(--color-border)]'
+                : 'flex min-h-14 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2'
             }
           >
             <PixelText wrap>{SEASON_AWARD_LABELS[c.category]}</PixelText>
