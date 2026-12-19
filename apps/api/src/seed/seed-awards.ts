@@ -7,13 +7,15 @@ import {
   defaultAwardsConfig,
   parseAwardsBallot,
   seededRandom,
+  seasonRange,
   type SeasonAwardCategory,
 } from '@fut-stats/domain';
 import type { PrismaClient } from '../generated/prisma/client';
 import { ballotCategories } from '../season-awards/ballot-categories';
 import { closeSeasonAwards } from '../season-awards/close-season-awards';
 import { loadSeasonData } from '../season-awards/season-data';
-import { SEED_RANDOM } from './seed-data';
+import { fromAvatar } from '../common/avatar';
+import { MEMBERS, SEED_RANDOM, seedAvatarFor } from './seed-data';
 
 /** A temporada da premiação do seed: o ano do piloto (as rodadas do seed caem em 2026). */
 export const SEED_AWARDS_SEASON = 2026;
@@ -49,6 +51,7 @@ export async function seedSeasonAwards(
   now: Date,
 ): Promise<void> {
   await prisma.seasonAwards.deleteMany({ where: { groupId } });
+  await ensureSeedGuest(prisma, groupId);
 
   const admin = await prisma.membership.findFirstOrThrow({
     where: { groupId, role: 'ADMIN', active: true },
@@ -130,6 +133,58 @@ export async function seedSeasonAwards(
       data: { revealedAt: new Date(now.getTime() - HOUR_MS), revealedById: admin.id },
     });
   }
+}
+
+/** O convidado do seed da premiação: sem conta, avulso e reserva da penúltima rodada encerrada (jogou em 2026). */
+export const SEED_GUEST = { nickname: 'Zé Convidado', primaryPosition: 'WINGER' } as const;
+
+/**
+ * Garante um convidado votável: ativo, sem conta, avulso, com 1 rodada encerrada jogada na temporada (reserva da penúltima
+ * rodada encerrada do grupo). Aparece no Avulso do ano e na Revelação do ano, com o selo CONVIDADO.
+ */
+async function ensureSeedGuest(prisma: PrismaClient, groupId: string): Promise<void> {
+  const round = await prisma.round.findFirst({
+    where: {
+      groupId,
+      status: 'CLOSED',
+      scheduledAt: { gte: seasonRange(SEED_AWARDS_SEASON).start },
+    },
+    orderBy: { scheduledAt: 'desc' },
+    // A penúltima: a última (a atual do seed) fica com a escalação de sempre.
+    skip: 1,
+    select: { id: true },
+  });
+  if (!round) return;
+  const existing = await prisma.membership.findFirst({
+    where: { groupId, userId: null, nickname: SEED_GUEST.nickname },
+    select: { id: true },
+  });
+  const guest =
+    existing ??
+    (await prisma.membership.create({
+      data: {
+        groupId,
+        userId: null,
+        nickname: SEED_GUEST.nickname,
+        primaryPosition: SEED_GUEST.primaryPosition,
+        secondaryPositions: [],
+        initialRating: 6,
+        playerType: 'CASUAL',
+        ...fromAvatar(seedAvatarFor(MEMBERS.length + 5)),
+      },
+      select: { id: true },
+    }));
+  await prisma.teamPlayer.upsert({
+    where: { roundId_membershipId: { roundId: round.id, membershipId: guest.id } },
+    create: {
+      roundId: round.id,
+      membershipId: guest.id,
+      team: 'WHITE',
+      position: SEED_GUEST.primaryPosition,
+      isReserve: true,
+    },
+    update: {},
+  });
 }
 
 /** Embaralha sem mexer na lista de entrada (Fisher-Yates com o sorteio do seed). */

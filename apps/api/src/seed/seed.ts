@@ -251,6 +251,9 @@ export async function seed(
     create: { ...target.group },
   });
 
+  // Todo cenário recomeça sem premiação (os de premiação criam a deles no fim).
+  await prisma.seasonAwards.deleteMany({ where: { groupId: group.id } });
+
   const members: SeedMemberRow[] = [];
   const roster = target.withInactiveMember ? [...MEMBERS, INACTIVE_MEMBER] : MEMBERS;
   for (const [index, member] of roster.entries()) {

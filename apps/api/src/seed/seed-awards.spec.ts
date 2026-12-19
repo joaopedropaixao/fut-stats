@@ -61,6 +61,25 @@ describe('seed: premiação da temporada (Melhores do ano)', () => {
   );
 
   it(
+    'premiacao: tem um convidado votável (sem conta, ativo, jogou em 2026) e candidato ao Avulso do ano',
+    async () => {
+      await seed(t.prisma, { scenario: 'premiacao', now: NOW });
+      const row = await awards();
+      const guest = await t.prisma.membership.findFirstOrThrow({
+        where: { groupId: row.groupId, userId: null, active: true },
+        include: { teamPlayers: { include: { round: true } } },
+      });
+      expect(guest.playerType).toBe('CASUAL');
+      expect(
+        guest.teamPlayers.filter(
+          (p) => p.round.status === 'CLOSED' && p.round.scheduledAt.getUTCFullYear() === 2026,
+        ),
+      ).toHaveLength(1);
+    },
+    SEED_TIMEOUT_MS,
+  );
+
+  it(
     'premiacao-fechada: fechada com vencedores gravados e nada liberado',
     async () => {
       await seed(t.prisma, { scenario: 'premiacao-fechada', now: NOW });
@@ -118,9 +137,9 @@ describe('seed: premiação da temporada (Melhores do ano)', () => {
       await seed(t.prisma, { scenario: 'premiacao-fechada', now: NOW });
       expect(await t.prisma.seasonAwards.count()).toBe(1);
       expect((await awards()).closedAt).not.toBeNull();
+      // Todo cenário recomeça sem premiação, inclusive o padrão `agendada`.
       await seed(t.prisma, { scenario: 'agendada', now: NOW });
-      // Os cenários de rodada não mexem na premiação: ela fica como estava.
-      expect(await t.prisma.seasonAwards.count()).toBe(1);
+      expect(await t.prisma.seasonAwards.count()).toBe(0);
     },
     SEED_TIMEOUT_MS,
   );
