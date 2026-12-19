@@ -6,7 +6,7 @@ import { Icon } from '../../components/ui/icons';
 import { PixelText } from '../../components/ui/pixel-text';
 import { Meter } from '../voting/meter';
 import { RouteButton } from '../rounds/route-button';
-import { AwardsFrame } from './awards-frame';
+import { AwardsFrame, MOMENT_SHADOW } from './awards-frame';
 import { hasUpdate, initDraft, toOpenInput, toUpdateInput, type ConfigDraft } from './config-draft';
 import { ConfigForm, FormError } from './config-form';
 import { DeadlineLine } from './deadline-line';
@@ -25,7 +25,10 @@ export function PrizeList({ view }: { view: SeasonAwardsView }) {
       <PixelText as="h2" id="premios" size={24}>
         Os prêmios
       </PixelText>
-      <ul className="flex flex-col bg-surface shadow-card">
+      <ul
+        className="moment-frame animate-moment-in flex flex-col bg-surface"
+        style={{ boxShadow: MOMENT_SHADOW }}
+      >
         {enabled.map((c, i) => (
           <li
             key={c.category}
@@ -157,7 +160,8 @@ export function EditPanel({
   return (
     <section
       aria-label="Ajustes da votação"
-      className="flex flex-col gap-5 bg-surface-raised p-4 shadow-card"
+      className="moment-frame animate-moment-in flex flex-col gap-5 bg-surface-raised p-4"
+      style={{ boxShadow: MOMENT_SHADOW }}
     >
       <PixelText as="h2" size={24} wrap>
         Ajustes
@@ -187,25 +191,25 @@ export function EditPanel({
   );
 }
 
-/** Votação fechada: o resultado fica guardado; o admin libera na festa (a tela de liberar vem na próxima entrega). */
+/** Votação fechada: o resultado fica guardado; o admin libera na confraternização (a tela de liberar vem na próxima entrega). */
 export function ClosedPanel({ view }: { view: SeasonAwardsView }) {
   const revealed = view.revealStarted;
   return (
     <AwardsFrame
-      label={revealed ? 'Premiação liberada' : 'Prêmios guardados até a festa'}
+      label={revealed ? 'Premiação liberada' : 'Prêmios guardados até a confraternização'}
       title={revealed ? 'Premiação liberada' : 'Votação encerrada'}
     >
       <span className="inline-flex items-start gap-2 text-gold">
         <Icon name="lock" size={18} className="mt-0.5 shrink-0" />
         <PixelText wrap>
-          {revealed ? 'Já tem prêmio liberado' : 'Prêmios guardados até a festa'}
+          {revealed ? 'Já tem prêmio liberado' : 'Prêmios guardados até a confraternização'}
         </PixelText>
       </span>
       <p className="text-sm text-text-muted">
         {view.endReason === 'ADMIN_CLOSED'
           ? 'O admin encerrou a votação.'
           : 'A votação fechou no prazo.'}{' '}
-        {`${view.progress.voted} de ${view.progress.total} votaram. Ninguém vê o resultado antes de o admin liberar.`}
+        {`${view.progress.voted} de ${view.progress.total} votaram.${revealed ? '' : ' Ninguém vê o resultado antes de o admin liberar.'}`}
       </p>
       {view.permissions.reveal && (
         <p className="text-sm text-text-muted">

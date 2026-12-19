@@ -32,7 +32,7 @@ export function AwardsPage() {
     <>
       <RouteButton
         to="/perfil"
-        label="Pelada"
+        label="Perfil"
         icon="chevronLeft"
         variant="outline"
         size={44}

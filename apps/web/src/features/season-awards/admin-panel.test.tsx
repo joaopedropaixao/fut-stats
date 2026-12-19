@@ -18,7 +18,7 @@ describe('aviso de encerrar a votação da premiação (V23)', () => {
     expect(text(1, 1)).toContain('Todos votaram.');
   });
 
-  it('diz que os prêmios ficam guardados até a festa', () => {
-    expect(text(5, 12)).toContain('guardados até a festa');
+  it('diz que os prêmios ficam guardados até a confraternização', () => {
+    expect(text(5, 12)).toContain('guardados até a confraternização');
   });
 });

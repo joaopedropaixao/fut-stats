@@ -4,6 +4,7 @@ import { FaceDisc } from '../../components/ui/avatar';
 import { Icon } from '../../components/ui/icons';
 import { PixelText } from '../../components/ui/pixel-text';
 import { cn } from '../../lib/cn';
+import { GuestTag } from '../guests/guest-tag';
 
 type CandidateGridProps = {
   /** O nome da categoria, para o leitor de tela. */
@@ -16,7 +17,7 @@ type CandidateGridProps = {
 /**
  * A grade de rostos da categoria: toque escolhe e toque de novo tira (nada de arrastar). O escolhido ganha contorno
  * de 3 px dourado e o selo "VOTO" com o ✓ (a escolha nunca depende só da cor). Convidado (sem conta) leva o selo
- * CONVIDADO. O alvo é o rosto inteiro: pelo menos 44 px em qualquer largura.
+ * CONVIDADO (o mesmo das listas do admin). O alvo é o rosto inteiro: pelo menos 44 px em qualquer largura.
  */
 export function CandidateGrid({ label, candidates, chosen, onToggle }: CandidateGridProps) {
   return (
@@ -50,7 +51,7 @@ export function CandidateGrid({ label, candidates, chosen, onToggle }: Candidate
             <span className="flex min-w-0 flex-col items-start gap-1.5 min-[360px]:items-center">
               <PixelText>{candidate.nickname}</PixelText>
               <span className="flex flex-col items-start gap-1 min-[360px]:items-center">
-                {candidate.guest && <PixelText className="text-text-muted">Convidado</PixelText>}
+                {candidate.guest && <GuestTag />}
                 {picked && (
                   <span className="inline-flex items-center gap-1 text-gold">
                     <Icon name="check" size={14} strokeWidth={3} />

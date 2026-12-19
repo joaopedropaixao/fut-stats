@@ -5,6 +5,7 @@ import { FaceDisc } from '../../components/ui/avatar';
 import { PixelText } from '../../components/ui/pixel-text';
 import { Sheet } from '../../components/ui/sheet';
 import { Meter } from '../voting/meter';
+import { MOMENT_SHADOW } from './awards-frame';
 
 type AdminPanelProps = {
   view: SeasonAwardsView;
@@ -28,7 +29,10 @@ export function AdminPanel({ view, children, onClose, closing }: AdminPanelProps
         <PixelText className="text-text-muted">Admin</PixelText>
         <span className="h-0.5 flex-1 bg-border" />
       </div>
-      <div className="flex flex-col gap-3 bg-surface p-4 shadow-card">
+      <div
+        className="moment-frame animate-moment-in flex flex-col gap-3 bg-surface p-4"
+        style={{ boxShadow: MOMENT_SHADOW }}
+      >
         <Meter voted={view.progress.voted} total={view.progress.total} tone="gold" />
         {pending.length > 0 && (
           <>
@@ -108,7 +112,7 @@ export function CloseSummary({ voted, total }: { voted: number; total: number })
       </p>
       <p>
         Os votos enviados até agora valem, e ninguém mais poderá votar. Os prêmios ficam guardados
-        até a festa.
+        até a confraternização.
       </p>
     </div>
   );

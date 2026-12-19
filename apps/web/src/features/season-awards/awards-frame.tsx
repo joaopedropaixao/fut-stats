@@ -3,6 +3,9 @@ import { PixelText } from '../../components/ui/pixel-text';
 import { cn } from '../../lib/cn';
 import { Trophy } from './trophy';
 
+/** Sombra dura dos cards de momento da premiação (5 px, a mesma do card dourado). */
+export const MOMENT_SHADOW = '5px 5px 0 var(--color-shadow)';
+
 /**
  * Moldura dos melhores do ano: grande momento dourado (contorno de 3 px, sombra dura, entrada em degraus), com a
  * faixa do cabeçalho (troféu pixel e título). O ouro é recompensa; a tecla de ação segue sempre a amarela.
@@ -27,7 +30,7 @@ export function AwardsFrame({
       aria-label={label}
       data-awards-card
       className={cn('moment-frame animate-moment-in flex flex-col bg-surface-raised', className)}
-      style={{ borderColor: 'var(--color-gold)', boxShadow: '5px 5px 0 var(--color-shadow)' }}
+      style={{ borderColor: 'var(--color-gold)', boxShadow: MOMENT_SHADOW }}
     >
       <div
         className="flex flex-wrap items-center justify-between gap-x-3 gap-y-3 bg-gold/14 px-4 py-4"
