@@ -64,14 +64,14 @@ regras, a votação e **as rotas de liberar e de ler o resultado**; a 26b é só
 | `WINGERS` Melhores alas | 2 | posição principal Ala |
 | `MIDFIELDER` Melhor meio-campo | 1 | posição principal Meio |
 | `FORWARD` Melhor atacante | 1 | posição principal Atacante |
-| `CASUAL_OF_THE_YEAR` Avulso do ano | 1 | só **avulsos** (o convidado é avulso e entra; mensalista não) |
-| `BREAKTHROUGH` Revelação do ano | 1 | qualquer candidato (mensalistas e avulsos juntos) |
+| `CASUAL_OF_THE_YEAR` Avulso do Ano | 1 | só **avulsos** (o convidado é avulso e entra; mensalista não) |
+| `BREAKTHROUGH` Revelação do Ano | 1 | qualquer candidato (mensalistas e avulsos juntos) |
 | `PLAYER_OF_THE_YEAR` Craque do ano | 1 | qualquer candidato |
 
 - As 5 de posição formam o **time da temporada** (formação do app; com vagas mudadas pelo admin, o time mostra quantos
   forem).
 - **As duas menções** (dono, 19 dez 2026: "uma pessoa que merece ser lembrada, que não foi a melhor da posição"), 100%
-  votação, sem cálculo nenhum: **Avulso do ano** (só avulsos concorrem) e **Revelação do ano** ("quem mais evoluiu";
+  votação, sem cálculo nenhum: **Avulso do Ano** (só avulsos concorrem) e **Revelação do Ano** ("quem mais evoluiu";
   mensalistas e avulsos concorrem juntos). O critério de candidatos é um campo do domínio (`candidates: 'POSITION' |
   'ANY' | 'CASUAL'`). Nenhuma das duas tem tratamento especial na revelação: só o Craque do ano tem.
 - **Quem vota:** membro **ativo e com conta** (`expectedVoters` da rodada), mensalista ou avulso; não precisa ter jogado.
@@ -95,7 +95,7 @@ regras, a votação e **as rotas de liberar e de ler o resultado**; a 26b é só
 | Quantas escolhas por categoria da votação (1 a 3) | ao abrir e enquanto ninguém votou |
 
 **Não é configurável:** quem vota, quem pode ser votado, o desempate, o anonimato e a ordem de liberação (fixa no domínio,
-`SEASON_AWARD_REVEAL_ORDER`: os 6 dos números, o time da goleira ao ataque, o Avulso do ano, a Revelação do ano e, por
+`SEASON_AWARD_REVEAL_ORDER`: os 6 dos números, o time da goleira ao ataque, o Avulso do Ano, a Revelação do Ano e, por
 último, o Craque do ano: 14 pacotinhos). Os nomes também não (vêm de `SEASON_AWARD_LABELS`).
 Padrão: tudo ligado; prazo sugerido de 7 dias (mínimo 1 hora, máximo 30 dias a partir de agora).
 
@@ -296,8 +296,12 @@ nome embaixo; carta aberta com cabeçalho na cor escura do prêmio, o número gr
 | Mais Craques | dourado | estrela | estrelinhas | chuva de estrelas |
 | Melhor nota | azul e prata | pódio | grade | o pódio sobe (carta com pódio 1-2-3, foco no 1º) |
 | Time da temporada (goleiro, zagueiros, alas, meio, atacante) | gramado | camisa + etiqueta GOL/ZAG/ALA/MEI/ATA | gramado listrado | a camisa desce no campo; carta com minicampo 1-2-3-1 e a vaga dele acesa |
-| Avulso do ano | laranja-pôr-do-sol | chinelo/bola de rua | listras finas | a bola quica |
-| Revelação do ano | ciano | foguete | pontos de luz | o foguete sobe |
+| Avulso do Ano | laranja-pôr-do-sol | chinelo/bola de rua | listras finas | a bola quica |
+| Revelação do Ano | ciano | foguete | pontos de luz | o foguete sobe |
+
+Nomes (dono, 19 dez 2026): "Avulso do Ano" e "Revelação do Ano" nos títulos (`SEASON_AWARD_LABELS`) e "Revelação" nas etiquetas
+curtas do pacotinho e da carta (`SEASON_AWARD_SHORT_LABELS`); a expressão "menção honrosa" não aparece na interface. No
+protótipo 1b, o pacotinho único "Menção honrosa" virou estas duas categorias comuns.
 | Craque do ano (o único especial) | roxo holográfico, moldura dourada e brilho | coroa | holográfico | a coroa cai e vem o walkout |
 
 Empate: os rostos lado a lado na carta ("2 EMPATADOS"); nas vagas de 2 do time, os dois na mesma carta. Quem está vendo e é
@@ -337,7 +341,7 @@ não saem (pedido do dono).
 Portão 1 (19 dez 2026, pelo orquestrador):
 - Divisão 26a/26b → aprovada; a revelação ganhou mais foco (Portão 1b).
 - Categorias → as 6 dos dados e as 6 da votação como recomendadas, mais menção honrosa; no Portão 1b virou **duas**
-  categorias da votação: Avulso do ano (só avulsos) e Revelação do ano (todos, "quem mais evoluiu", sem cálculo).
+  categorias da votação: Avulso do Ano (só avulsos) e Revelação do Ano (todos, "quem mais evoluiu", sem cálculo).
 - Quem vota / quem é votado / voto em pacote / desempate / avulsos e convidados nos dados → como recomendado.
 - Pouca gente votando → sem quórum, "sem votos" na vaga; cenário de borda, sem esforço de design.
 - Melhor nota → média do Ranking da temporada; o prêmio é do 1º; a carta mostra o pódio com o foco no 1º.
