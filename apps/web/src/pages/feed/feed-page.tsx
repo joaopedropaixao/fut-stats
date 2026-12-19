@@ -7,6 +7,7 @@ import { AlertCard } from '../../features/feed/alert-card';
 import { AlertLine } from '../../features/feed/alert-line';
 import { splitAlerts } from '../../features/feed/alert-text';
 import { PostCard } from '../../features/feed/post-card';
+import { PostLimitNote } from '../../features/feed/post-limit';
 import { useAlerts, usePosts } from '../../features/feed/queries';
 import { useFlashNotice } from '../../features/group/flash';
 import { useCurrentGroup } from '../../features/group/use-current-group';
@@ -16,7 +17,7 @@ import { hasOpenedResult } from '../../features/voting/result-opened';
 
 type Me = { membershipId: string; avatar: PlayerAvatar };
 
-/** Feed (aba `/`): os avisos do que está rolando e, embaixo, as resenhas dos admins. Sem grupo, o shell manda para /comecar. */
+/** Feed (aba `/`): os avisos do que está rolando e, embaixo, as resenhas do grupo. Sem grupo, o shell manda para /comecar. */
 export function FeedPage() {
   const { group } = useCurrentGroup();
   if (!group) return null;
@@ -42,7 +43,7 @@ function Feed({ groupId, isAdmin, me }: { groupId: string; isAdmin: boolean; me:
       </ChristmasTitle>
       <Alerts groupId={groupId} isAdmin={isAdmin} me={me} />
       <RouteButton to="/rodadas" label="Todas as rodadas" variant="outline" size={48} block />
-      <Posts groupId={groupId} isAdmin={isAdmin} notify={notice.show} />
+      <Posts groupId={groupId} notify={notice.show} />
       <ChristmasEndOfFeed />
       {notice.node}
     </>
@@ -107,17 +108,17 @@ function Alerts({ groupId, isAdmin, me }: { groupId: string; isAdmin: boolean; m
 
 function Posts({
   groupId,
-  isAdmin,
   notify,
 }: {
   groupId: string;
-  isAdmin: boolean;
   notify: ReturnType<typeof useFlashNotice>['show'];
 }) {
   const posts = usePosts(groupId);
   const items = posts.data?.pages.flatMap((page) => page.items) ?? [];
   // Sem resenha, a tecla "Nova resenha" fica no vazio, no lugar da do cabeçalho
   const empty = posts.data !== undefined && items.length === 0;
+  // Sem vaga hoje (a API manda 0; admin vem `null`, sem limite): a tecla apaga e o quadro explica
+  const limited = posts.data?.pages[0]?.postsLeftToday === 0;
 
   return (
     <section aria-labelledby="resenhas" className="flex flex-col gap-4">
@@ -125,15 +126,8 @@ function Posts({
         <PixelText as="h2" id="resenhas" size={24}>
           Resenhas
         </PixelText>
-        {isAdmin && !empty && (
-          <RouteButton
-            to="/resenhas/nova"
-            label="Nova resenha"
-            icon="plus"
-            variant="outline"
-            size={44}
-          />
-        )}
+        {!empty && <NewPostKey limited={limited} size={44} />}
+        {limited && !empty && <PostLimitNote id="limite-resenhas" className="basis-full" />}
       </div>
       {posts.isError && !posts.data ? (
         <ErrorState
@@ -146,24 +140,9 @@ function Posts({
         <SkeletonList rows={2} label="Carregando as resenhas" />
       ) : items.length === 0 ? (
         <div className="flex flex-col gap-4">
-          <EmptyState
-            title="Nenhuma resenha ainda"
-            message={
-              isAdmin
-                ? 'Conte como foi a última pelada.'
-                : 'Quando um admin escrever, a resenha aparece aqui.'
-            }
-          />
-          {isAdmin && (
-            <RouteButton
-              to="/resenhas/nova"
-              label="Nova resenha"
-              icon="plus"
-              variant="outline"
-              size={48}
-              block
-            />
-          )}
+          <EmptyState title="Nenhuma resenha ainda" message="Conte como foi a última pelada." />
+          <NewPostKey limited={limited} size={48} block />
+          {limited && <PostLimitNote id="limite-resenhas" />}
         </div>
       ) : (
         <>
@@ -193,5 +172,43 @@ function Posts({
         </>
       )}
     </section>
+  );
+}
+
+/**
+ * A tecla "Nova resenha". Sem vaga hoje, fica apagada e sem toque (`aria-disabled`, ligada ao quadro do limite);
+ * continua no lugar para o jogador ver que existe, só que amanhã.
+ */
+function NewPostKey({
+  limited,
+  size,
+  block,
+}: {
+  limited: boolean;
+  size: 44 | 48;
+  block?: boolean;
+}) {
+  if (limited)
+    return (
+      <Button
+        label="Nova resenha"
+        icon="plus"
+        variant="outline"
+        size={size}
+        block={block}
+        aria-disabled="true"
+        aria-describedby="limite-resenhas"
+        className="pointer-events-none opacity-45"
+      />
+    );
+  return (
+    <RouteButton
+      to="/resenhas/nova"
+      label="Nova resenha"
+      icon="plus"
+      variant="outline"
+      size={size}
+      block={block}
+    />
   );
 }

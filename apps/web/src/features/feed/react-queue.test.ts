@@ -52,7 +52,7 @@ describe('reações em fila por resenha (corrida de toques rápidos)', () => {
     const calls = controlledFetch();
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const pages: InfiniteData<PostList> = {
-      pages: [{ items: [post(0, null)], nextCursor: null }],
+      pages: [{ items: [post(0, null)], nextCursor: null, postsLeftToday: 2 }],
       pageParams: [null],
     };
     client.setQueryData(postsKey('g1'), pages);

@@ -91,14 +91,53 @@ describe('notificationContent', () => {
     );
   });
 
-  it('C21: todo tipo gera um payload que o schema aceita e a tag é tipo:rodada', () => {
-    for (const type of NOTIFICATION_TYPES) {
+  it('C21: todo aviso de rodada gera um payload que o schema aceita e a tag é tipo:rodada', () => {
+    for (const type of NOTIFICATION_TYPES.filter((t) => t !== 'POST_PUBLISHED')) {
       const content = notificationContent(type, data);
       expect(pushPayloadSchema.parse(content)).toEqual(content);
       expect(content.type).toBe(type);
       expect(content.tag).toBe(`${type}:r13`);
       expect(content.url).toContain('?grupo=g1');
     }
+  });
+});
+
+describe('notificationContent: resenha publicada', () => {
+  const post = {
+    groupId: 'g1',
+    groupName: 'Pelada do Sábado',
+    postId: 'p7',
+    authorNickname: 'Dedé',
+    postTitle: 'Que jogo, rapaziada' as string | null,
+  };
+
+  it('resenha-aberta C16: texto com o apelido e o título, abre o Feed e a tag leva a resenha', () => {
+    const content = notificationContent('POST_PUBLISHED', post);
+    expect(content).toEqual({
+      type: 'POST_PUBLISHED',
+      title: 'Pelada do Sábado',
+      body: 'Dedé publicou uma resenha: "Que jogo, rapaziada"',
+      url: '/?grupo=g1',
+      tag: 'POST_PUBLISHED:p7',
+    });
+    expect(pushPayloadSchema.parse(content)).toEqual(content);
+  });
+
+  it('resenha-aberta C18: resenha sem título diz "<apelido> publicou uma resenha no Feed."', () => {
+    expect(notificationContent('POST_PUBLISHED', { ...post, postTitle: null }).body).toBe(
+      'Dedé publicou uma resenha no Feed.',
+    );
+  });
+
+  it('resenha-aberta C18: o título vai inteiro (60 caracteres) e o grupo vai codificado na url', () => {
+    const title = 'a'.repeat(60);
+    const content = notificationContent('POST_PUBLISHED', {
+      ...post,
+      groupId: 'g 1&x',
+      postTitle: title,
+    });
+    expect(content.body).toBe(`Dedé publicou uma resenha: "${title}"`);
+    expect(content.url).toBe('/?grupo=g%201%26x');
   });
 });
 

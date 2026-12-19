@@ -87,6 +87,12 @@ export const COMMENT_ERROR_LABELS: Readonly<Record<TextFieldError, string>> = {
 /** 403 `NOT_OWN_COMMENT`: jogador apagando comentário de outro. */
 export const NOT_OWN_COMMENT_LABEL = 'Você só apaga o seu próprio comentário';
 
+/** 403 `NOT_OWN_POST`: jogador editando ou apagando resenha de outro. */
+export const NOT_OWN_POST_LABEL = 'Você só edita e apaga a sua própria resenha';
+
+/** 409 `POST_DAILY_LIMIT`: o jogador já publicou as resenhas do dia (dia de Brasília; admin não tem limite). */
+export const POST_DAILY_LIMIT_LABEL = 'Você já publicou 2 resenhas hoje. Amanhã tem mais.';
+
 /** Corpo de POST e PATCH .../posts. Título vazio vira `null`. */
 export const postInputSchema = z
   .object({
@@ -150,13 +156,15 @@ export const postSchema = z.object({
   reactions: z.record(postReactionSchema, z.number().int()),
   myReaction: postReactionSchema.nullable(),
   commentCount: z.number().int(),
-  /** Quem pede é admin: edita, apaga e compartilha. */
+  /** Quem pede pode editar e apagar ESTA resenha: admin em qualquer uma; jogador só na própria. Compartilhar é de todos. */
   canManage: z.boolean(),
 });
 
 export const postListSchema = z.object({
   items: z.array(postSchema),
   nextCursor: z.string().nullable(),
+  /** Quantas resenhas quem pede ainda pode publicar hoje (dia de Brasília); null = sem limite (admin). */
+  postsLeftToday: z.number().int().nonnegative().nullable(),
 });
 
 export const commentSchema = z.object({

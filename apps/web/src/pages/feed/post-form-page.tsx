@@ -13,27 +13,71 @@ import { ErrorState, SkeletonList } from '../../components/ui/states';
 import { TextArea } from '../../components/ui/text-area';
 import { TextField } from '../../components/ui/text-field';
 import { useNotice } from '../../components/ui/use-notice';
-import { useCreatePost, usePost, useUpdatePost } from '../../features/feed/queries';
+import { PostLimitNote } from '../../features/feed/post-limit';
+import { useCreatePost, usePost, usePosts, useUpdatePost } from '../../features/feed/queries';
 import { countCharacters } from '../../features/feed/text-count';
 import { flashState } from '../../features/group/flash';
 import { useCurrentGroup } from '../../features/group/use-current-group';
 import { RouteButton } from '../../features/rounds/route-button';
 import { apiErrorMessage } from '../../lib/api';
 
-/** /resenhas/nova: só o admin escreve; quem não é admin volta para o Feed (a API também confere). */
+/**
+ * /resenhas/nova: todo membro escreve. Quantas vagas sobram hoje vem da API (`postsLeftToday` da lista: `null` é
+ * admin, sem limite); com 0, o quadro do limite e o "Voltar" tomam o lugar do formulário.
+ */
 export function NewPostPage() {
   const { group } = useCurrentGroup();
   if (!group) return null;
-  if (group.role !== 'ADMIN') return <Navigate to="/" replace />;
-  return <PostForm groupId={group.id} />;
+  return <NewPost groupId={group.id} isAdmin={group.role === 'ADMIN'} />;
 }
 
-/** /resenhas/:postId/editar: qualquer admin edita qualquer resenha. */
+function NewPost({ groupId, isAdmin }: { groupId: string; isAdmin: boolean }) {
+  const posts = usePosts(groupId);
+  const fetched = posts.data?.pages[0]?.postsLeftToday;
+  // Guarda a primeira resposta: publicar refaz a lista e o formulário não pode sumir no meio do envio
+  const [left, setLeft] = useState(fetched);
+  if (left === undefined && fetched !== undefined) setLeft(fetched);
+
+  // Admin não tem limite: o formulário não espera a lista
+  if (isAdmin) return <PostForm groupId={groupId} />;
+  if (left === undefined && posts.isError)
+    return (
+      <>
+        <Back />
+        <ErrorState
+          title="Não deu para abrir a tela"
+          message="Confira a internet e tente de novo."
+          onRetry={() => void posts.refetch()}
+          retrying={posts.isFetching}
+        />
+      </>
+    );
+  if (left === undefined)
+    return (
+      <>
+        <Back />
+        <SkeletonList rows={3} label="Carregando" />
+      </>
+    );
+  if (left === 0)
+    return (
+      <>
+        <title>Nova resenha · Fut Stats</title>
+        <Back />
+        <PixelText as="h1" size={24} wrap className="outline-none">
+          Nova resenha
+        </PixelText>
+        <PostLimitNote />
+      </>
+    );
+  return <PostForm groupId={groupId} />;
+}
+
+/** /resenhas/:postId/editar: edita quem pode (`canManage` da resenha: admin em qualquer uma, jogador na sua); os outros voltam ao Feed. */
 export function EditPostPage({ postId }: { postId: string }) {
   const { group } = useCurrentGroup();
   const post = usePost(group?.id ?? '', group ? postId : undefined);
   if (!group) return null;
-  if (group.role !== 'ADMIN') return <Navigate to="/" replace />;
 
   if (post.isError)
     return (
@@ -61,6 +105,7 @@ export function EditPostPage({ postId }: { postId: string }) {
         <ErrorState title="Resenha não encontrada" message="Ela pode ter sido apagada." />
       </>
     );
+  if (!post.data.canManage) return <Navigate to="/" replace />;
   return <PostForm groupId={group.id} post={post.data} />;
 }
 
@@ -91,7 +136,8 @@ function Back({ onClick }: { onClick?: () => void }) {
 /** Erro de cada campo, pelo `path` de cada problema do schema do shared. */
 type FieldErrors = { title?: string; body?: string };
 
-function PostForm({ groupId, post }: { groupId: string; post?: Post }) {
+/** O formulário não mostra quantas vagas sobram: o quadro do limite e o aviso de erro do 409 já dizem. */
+export function PostForm({ groupId, post }: { groupId: string; post?: Post }) {
   const navigate = useNavigate();
   const notice = useNotice();
   const [title, setTitle] = useState(post?.title ?? '');

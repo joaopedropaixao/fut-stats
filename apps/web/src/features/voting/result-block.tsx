@@ -4,6 +4,7 @@ import { ErrorState, SkeletonList } from '../../components/ui/states';
 import { PixelText } from '../../components/ui/pixel-text';
 import { MemberAvatar } from '../rounds/member-avatar';
 import { RouteButton } from '../rounds/route-button';
+import { votesText } from '../pack/craque-votes-text';
 import { useResult } from './queries';
 
 /**
@@ -36,7 +37,7 @@ export function ResultBlock({ groupId, roundId }: { groupId: string; roundId: st
           ) : (
             <>
               {data.mvps.map((p) => (
-                <Row key={p.membershipId} player={p} kind="craque" />
+                <Row key={p.membershipId} player={p} kind="craque" voted={data.votes.voted} />
               ))}
               {data.flops.map((p) => (
                 <Row key={p.membershipId} player={p} kind="flop" />
@@ -58,7 +59,15 @@ export function ResultBlock({ groupId, roundId }: { groupId: string; roundId: st
   );
 }
 
-function Row({ player, kind }: { player: ResultPlayer; kind: 'craque' | 'flop' }) {
+function Row({
+  player,
+  kind,
+  voted,
+}: {
+  player: ResultPlayer;
+  kind: 'craque' | 'flop';
+  voted?: number;
+}) {
   return (
     <div className="flex min-h-16 items-center gap-3 px-4 py-2 first:shadow-none shadow-[inset_0_2px_0_0_var(--color-border)]">
       <MemberAvatar nickname={player.nickname} avatar={player.avatar} size={40} />
@@ -72,6 +81,9 @@ function Row({ player, kind }: { player: ResultPlayer; kind: 'craque' | 'flop' }
           {player.nickname}
         </PixelText>
         <PixelText className="text-text-muted">{TEAM_LABELS[player.team]}</PixelText>
+        {kind === 'craque' && voted !== undefined && player.mvpVotes !== null && (
+          <PixelText className="text-gold">{votesText(player.mvpVotes, voted)}</PixelText>
+        )}
       </div>
     </div>
   );

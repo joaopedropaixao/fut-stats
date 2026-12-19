@@ -5,6 +5,7 @@ import { PixelText } from '../../components/ui/pixel-text';
 import { cn } from '../../lib/cn';
 import { formatRating } from '../../lib/rating-format';
 import { craqueMoves } from './craque-moves';
+import { VotesPlate } from './craque-votes';
 
 const delay = (ms: number) => ({ '--moment-delay': `${ms}ms` }) as CSSProperties;
 
@@ -59,10 +60,19 @@ function Tile({
 }
 
 /**
- * O painel de números do Craque: nota, gols, assistências e posição na rodada. Gol contra não conta. Votos de
- * Craque recebidos não entram (a votação é anônima, só a média aparece).
+ * O painel de números do Craque: nota, gols, assistências e posição na rodada. Gol contra não conta. Com `voted`
+ * (pacotes enviados na rodada) e `player.mvpVotes`, ganha a placa larga "Votos de Craque"; só a contagem, nunca
+ * quem votou em quem. Sem `voted` (abertura do pacote) a placa não aparece.
  */
-export function CraqueNumbers({ player, className }: { player: ResultPlayer; className?: string }) {
+export function CraqueNumbers({
+  player,
+  voted,
+  className,
+}: {
+  player: ResultPlayer;
+  voted?: number;
+  className?: string;
+}) {
   const rating = player.score !== null ? formatRating(player.score) : null;
   return (
     <section
@@ -89,6 +99,9 @@ export function CraqueNumbers({ player, className }: { player: ResultPlayer; cla
       <Tile label="Assist." step={3}>
         <PixelDigits value={player.assists} scale={3} label={`${player.assists} assistências`} />
       </Tile>
+      {voted !== undefined && player.mvpVotes !== null && (
+        <VotesPlate votes={player.mvpVotes} voted={voted} delayMs={120 + 4 * 70} />
+      )}
     </section>
   );
 }

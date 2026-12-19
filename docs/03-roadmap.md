@@ -57,16 +57,16 @@ abaixo).
 | 22 📋 | `confirmacao-por-tipo` | Par | `tipos-de-jogador` | **v1.2 gorda, onda 2.** Item B parte 2: lista de presença com prioridade dos mensalistas até X e abertura para avulsos e convidados em X, configuráveis pelo admin da pelada |
 | 23 ✅ | `convidados` | Par | `tipos-de-jogador` | **v1.2 gorda, onda 3.** Item C: o admin adiciona convidado (membro sem conta, nasce Avulso) na montagem dos times até o jogo começar; ele é escalado, votado e tem estatísticas, mas não vota nem conta no "todos votaram"; link "Convidar para o app" vincula a conta e leva o histórico. Migration aditiva em `Membership` (`userId` opcional, `claimCode`). Spec: `docs/specs/convidados.md` |
 | 24 ✅ | `bonecos-v1-2` | Par | — | **v1.2 gorda, item E1.** Barba/bigode (5) e camiseta (16, cores clássicas dos times brasileiros, sem escudo) no bonequinho, escolhidas no editor do Perfil; camiseta pessoal só onde o boneco não tem time (nas telas Branco x Preto vence a do time). Migration aditiva em `Membership`. Spec: `docs/specs/bonecos-v1-2.md` |
-| 25 ✅ | `natal` | Front | — | **Edição de fim de ano, na `develop` (PR #106, 17 dez 2026), aguardando a release para a `main`.** Do deploy até 6 jan 2027 (23h59, Brasília): fundo Noite com vermelho para todos, faixa de pelúcia com pisca-pisca, bolas e trenó, neve, árvores e decoração no fim das telas, selo "FELIZ NATAL!", gorro de Papai Noel em todo bonequinho e nos ícones 12×12 e a **figurinha de Natal 2026** (Perfil e página do jogador) para mandar no grupo. Nos resultados de **partidas a partir de 17 dez 2026**: presente no lugar do pacote, Craque "bom menino" e Perna de Pau como o duende **Estraga-Natal**, com frases de Natal; resultados anteriores não mudam. **Janela de novidades** reaproveitável (Papai Noel dando um aviso, uma vez por aparelho), que serve de modelo para as próximas releases. **Aviso push da release**, disparado à mão (workflow "Aviso da release", passo R7d do `docs/deploy.md`). Sem interruptor e sem migration; o Perna de Pau passou a ficar na abertura o mesmo tempo do Craque (vale sempre). Spec: `docs/specs/natal.md` |
+| 25 ✅ | `natal` | Front | — | **Edição de fim de ano, em produção na `v1.3.0` (PR #106, 17 dez 2026).** Do deploy até 6 jan 2027 (23h59, Brasília): fundo Noite com vermelho para todos, faixa de pelúcia com pisca-pisca, bolas e trenó, neve, árvores e decoração no fim das telas, selo "FELIZ NATAL!", gorro de Papai Noel em todo bonequinho e nos ícones 12×12 e a **figurinha de Natal 2026** (Perfil e página do jogador) para mandar no grupo. Nos resultados de **partidas a partir de 17 dez 2026**: presente no lugar do pacote, Craque "bom menino" e Perna de Pau como o duende **Estraga-Natal**, com frases de Natal; resultados anteriores não mudam. **Janela de novidades** reaproveitável (Papai Noel dando um aviso, uma vez por aparelho), que serve de modelo para as próximas releases. **Aviso push da release**, disparado à mão (workflow "Aviso da release", passo R7d do `docs/deploy.md`). Sem interruptor e sem migration; o Perna de Pau passou a ficar na abertura o mesmo tempo do Craque (vale sempre). Spec: `docs/specs/natal.md` |
 | 26 📋 | `melhores-do-ano` | Par | `recordistas` | **Premiação da Temporada 1, antes da confraternização de meados de jan 2027 (data a marcar).** Prêmios que saem dos dados do app (Artilheiro, Garçom, Paredão, Mais vitórias, Mais Craques, Melhor nota) e prêmios por **votação do grupo**, aberta uma semana antes (melhor meio-campo etc.), que formam o **time da temporada**. Provavelmente vira duas fatias ao especificar. Ver "Edição de fim de ano" abaixo |
-| 27 📋 | `resenha-aberta` | Par | `feed` | Qualquer jogador pode escrever resenha no Feed (hoje só admin). Pedido dos jogadores, 15 dez 2026. Ver "Resenha aberta aos jogadores" abaixo |
+| 27 ✅ | `resenha-aberta` | Par | `feed` | Qualquer jogador pode escrever resenha no Feed (hoje só admin). Pedido dos jogadores, 15 dez 2026. Ver "Resenha aberta aos jogadores" abaixo |
 | 28 📋 | `temporadas` | Par | `recordistas` | Ranking, Recordes e estatísticas separados por temporada, uma por ano e por pelada (2026 = Temporada 1, 2027 = Temporada 2), sem jogar fora as anteriores. Ideia do dono, 15 dez 2026. Ver "Temporadas" abaixo |
 | 29 📋 | `multi-pelada` | Par | — | Conferir e fechar as pontas do app com **mais de uma pelada** (o mesmo usuário em duas), primeiro no staging e depois um teste real em produção com outra pelada. Pedido do dono, 15 dez 2026. Ver "Mais peladas" abaixo |
-| 30 📋 | `votos-do-craque` | Par | `votacao` | Pequeno, pedido dos jogadores (15 dez 2026): mostrar **quantos votos o Craque recebeu** na rodada, para ter noção do tamanho da vitória. Ver "Nota e votos da rodada" abaixo |
+| 30 ✅ | `votos-do-craque` | Par | `votacao` | Pequeno, pedido dos jogadores (15 dez 2026): mostrar **quantos votos o Craque recebeu** na rodada, para ter noção do tamanho da vitória. Ver "Nota e votos da rodada" abaixo |
 | 31 🔬 | `nota-da-rodada` | Pesquisa | `votacao` | Pesquisar e testar **como calcular a nota da rodada**: tirar peso das notas ruins e dar mais às notas que mais se repetem, e talvez bonificar gols, assistências e vitória e punir gol contra. Nada definido: o dono está pensando alto. Ver "Nota e votos da rodada" abaixo |
 
 ### Próximas prioridades (21 nov 2026)
-Entregues até aqui: as fatias 0 a 21, 23 e 24, em <https://futstats-app.com.br>. Releases na `main`:
+Entregues até aqui: as fatias 0 a 21 e 23 a 25, em <https://futstats-app.com.br>. Releases na `main`:
 
 | Release | Quando | O que levou |
 |---|---|---|
@@ -74,10 +74,11 @@ Entregues até aqui: as fatias 0 a 21, 23 e 24, em <https://futstats-app.com.br>
 | `v1.0.1` | 19 nov 2026 (PR #83) | Workflow "Preparar homologação" (precisa estar na branch padrão) e a reserva de admin |
 | `v1.1.0` | 21 nov 2026 (PR #87) | A fatia 17 `ajustes-feedback`, o backup no PostgreSQL 18 (#85) e as variáveis do Sentry no cache do build (#84). Sem migration |
 | `v1.2.0` | 2 dez 2026 (PR #102) | O pacote `v1.2` abaixo (#92 a #99): correções do feedback, Recordes, Mensalistas e Avulsos, convidados e bonecos. Três migrations aditivas |
+| `v1.3.0` | 17 dez 2026 (PR #109) | A fatia 25 `natal` (#106): tema natalino até 6 jan 2027, resultado de Natal para partidas a partir de 17 dez, janela de novidades e o aviso push da release. Sem migration. O aviso (R7d) foi disparado à mão no mesmo dia: 10 aparelhos, 0 falhas |
 
-**Na `develop`, aguardando a próxima release (17 dez 2026):** a fatia 25 `natal` (PR #106). O dono quer decidir se entra mais
-alguma coisa antes da release para a `main`. Como o tema acaba em 6 jan 2027, quanto antes a release, mais tempo no ar. Depois
-da release: rodar o "Aviso da release" (R7d); a janela do Papai Noel aparece sozinha na próxima abertura de cada aparelho.
+**Na `develop`, aguardando a próxima release:** nada além de documentação. A `v1.3.0` (Natal) está em produção desde 17 dez 2026.
+O tema acaba em 6 jan 2027 (23h59, Brasília), sem precisar de nova release. Próximos candidatos: as pequenas `votos-do-craque` (30) e
+`resenha-aberta` (27), e a `melhores-do-ano` (26), que tem prazo (antes da confraternização de meados de jan).
 
 O roteiro do dono (`docs/deploy.md`) está completo: o backup diário (R7b) e o despertador (R7c) rodam na `main`.
 **Release com a proteção das branches atual:** a `develop` e a `main` exigem PR, o check `ci` e a branch em dia. Antes do
@@ -262,7 +263,7 @@ Ideia do dono (15 dez 2026), **ajustada no mesmo dia**: a confraternização, qu
 (falta de tempo para organizar; data a marcar). O Natal continua no fim do ano. Só registrado: o dono detalha melhor quando for
 implementar, então **nada abaixo é spec**; o que não veio dele está marcado como proposta.
 
-- ✅ **`natal` (fatia 25):** na `develop` desde 17 dez 2026 (PR #106), aguardando a release. Design conversado com o dono (16 e 17 dez):
+- ✅ **`natal` (fatia 25):** em produção desde 17 dez 2026 (`v1.3.0`, PR #106). Design conversado com o dono (16 e 17 dez):
   data fixa até 6 jan, sem interruptor do admin, gorro dentro do desenho, fundo Noite com vermelho para todos, o presente no lugar do
   pacote, Bom Menino e o duende Estraga-Natal (um vilão de Natal original, sem personagem de terceiros) nos resultados de partidas a
   partir de 17 dez, figurinha de Natal, cenário extra, janela de novidades com o Papai Noel e aviso push da release à mão. Spec:
@@ -298,7 +299,7 @@ implementar, então **nada abaixo é spec**; o que não veio dele está marcado 
 Pedidos do dono (15 dez 2026), vindos dos jogadores. Só registrado: o dono está **pensando alto**, então **nada abaixo é definitivo**;
 o que não veio dele está marcado como proposta.
 
-- **`votos-do-craque` (30), pequeno:** mostrar **quantos votos o Craque da rodada recebeu**. Hoje o resultado diz quem foi o Craque, mas
+- ✅ **`votos-do-craque` (30), pequeno** (entregue em 17 dez 2026: placa "Votos de Craque" no resultado e "X de Y votos" no Histórico, só o Craque, sem migration; spec `docs/specs/votos-do-craque.md`): mostrar **quantos votos o Craque da rodada recebeu**. Hoje o resultado diz quem foi o Craque, mas
   não o tamanho da vitória. Os votos já são guardados (cada voto aponta o Craque e o Perna de Pau), então a proposta é sem migration.
   Perguntas: onde aparece (resultado, carta do pacote, Histórico); o mesmo vale para o Perna de Pau (os Recordes escondem os Pernas de
   Pau de propósito); mostra "X de Y votos".
@@ -321,6 +322,8 @@ o que não veio dele está marcado como proposta.
     alimenta o ranking, a referência do seletor e o Cartola, então qualquer mudança é grande.
 
 ### Resenha aberta aos jogadores (fatia 27 `resenha-aberta`)
+✅ Entregue em 17 dez 2026 (PR #111, junto com a `votos-do-craque`): todo jogador escreve, 2 por dia (dia de Brasília, apagadas contam), admin sem limite e moderando, push a cada resenha nova, compartilhar de todos. Spec `docs/specs/resenha-aberta.md`; o texto abaixo é o registro de antes.
+
 Pedido do dono (15 dez 2026), que veio dos jogadores: hoje **só o admin escreve, edita e apaga resenha** no Feed (decisão da fatia
 `feed`: "só admin escreve", sem moderação além do admin apagar), e os jogadores reclamaram. Passa a valer: **qualquer jogador pode
 criar resenha**. Aqui "resenha" é o post do Feed, não a fase "Hora da Resenha" da rodada. Só registrado: o dono detalha quando for

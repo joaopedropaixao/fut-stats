@@ -154,28 +154,6 @@ describe('feed: resenhas, reações e comentários', () => {
     });
   });
 
-  describe('permissões de admin', () => {
-    it('C11: jogador comum não cria, não edita e não apaga (403) e nada muda', async () => {
-      const c = await setup();
-      const post = await seedPost(c);
-
-      await createPost(c, c.caio, { body: 'Tentando.' }).expect(403);
-      await request(server())
-        .patch(`${base(c)}/${post.id}`)
-        .set('Cookie', c.caio.cookie)
-        .send({ body: 'Alterada.' })
-        .expect(403);
-      await request(server())
-        .delete(`${base(c)}/${post.id}`)
-        .set('Cookie', c.caio.cookie)
-        .expect(403);
-
-      const rows = await t.prisma.post.findMany();
-      expect(rows).toHaveLength(1);
-      expect(rows[0]).toMatchObject({ body: 'Foi um jogaço.', editedAt: null });
-    });
-  });
-
   describe('uma resenha', () => {
     it('GET por id: membro lê uma resenha pelo id, com reações, a minha e o contador', async () => {
       const c = await setup();
@@ -356,7 +334,7 @@ describe('feed: resenhas, reações e comentários', () => {
     it('C14: lista vazia devolve `items: []` e `nextCursor: null`', async () => {
       const c = await setup();
       const res = await listPosts(c, c.caio).expect(200);
-      expect(res.body).toEqual({ items: [], nextCursor: null });
+      expect(res.body).toEqual({ items: [], nextCursor: null, postsLeftToday: 2 });
     });
 
     it('C14: cada resenha traz reações, a minha reação, o número de comentários e `canManage` de quem pede', async () => {

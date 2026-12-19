@@ -45,9 +45,35 @@ export function validateCommentText(text: string): TextFieldError | null {
   return validateMultilineText(text, COMMENT_MAX_LENGTH);
 }
 
-/** Escrever, editar, apagar e compartilhar resenha: só admin (de qualquer admin). */
-export function canManagePost(actor: RoundActor): boolean {
-  return actor.isAdmin;
+/** Editar e apagar resenha: o admin, em qualquer uma; o jogador, só na própria. Escrever e compartilhar é de todos. */
+export function canManagePost(actor: RoundActor, authorId: string): boolean {
+  return actor.isAdmin || actor.id === authorId;
+}
+
+/** Quantas resenhas cada jogador publica por dia (dia civil de Brasília). O admin não tem limite. */
+export const POSTS_PER_DAY = 2;
+
+/**
+ * Quantas resenhas o ator ainda pode publicar hoje, dado quantas ele já publicou no dia (as apagadas contam).
+ * `null` = sem limite (admin). Nunca negativo.
+ */
+export function postsLeftToday(
+  actor: RoundActor,
+  publishedToday: number,
+  { dailyLimit = POSTS_PER_DAY }: { dailyLimit?: number } = {},
+): number | null {
+  if (actor.isAdmin) return null;
+  return Math.max(0, dailyLimit - publishedToday);
+}
+
+/** Brasília é UTC-3 o ano todo (sem horário de verão desde 2019), como o resto do app. */
+const BRASILIA_UTC_OFFSET_MS = -3 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** O instante (UTC) em que começou o dia civil de Brasília de `now`: 00h00 de Brasília = 03h00Z. */
+export function brasiliaDayStart(now: Date): Date {
+  const local = now.getTime() + BRASILIA_UTC_OFFSET_MS;
+  return new Date(local - (((local % DAY_MS) + DAY_MS) % DAY_MS) - BRASILIA_UTC_OFFSET_MS);
 }
 
 /** Apagar comentário: o autor ou um admin. */
