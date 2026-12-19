@@ -43,9 +43,15 @@ export function AdminPanel({ view, children, onClose, closing }: AdminPanelProps
             >{`Faltam votar · ${pending.length}`}</PixelText>
             <ul className="flex flex-wrap gap-x-4 gap-y-1">
               {pending.map((member) => (
-                <li key={member.membershipId} className="flex min-h-10 items-center gap-2.5">
+                <li
+                  key={member.membershipId}
+                  className="flex min-h-10 max-w-full min-w-0 items-center gap-2.5"
+                >
                   <FaceDisc avatar={member.avatar} team={null} size={32} className="shrink-0" />
-                  <PixelText>{member.nickname}</PixelText>
+                  {/* Apelido comprido quebra dentro da linha, inteiro: nunca sai da caixa */}
+                  <PixelText wrap className="min-w-0 break-words">
+                    {member.nickname}
+                  </PixelText>
                 </li>
               ))}
             </ul>

@@ -233,11 +233,18 @@ function Flow({
           message={awardsErrorMessage(actions.submit.error, 'Não deu para enviar o voto.')}
         />
       )}
-      <div className="flex gap-3">
-        <Button variant="outline" size={52} label="Voltar" className="flex-1" onClick={previous} />
+      {/* Em tela estreita as duas teclas empilham (a de avançar em cima): lado a lado não cabe "Próxima" em 320 px */}
+      <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
+        <Button
+          variant="outline"
+          size={52}
+          label="Voltar"
+          className="order-2 min-[400px]:order-1"
+          onClick={previous}
+        />
         <Button
           label={last ? 'Enviar voto' : 'Próxima'}
-          className="flex-1"
+          className="order-1 min-[400px]:order-2"
           disabled={!canAdvance(state, view.ballot)}
           loading={actions.submit.isPending}
           onClick={next}

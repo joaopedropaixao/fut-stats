@@ -34,9 +34,14 @@ export function BallotSent({ view, onChange }: { view: SeasonAwardsView; onChang
             </PixelText>
             <div className="flex flex-wrap gap-x-4 gap-y-2">
               {row.picked.map((candidate) => (
-                <span key={candidate.membershipId} className="flex min-h-10 items-center gap-2.5">
-                  <FaceDisc avatar={candidate.avatar} team={null} size={32} />
-                  <PixelText>{candidate.nickname}</PixelText>
+                <span
+                  key={candidate.membershipId}
+                  className="flex min-h-10 max-w-full min-w-0 items-center gap-2.5"
+                >
+                  <FaceDisc avatar={candidate.avatar} team={null} size={32} className="shrink-0" />
+                  <PixelText wrap className="min-w-0 break-words">
+                    {candidate.nickname}
+                  </PixelText>
                 </span>
               ))}
             </div>
