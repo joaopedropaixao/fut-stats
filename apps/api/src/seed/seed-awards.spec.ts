@@ -61,7 +61,7 @@ describe('seed: premiação da temporada (Melhores do ano)', () => {
   );
 
   it(
-    'premiacao: tem um convidado votável (sem conta, ativo, jogou em 2026) e candidato ao Avulso do ano',
+    'premiacao: tem um convidado votável (sem conta, ativo, jogou em 2026) e candidato ao Avulso do Ano',
     async () => {
       await seed(t.prisma, { scenario: 'premiacao', now: NOW });
       const row = await awards();

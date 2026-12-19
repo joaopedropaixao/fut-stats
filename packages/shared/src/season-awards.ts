@@ -51,9 +51,15 @@ export const SEASON_AWARD_LABELS: Readonly<Record<SeasonAwardCategory, string>> 
   WINGERS: 'Melhores alas',
   MIDFIELDER: 'Melhor meio-campo',
   FORWARD: 'Melhor atacante',
-  CASUAL_OF_THE_YEAR: 'Avulso do ano',
-  BREAKTHROUGH: 'Revelação do ano',
+  CASUAL_OF_THE_YEAR: 'Avulso do Ano',
+  BREAKTHROUGH: 'Revelação do Ano',
   PLAYER_OF_THE_YEAR: 'Craque do ano',
+};
+
+/** Etiqueta curta de cada prêmio (pacotinho e carta da revelação): igual ao nome, menos a Revelação do Ano. */
+export const SEASON_AWARD_SHORT_LABELS: Readonly<Record<SeasonAwardCategory, string>> = {
+  ...SEASON_AWARD_LABELS,
+  BREAKTHROUGH: 'Revelação',
 };
 
 /** Erros de momento e de permissão (403, 409) e de temporada (400). */

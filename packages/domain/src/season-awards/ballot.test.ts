@@ -75,7 +75,7 @@ describe('awardsCandidates', () => {
     ).toEqual(['df2', 'guest']);
   });
 
-  it('V3: Revelação do ano é ANY (mensalistas e avulsos juntos, convidado incluído)', () => {
+  it('V3: Revelação do Ano é ANY (mensalistas e avulsos juntos, convidado incluído)', () => {
     const ids = awardsCandidates(members, rule('BREAKTHROUGH')).map((m) => m.id);
     expect(ids.sort()).toEqual(['df1', 'df2', 'gk', 'guest', 'mid']);
   });

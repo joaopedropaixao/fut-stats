@@ -140,7 +140,7 @@ export const SEED_GUEST = { nickname: 'Zezinho', primaryPosition: 'WINGER' } as 
 
 /**
  * Garante um convidado votável: ativo, sem conta, avulso, com 1 rodada encerrada jogada na temporada (reserva da penúltima
- * rodada encerrada do grupo). Aparece no Avulso do ano e na Revelação do ano, com o selo CONVIDADO.
+ * rodada encerrada do grupo). Aparece no Avulso do Ano e na Revelação do Ano, com o selo CONVIDADO.
  */
 async function ensureSeedGuest(prisma: PrismaClient, groupId: string): Promise<void> {
   const round = await prisma.round.findFirst({

@@ -1290,8 +1290,8 @@ início"); a fatia `temporadas` reaproveita estas funções.
   mínimo `minRatedGames` das rodadas encerradas da temporada). Só concorre quem é `recordEligible`. Grava o **pódio**
   (posição ≤ 3, com os empates); o prêmio é de quem está em 1º (empate: todos). Sem ninguém: sem vencedor.
 - **Da votação (8)**: `GOALKEEPER`, `DEFENDERS` (2 escolhas), `WINGERS` (2), `MIDFIELDER`, `FORWARD` (as 5 de posição
-  formam o time da temporada), `CASUAL_OF_THE_YEAR` (Avulso do ano: só candidatos avulsos, o convidado entra),
-  `BREAKTHROUGH` (Revelação do ano: qualquer candidato, mensalistas e avulsos juntos) e `PLAYER_OF_THE_YEAR` (Craque do
+  formam o time da temporada), `CASUAL_OF_THE_YEAR` (Avulso do Ano: só candidatos avulsos, o convidado entra),
+  `BREAKTHROUGH` (Revelação do Ano: qualquer candidato, mensalistas e avulsos juntos) e `PLAYER_OF_THE_YEAR` (Craque do
   ano). 100% votação, sem cálculo de evolução. Tudo ligado por padrão; escolhas de 1 a 3 (`SEASON_AWARD_DEFAULTS`).
 
 **Quem vota e quem é votado:** vota membro **ativo com conta** (`awardsVoters` = `expectedVoters`), tenha jogado ou

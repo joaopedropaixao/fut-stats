@@ -14,7 +14,7 @@ export const SEASON_AWARD_DATA_CATEGORIES = [
   'BEST_RATING',
 ] as const;
 
-/** As de posição formam o time da temporada (do goleiro ao atacante); depois o Avulso do ano, a Revelação do ano e o Craque do ano. */
+/** As de posição formam o time da temporada (do goleiro ao atacante); depois o Avulso do Ano, a Revelação do Ano e o Craque do ano. */
 export const SEASON_AWARD_VOTE_CATEGORIES = [
   'GOALKEEPER',
   'DEFENDERS',
@@ -42,7 +42,7 @@ export type SeasonAwardSource = (typeof SEASON_AWARD_SOURCES)[number];
 export const SEASON_AWARD_CANDIDATE_RULES = ['POSITION', 'ANY', 'CASUAL'] as const;
 export type SeasonAwardCandidateRule = (typeof SEASON_AWARD_CANDIDATE_RULES)[number];
 
-/** Ordem fixa de liberação na festa: os números, o time da goleira ao ataque, a menção honrosa e o Craque do ano. */
+/** Ordem fixa de liberação na festa: os números, o time da goleira ao ataque, o Avulso do Ano, a Revelação do Ano e o Craque do ano. */
 export const SEASON_AWARD_REVEAL_ORDER: readonly SeasonAwardCategory[] = SEASON_AWARD_CATEGORIES;
 
 /** Escolhas por categoria da votação: de 1 a 3 (configurável pelo admin). */
@@ -74,8 +74,8 @@ const POSITION_OF: Partial<Record<SeasonAwardVoteCategory, Position>> = {
 };
 
 /**
- * Configuração padrão de cada prêmio. Tudo ligado menos a menção honrosa (critério ainda a definir pelo dono: até lá,
- * `ANY`). As vagas de posição vêm da `FORMATION` (2 zagueiros, 2 alas).
+ * Configuração padrão de cada prêmio. Tudo ligado. O Avulso do Ano só tem candidatos avulsos (`CASUAL`) e a Revelação do Ano,
+ * qualquer candidato (`ANY`). As vagas de posição vêm da `FORMATION` (2 zagueiros, 2 alas).
  */
 export const SEASON_AWARD_DEFAULTS: readonly SeasonAwardDefault[] = SEASON_AWARD_CATEGORIES.map(
   (category): SeasonAwardDefault => {
