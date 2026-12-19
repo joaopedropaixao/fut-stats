@@ -8,12 +8,9 @@ export type BallotState = {
   picks: Record<string, string[]>;
 };
 
-/**
- * Quantas escolhas a tela pede: as da categoria, ou menos se não há tanta gente para escolher (o servidor tem a
- * palavra final: ele confere o pacote inteiro ao receber).
- */
+/** Quantas escolhas a tela pede: o `picks` que a API mandou (ela já desconta a categoria com poucos candidatos). */
 export function picksNeeded(category: BallotCategory): number {
-  return Math.min(category.picks, category.candidates.length);
+  return category.picks;
 }
 
 /** A cédula começa vazia, ou da cédula já enviada ("Mudar meu voto"), ignorando quem não está mais na lista. */

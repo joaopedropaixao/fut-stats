@@ -43,8 +43,8 @@ describe('cédula: escolher no toque (V22)', () => {
     expect(state.picks.DEFENDERS).toEqual(['tiao', 'nico']);
   });
 
-  it('com menos candidatos do que vagas, pede só quem há (o servidor confere o pacote)', () => {
-    const few = { ...defenders, candidates: defenders.candidates.slice(0, 1) };
+  it('pede o `picks` que a API mandou, já ajustado quando há poucos candidatos', () => {
+    const few = { ...defenders, picks: 1, candidates: defenders.candidates.slice(0, 1) };
     expect(picksNeeded(few)).toBe(1);
     const state = togglePick(initBallot([few], null), few, 'rafa');
     expect(canAdvance(state, [few])).toBe(true);

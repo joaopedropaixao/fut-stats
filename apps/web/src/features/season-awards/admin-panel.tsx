@@ -29,7 +29,7 @@ export function AdminPanel({ view, children, onClose, closing }: AdminPanelProps
         <span className="h-0.5 flex-1 bg-border" />
       </div>
       <div className="flex flex-col gap-3 bg-surface p-4 shadow-card">
-        <Meter voted={view.progress.voted} total={view.progress.total} showMissing tone="gold" />
+        <Meter voted={view.progress.voted} total={view.progress.total} tone="gold" />
         {pending.length > 0 && (
           <>
             <PixelText
