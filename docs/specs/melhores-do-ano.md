@@ -237,7 +237,7 @@ Outras equipes: nenhuma rodando (`revisao-arquitetura` parada, sem mexer no sche
 - **Card no Início** (`features/feed`, ao lado dos avisos da rodada; moldura dourada, troféu pixel, entrada curta).
 - **Premiação** `/premiacao/:season` (entrada pela tecla "Premiação" do Perfil, ao lado de Elenco, e pelo card; o app não tem menu da pelada): admin configura (lista de prêmios com
   liga/desliga, stepper de vagas 1 a 3), abre, adia, encerra; com a votação fechada, a tela mostra
-  "Prêmios guardados até a festa" e o botão de liberar fica para a 26b (a rota já existe).
+  "Prêmios guardados até a confraternização" e o botão de liberar fica para a 26b (a rota já existe).
 - **Cédula** `/premiacao/:season/votar`: uma categoria por vez, grade de rostos (selo CONVIDADO), toque para escolher,
   faixa de passos, VOLTAR e PRÓXIMA; no fim, "Voto enviado!" com o resumo e "Mudar meu voto".
 - Referência visual: `portao-1.png`, telas 1 a 4 (a tela 2 ganha a lista de configurações). Reuso: `PlayerFace`, a tecla
