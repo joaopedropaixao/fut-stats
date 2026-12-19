@@ -12,10 +12,10 @@ const startOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(),
 const sameDay = (a: Date, b: Date) => startOfDay(a).getTime() === startOfDay(b).getTime();
 
 /** Hoje e os próximos dias; mais o dia já escolhido, se for fora dessa janela (rodada antiga ou distante). */
-function dayOptions(value: Date): Date[] {
+function dayOptions(value: Date, daysAhead: number): Date[] {
   const today = startOfDay(new Date());
   const days = Array.from(
-    { length: DAYS_AHEAD },
+    { length: daysAhead },
     (_, i) => new Date(today.getFullYear(), today.getMonth(), today.getDate() + i),
   );
   if (!days.some((d) => sameDay(d, value))) days.unshift(startOfDay(value));
@@ -41,6 +41,8 @@ type Open = 'day' | 'time' | null;
 type DateTimeFieldProps = {
   value: Date;
   onChange: (value: Date) => void;
+  /** Quantos dias a lista de datas mostra a partir de hoje (14 na rodada; a premiação, que fecha em até 30 dias, usa mais). */
+  daysAhead?: number;
 };
 
 function Trigger({
@@ -85,7 +87,7 @@ function Trigger({
  * Data e hora da rodada (peça do DS): dois campos, Data e Hora; cada um abre uma lista logo abaixo.
  * A lista de dias vai de hoje a 14 dias; a de horas, de meia em meia hora. O dia da pelada não é fixo.
  */
-export function DateTimeField({ value, onChange }: DateTimeFieldProps) {
+export function DateTimeField({ value, onChange, daysAhead = DAYS_AHEAD }: DateTimeFieldProps) {
   const [open, setOpen] = useState<Open>(null);
   const toggle = (which: Exclude<Open, null>) => setOpen((o) => (o === which ? null : which));
 
@@ -138,7 +140,7 @@ export function DateTimeField({ value, onChange }: DateTimeFieldProps) {
             </PixelText>
           </div>
           {open === 'day'
-            ? dayOptions(value).map((day) => {
+            ? dayOptions(value, daysAhead).map((day) => {
                 const selected = sameDay(day, value);
                 return (
                   <Option key={day.getTime()} selected={selected} onClick={() => pickDay(day)}>

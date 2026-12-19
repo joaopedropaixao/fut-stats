@@ -13,6 +13,7 @@ import { useFlashNotice } from '../../features/group/flash';
 import { useCurrentGroup } from '../../features/group/use-current-group';
 import { DeviceLines } from '../../features/pwa/device-lines';
 import { RouteButton } from '../../features/rounds/route-button';
+import { SeasonAwardsCard } from '../../features/season-awards/summary-card';
 import { hasOpenedResult } from '../../features/voting/result-opened';
 
 type Me = { membershipId: string; avatar: PlayerAvatar };
@@ -41,6 +42,7 @@ function Feed({ groupId, isAdmin, me }: { groupId: string; isAdmin: boolean; me:
           Feed
         </PixelText>
       </ChristmasTitle>
+      <SeasonAwardsCard groupId={groupId} />
       <Alerts groupId={groupId} isAdmin={isAdmin} me={me} />
       <RouteButton to="/rodadas" label="Todas as rodadas" variant="outline" size={48} block />
       <Posts groupId={groupId} notify={notice.show} />

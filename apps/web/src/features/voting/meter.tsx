@@ -6,8 +6,8 @@ type MeterProps = {
   total: number;
   /** Mostra "Faltam N" embaixo (a tela de votar; o card do início é mais enxuto). */
   showMissing?: boolean;
-  /** A cor da barra: verde (padrão) ou a cor do card de quem a usa (laranja ou o prata da votação). */
-  tone?: 'success' | 'warning' | 'silver';
+  /** A cor da barra: verde (padrão) ou a cor do card de quem a usa (laranja, o prata da votação ou o ouro da premiação). */
+  tone?: 'success' | 'warning' | 'silver' | 'gold';
   className?: string;
 };
 
@@ -29,7 +29,12 @@ export function Meter({ voted, total, showMissing, tone = 'success', className }
         <div
           className={cn(
             'absolute inset-y-0 left-0',
-            { success: 'bg-success', warning: 'bg-warning', silver: 'bg-silver' }[tone],
+            {
+              success: 'bg-success',
+              warning: 'bg-warning',
+              silver: 'bg-silver',
+              gold: 'bg-gold',
+            }[tone],
           )}
           style={{ width: `${pct}%` }}
         />

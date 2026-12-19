@@ -44,6 +44,7 @@ const STATIC_SEGMENTS = new Set([
   'perfil',
   'elenco',
   'votar',
+  'premiacao',
   'resultado',
   'jogadores',
   'dev',
@@ -61,6 +62,7 @@ const PARAM_AFTER: Record<string, string> = {
   historico: ':roundId',
   jogadores: ':membershipId',
   resenhas: ':postId',
+  premiacao: ':season',
 };
 
 /**

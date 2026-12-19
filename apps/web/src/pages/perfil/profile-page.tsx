@@ -19,6 +19,7 @@ import { unsubscribeDevice } from '../../features/pwa/unsubscribe-device';
 import { PlayerStats } from '../../features/ranking/player-stats';
 import { usePlayerProfile } from '../../features/ranking/queries';
 import { RouteButton } from '../../features/rounds/route-button';
+import { useSeasonAwardsCurrent } from '../../features/season-awards/queries';
 import { sessionQueryKey } from '../../features/session/use-session';
 import { apiPostNoContent } from '../../lib/api';
 import { cn } from '../../lib/cn';
@@ -38,6 +39,9 @@ export function ProfilePage() {
   const member = useMember(group?.id ?? '', group?.membershipId);
   // As estatísticas da minha participação (as mesmas da figurinha de qualquer jogador)
   const stats = usePlayerProfile(group?.id ?? '', group?.membershipId);
+  // A tecla da premiação leva à temporada em andamento (a do card do Início), ou à deste ano
+  const awards = useSeasonAwardsCurrent(group?.id ?? '');
+  const awardsSeason = awards.data?.season ?? new Date().getFullYear();
   const logout = useMutation({
     // Os avisos deste aparelho saem antes: quem entrar depois aqui não recebe o aviso de outra pessoa
     mutationFn: async () => {
@@ -98,6 +102,14 @@ export function ProfilePage() {
               to="/perfil/editar"
               label="Editar perfil"
               icon="pencil"
+              variant="outline"
+              size={48}
+              block
+            />
+            <RouteButton
+              to={`/premiacao/${awardsSeason}`}
+              label="Premiação"
+              icon="ranking"
               variant="outline"
               size={48}
               block
