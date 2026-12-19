@@ -4,7 +4,9 @@
  * - `TEAMS_PUBLISHED`: os escalados (titulares e reservas) ativos;
  * - `VOTING_OPENED`: quem jogou a rodada e segue ativo;
  * - `RESULT_OUT`: todos os ativos do grupo;
- * - `POST_PUBLISHED`: todos os ativos do grupo (resenha nova no Feed, de jogador ou de admin; editar não avisa).
+ * - `POST_PUBLISHED`: todos os ativos do grupo (resenha nova no Feed, de jogador ou de admin; editar não avisa);
+ * - `AWARDS_OPENED`: todos os ativos do grupo menos o admin que abriu (a API só envia a quem tem conta, que é quem vota);
+ * - `AWARDS_REVEALED`: todos os ativos do grupo, só na primeira liberação da premiação.
  * Quem causou a ação (`actorId`) nunca recebe o próprio aviso. Spec: `docs/specs/pwa-e-push.md`.
  */
 export const NOTIFICATION_TYPES = [
@@ -13,6 +15,8 @@ export const NOTIFICATION_TYPES = [
   'VOTING_OPENED',
   'RESULT_OUT',
   'POST_PUBLISHED',
+  'AWARDS_OPENED',
+  'AWARDS_REVEALED',
 ] as const;
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];

@@ -73,6 +73,22 @@ describe('notificationRecipients', () => {
     expect(recipients).toHaveLength(19);
   });
 
+  it('premios-votacao V9: votação da premiação aberta vai para todos os ativos menos o admin que abriu', () => {
+    const active = ids(20);
+    const recipients = notificationRecipients('AWARDS_OPENED', {
+      activeMemberIds: active,
+      actorId: 'm2',
+    });
+    expect(recipients).toEqual(active.filter((id) => id !== 'm2'));
+  });
+
+  it('premios-votacao V18: premiação liberada, sem ator, vai para todos os ativos (a festa é de todos)', () => {
+    const active = ids(20);
+    expect(
+      notificationRecipients('AWARDS_REVEALED', { activeMemberIds: active, actorId: null }),
+    ).toEqual(active);
+  });
+
   it('C5: lista vazia de escalados não tem destinatário, em qualquer tipo', () => {
     for (const type of ['TEAMS_PUBLISHED', 'VOTING_OPENED'] as const) {
       expect(

@@ -84,7 +84,11 @@ describe('despertador: falhas e conferência do Sentry', () => {
     const res = await tick().set('Authorization', bearer).expect(500);
     await flushMonitoring();
 
-    expect(tickResultSchema.parse(res.body)).toEqual({ closedVotings: 1, failed: 1 });
+    expect(tickResultSchema.parse(res.body)).toEqual({
+      closedVotings: 1,
+      closedAwards: 0,
+      failed: 1,
+    });
     expect(
       (await t.prisma.round.findUniqueOrThrow({ where: { id: broken.round.id } })).status,
     ).toBe('VOTING');
@@ -108,7 +112,7 @@ describe('despertador: falhas e conferência do Sentry', () => {
     const res = await tick().set('Authorization', bearer).expect(200);
     await flushMonitoring();
 
-    expect(res.body).toEqual({ closedVotings: 1, failed: 0 });
+    expect(res.body).toEqual({ closedVotings: 1, closedAwards: 0, failed: 0 });
     expect(recorder.events).toEqual([]);
   });
 

@@ -14,6 +14,7 @@ import { Public } from '../auth/public.decorator';
 import { sendMonitoringCheck } from '../common/monitoring';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
 import { PushService } from '../push/push.service';
+import { SeasonAwardsService } from '../season-awards/season-awards.service';
 import { VotingService } from '../voting/voting.service';
 import { TickSecretGuard } from './tick-secret.guard';
 
@@ -28,18 +29,27 @@ export class InternalController {
   constructor(
     private readonly voting: VotingService,
     private readonly push: PushService,
+    private readonly seasonAwards: SeasonAwardsService,
   ) {}
 
   /**
-   * Webhook do despertador (GitHub Actions, de 30 em 30 minutos, só em produção). Fecha as votações vencidas de todos
-   * os grupos pelo mesmo caminho do relógio (registro, sinal e push saem dele). Se alguma falhou, responde 500 com o
+   * Webhook do despertador (GitHub Actions, de 30 em 30 minutos, só em produção). Fecha as votações vencidas (das rodadas
+   * e da premiação da temporada) de todos os grupos pelo mesmo caminho do relógio (registro, sinal e push saem dele). Se alguma falhou, responde 500 com o
    * mesmo corpo: o job fica vermelho e o GitHub manda e-mail ao dono (cada falha já foi ao Sentry pelo serviço).
    */
   @Post('tick')
   async tick(@Res({ passthrough: true }) res: Response): Promise<TickResult> {
-    const { closed, failed } = await this.voting.closeDueVotingsReport(new Date());
+    const now = new Date();
+    const votings = await this.voting.closeDueVotingsReport(now);
+    // A votação da premiação da temporada fecha pelo mesmo despertador; as falhas contam juntas.
+    const awards = await this.seasonAwards.closeDue(now);
+    const failed = votings.failed + awards.failed;
     res.status(failed > 0 ? HttpStatus.INTERNAL_SERVER_ERROR : HttpStatus.OK);
-    return tickResultSchema.parse({ closedVotings: closed, failed });
+    return tickResultSchema.parse({
+      closedVotings: votings.closed,
+      closedAwards: awards.closed,
+      failed,
+    });
   }
 
   /**

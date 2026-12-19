@@ -2,6 +2,7 @@ import { Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@ne
 import { notificationRecipients, votingDeadline, type NotificationType } from '@fut-stats/domain';
 import {
   notificationContent,
+  type AwardsNotificationType,
   type PushPayload,
   type RoundNotificationType,
 } from '@fut-stats/shared';
@@ -35,6 +36,14 @@ export interface NotifyPostInput {
   postId: string;
   /** Membership de quem publicou (não recebe o próprio aviso). */
   actorId: string;
+}
+
+export interface NotifyAwardsInput {
+  groupId: string;
+  /** A temporada (ano) da premiação. */
+  season: number;
+  /** Quem abriu (não recebe o próprio aviso); `null` em `AWARDS_REVEALED` (a festa é de todos). */
+  actorId: string | null;
 }
 
 /**
@@ -91,6 +100,14 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
     this.run('POST_PUBLISHED', (requestId) => this.dispatchPost(input, requestId));
   }
 
+  /**
+   * Dispara o aviso da premiação da temporada (`AWARDS_OPENED`, `AWARDS_REVEALED`) e volta na hora (cortesia: nunca
+   * falha a abertura nem a liberação). O texto não diz quem ganhou.
+   */
+  notifyAwards(type: AwardsNotificationType, input: NotifyAwardsInput): void {
+    this.run(type, (requestId) => this.dispatchAwards(type, input, requestId));
+  }
+
   /** Espera os avisos em andamento terminarem (testes e desligamento da API). */
   async whenIdle(): Promise<void> {
     while (this.pending.size > 0) await Promise.all([...this.pending]);
@@ -134,6 +151,30 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
       votingDeadline: round.votingOpenedAt
         ? votingDeadline(round.votingOpenedAt, round.group.votingDeadlineHours).toISOString()
         : undefined,
+    });
+    await this.deliver(type, subscriptions, payload, requestId);
+  }
+
+  private async dispatchAwards(
+    type: AwardsNotificationType,
+    { groupId, season, actorId }: NotifyAwardsInput,
+    requestId: string | null,
+  ): Promise<void> {
+    const awards = await this.prisma.seasonAwards.findUnique({
+      where: { groupId_season: { groupId, season } },
+      select: { deadline: true, group: { select: { name: true } } },
+    });
+    // Sem premiação (apagada entre a ação e o envio): não há o que avisar.
+    if (!awards) return;
+
+    const subscriptions = await this.subscriptionsFor(type, groupId, actorId, []);
+    if (subscriptions.length === 0) return;
+
+    const payload = notificationContent(type, {
+      groupId,
+      groupName: awards.group.name,
+      season,
+      deadline: type === 'AWARDS_OPENED' ? awards.deadline.toISOString() : undefined,
     });
     await this.deliver(type, subscriptions, payload, requestId);
   }

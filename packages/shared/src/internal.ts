@@ -1,11 +1,13 @@
 import { z } from 'zod';
 
 /**
- * Resposta de POST /api/internal/tick: quantas votações vencidas foram fechadas agora e quantas **falharam** ao fechar.
+ * Resposta de POST /api/internal/tick: quantas votações vencidas foram fechadas agora (`closedVotings`, rodadas;
+ * `closedAwards`, votações da premiação da temporada) e quantas **falharam** ao fechar.
  * Com `failed > 0` a resposta é 500 (o mesmo corpo), para o job do despertador ficar vermelho. Sem dado de grupo.
  */
 export const tickResultSchema = z.object({
   closedVotings: z.number().int(),
+  closedAwards: z.number().int(),
   failed: z.number().int(),
 });
 
