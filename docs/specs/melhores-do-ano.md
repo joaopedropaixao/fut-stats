@@ -318,7 +318,7 @@ Reduzir movimento: sem tremer nem entrada; a carta aparece direto. Telas de 320 
 | R9 | qualquer aberta | COMPARTILHAR | gera a imagem 1080×1350 do prêmio (Web Share ou download, como o resultado) | componente + Playwright |
 | R10 | reduzir movimento | abre o principal e um pacotinho | sem tremer, carta direto | Playwright |
 | R11 | já vi o pacote principal | volto à tela | abre direto no hub, com os abertos guardados | Playwright |
-| R12 | votação fechada, nada liberado | jogador entra na tela | pacote principal trancado: "A premiação sai na festa" | Playwright |
+| R12 | votação fechada, nada liberado | jogador entra na tela | pacote principal trancado: "A premiação sai na confraternização" | Playwright |
 | R13 | 14 pacotinhos | 320, 375, 390, 430 px e desktop | grade sem sobreposição nem texto cortado | Playwright |
 
 ### Tamanho e cortes da 26b
