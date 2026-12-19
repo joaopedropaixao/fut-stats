@@ -1,7 +1,6 @@
 import {
   AWARDS_BALLOT_ERRORS,
   SEASON_AWARD_CATEGORIES,
-  SEASON_AWARD_LABEL_MAX,
   SEASON_AWARD_PICKS_MAX,
   SEASON_AWARD_PICKS_MIN,
   SEASON_AWARD_SOURCES,
@@ -23,7 +22,6 @@ export {
   SEASON_AWARD_CATEGORIES,
   SEASON_AWARD_DATA_CATEGORIES,
   SEASON_AWARD_DEFAULTS,
-  SEASON_AWARD_LABEL_MAX,
   SEASON_AWARD_PICKS_MAX,
   SEASON_AWARD_PICKS_MIN,
   SEASON_AWARD_REVEAL_ORDER,
@@ -40,7 +38,7 @@ export type {
   SeasonAwardsConfigError,
 } from '@fut-stats/domain';
 
-/** Nome de cada prêmio na tela. A menção honrosa usa o `label` configurado pelo admin quando houver. */
+/** Nome de cada prêmio na tela. */
 export const SEASON_AWARD_LABELS: Readonly<Record<SeasonAwardCategory, string>> = {
   TOP_SCORER: 'Artilheiro',
   TOP_ASSISTS: 'Garçom',
@@ -53,7 +51,8 @@ export const SEASON_AWARD_LABELS: Readonly<Record<SeasonAwardCategory, string>> 
   WINGERS: 'Melhores alas',
   MIDFIELDER: 'Melhor meio-campo',
   FORWARD: 'Melhor atacante',
-  HONORABLE_MENTION: 'Menção honrosa',
+  CASUAL_OF_THE_YEAR: 'Avulso do ano',
+  BREAKTHROUGH: 'Revelação do ano',
   PLAYER_OF_THE_YEAR: 'Craque do ano',
 };
 
@@ -77,7 +76,6 @@ export const SEASON_AWARDS_CONFIG_ERROR_LABELS: Readonly<Record<SeasonAwardsConf
   {
     INVALID_DEADLINE: 'O prazo precisa ser de 1 hora a 30 dias a partir de agora',
     INVALID_PICKS: 'Cada categoria tem de 1 a 3 escolhas',
-    INVALID_LABEL: 'O nome precisa ter de 1 a 24 letras',
     NO_CATEGORIES: 'Ligue pelo menos um prêmio',
   };
 
@@ -114,8 +112,6 @@ export const openSeasonAwardsSchema = z.object({
     .array(seasonAwardCategoryConfigInputSchema)
     .max(SEASON_AWARD_CATEGORIES.length)
     .default([]),
-  /** Nome da menção honrosa; o domain checa 1 a 24 letras (`INVALID_LABEL`). */
-  honorableMentionLabel: z.string().max(200).optional(),
 });
 
 /** Corpo de PATCH .../:season: tudo opcional. */
@@ -125,7 +121,6 @@ export const updateSeasonAwardsSchema = z.object({
     .array(seasonAwardCategoryConfigInputSchema)
     .max(SEASON_AWARD_CATEGORIES.length)
     .optional(),
-  honorableMentionLabel: z.string().max(200).optional(),
 });
 
 /** Corpo de PUT .../:season/ballot: a cédula inteira. Enviar de novo substitui. */
@@ -153,8 +148,8 @@ export const seasonAwardConfigSchema = z.object({
   source: seasonAwardSourceSchema,
   enabled: z.boolean(),
   picks: z.number().int().min(SEASON_AWARD_PICKS_MIN).max(SEASON_AWARD_PICKS_MAX),
-  /** Nome na tela: `SEASON_AWARD_LABELS` ou o nome configurado da menção honrosa. */
-  label: z.string().max(SEASON_AWARD_LABEL_MAX),
+  /** Nome na tela (`SEASON_AWARD_LABELS`). */
+  label: z.string(),
 });
 
 export const awardsCandidateSchema = z.object({
@@ -184,7 +179,7 @@ export const seasonAwardsViewSchema = z.object({
   closedAt: z.iso.datetime().nullable(),
   endReason: votingEndReasonSchema.nullable(),
   serverTime: z.iso.datetime(),
-  /** Todas as 13, na ordem de liberação (antes de abrir: o padrão). */
+  /** Todas as 14, na ordem de liberação (antes de abrir: o padrão). */
   config: z.array(seasonAwardConfigSchema),
   /** Já tem pelo menos uma cédula: as categorias da votação não mudam mais. */
   hasBallots: z.boolean(),

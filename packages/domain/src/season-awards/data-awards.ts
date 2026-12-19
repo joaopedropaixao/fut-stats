@@ -84,7 +84,8 @@ export function seasonDataAwards(
   const bestRating: SeasonDataEntry[] = [];
   for (const [id, rank] of ranks) {
     const average = byId.get(id)!.stats.average;
-    if (rank !== null && rank <= podium && average !== null) bestRating.push({ id, rank, value: average });
+    if (rank !== null && rank <= podium && average !== null)
+      bestRating.push({ id, rank, value: average });
   }
   bestRating.sort(
     (a, b) =>

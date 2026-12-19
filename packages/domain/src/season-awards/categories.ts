@@ -14,14 +14,15 @@ export const SEASON_AWARD_DATA_CATEGORIES = [
   'BEST_RATING',
 ] as const;
 
-/** As de posição formam o time da temporada (do goleiro ao atacante); depois a menção honrosa e o Craque do ano. */
+/** As de posição formam o time da temporada (do goleiro ao atacante); depois o Avulso do ano, a Revelação do ano e o Craque do ano. */
 export const SEASON_AWARD_VOTE_CATEGORIES = [
   'GOALKEEPER',
   'DEFENDERS',
   'WINGERS',
   'MIDFIELDER',
   'FORWARD',
-  'HONORABLE_MENTION',
+  'CASUAL_OF_THE_YEAR',
+  'BREAKTHROUGH',
   'PLAYER_OF_THE_YEAR',
 ] as const;
 
@@ -47,8 +48,6 @@ export const SEASON_AWARD_REVEAL_ORDER: readonly SeasonAwardCategory[] = SEASON_
 /** Escolhas por categoria da votação: de 1 a 3 (configurável pelo admin). */
 export const SEASON_AWARD_PICKS_MIN = 1;
 export const SEASON_AWARD_PICKS_MAX = 3;
-/** Nome da menção honrosa: até 24 letras. */
-export const SEASON_AWARD_LABEL_MAX = 24;
 /** Prazo da votação: no mínimo 1 hora e no máximo 30 dias a partir de agora; sugestão de 7 dias. */
 export const SEASON_AWARDS_DEADLINE_MIN_HOURS = 1;
 export const SEASON_AWARDS_DEADLINE_MAX_DAYS = 30;
@@ -94,9 +93,9 @@ export const SEASON_AWARD_DEFAULTS: readonly SeasonAwardDefault[] = SEASON_AWARD
     return {
       category,
       source: 'VOTE',
-      enabled: category !== 'HONORABLE_MENTION',
+      enabled: true,
       picks: position ? FORMATION[position] : 1,
-      candidates: position ? 'POSITION' : 'ANY',
+      candidates: position ? 'POSITION' : category === 'CASUAL_OF_THE_YEAR' ? 'CASUAL' : 'ANY',
       position,
     };
   },
@@ -116,7 +115,6 @@ export function seasonAwardSource(category: SeasonAwardCategory): SeasonAwardSou
 export const SEASON_AWARDS_CONFIG_ERRORS = [
   'INVALID_DEADLINE',
   'INVALID_PICKS',
-  'INVALID_LABEL',
   'NO_CATEGORIES',
 ] as const;
 export type SeasonAwardsConfigError = (typeof SEASON_AWARDS_CONFIG_ERRORS)[number];

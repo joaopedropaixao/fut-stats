@@ -39,10 +39,26 @@ const award = (list: ReturnType<typeof seasonDataAwards>, category: string) =>
 describe('seasonDataAwards', () => {
   it('V7: os 6 prêmios dos números, na ordem de liberação, com o pódio gravado', () => {
     const players = [
-      player('ana', [{ goals: 3, assists: 1, score: 8 }, { goals: 2, assists: 0, score: 9 }]),
-      player('bia', [{ goals: 1, assists: 4, score: 6 }, { goals: 1, assists: 2, mvp: true, score: 7 }]),
-      player('cris', [{ result: 'LOSS', goals: 0, score: 5 }, { result: 'LOSS', score: 6, mvp: true }]),
-      player('dida', [{ playedAsGoalkeeper: true, goalsConceded: 1, score: 8 }, { playedAsGoalkeeper: true, goalsConceded: 2, score: 7 }], { position: 'GOALKEEPER' }),
+      player('ana', [
+        { goals: 3, assists: 1, score: 8 },
+        { goals: 2, assists: 0, score: 9 },
+      ]),
+      player('bia', [
+        { goals: 1, assists: 4, score: 6 },
+        { goals: 1, assists: 2, mvp: true, score: 7 },
+      ]),
+      player('cris', [
+        { result: 'LOSS', goals: 0, score: 5 },
+        { result: 'LOSS', score: 6, mvp: true },
+      ]),
+      player(
+        'dida',
+        [
+          { playedAsGoalkeeper: true, goalsConceded: 1, score: 8 },
+          { playedAsGoalkeeper: true, goalsConceded: 2, score: 7 },
+        ],
+        { position: 'GOALKEEPER' },
+      ),
     ];
     const result = seasonDataAwards(players, options);
     expect(result.map((a) => a.category)).toEqual([
@@ -99,7 +115,10 @@ describe('seasonDataAwards', () => {
     ];
     const off = award(seasonDataAwards(players, options), 'TOP_SCORER');
     expect(off.entries.map((e) => e.id)).toEqual(['ana']);
-    const on = award(seasonDataAwards(players, { ...options, casualsInRanking: true }), 'TOP_SCORER');
+    const on = award(
+      seasonDataAwards(players, { ...options, casualsInRanking: true }),
+      'TOP_SCORER',
+    );
     expect(on.entries.map((e) => e.id)).toEqual(['avulso', 'ana']);
   });
 
@@ -126,8 +145,9 @@ describe('seasonDataAwards', () => {
       active: true,
       stats: playerStats(inSeason.map((r) => round({ goals: r.goals }))),
     };
-    expect(award(seasonDataAwards([ana], { minRatedGames: 1, minGoalkeeperGames: 1 }), 'TOP_SCORER').entries).toEqual([
-      { id: 'ana', rank: 1, value: 3 },
-    ]);
+    expect(
+      award(seasonDataAwards([ana], { minRatedGames: 1, minGoalkeeperGames: 1 }), 'TOP_SCORER')
+        .entries,
+    ).toEqual([{ id: 'ana', rank: 1, value: 3 }]);
   });
 });

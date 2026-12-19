@@ -8,7 +8,7 @@ import {
   validateAwardsBallot,
   type AwardsMember,
 } from './ballot';
-import { SEASON_AWARD_DEFAULTS } from './categories';
+import { SEASON_AWARD_DEFAULTS, type SeasonAwardVoteCategory } from './categories';
 
 const member = (
   id: string,
@@ -63,9 +63,21 @@ describe('awardsCandidates', () => {
     expect(ids.sort()).toEqual(['df1', 'df2', 'gk', 'guest', 'mid']);
   });
 
-  it('V3: CASUAL só avulsos (convidado é avulso)', () => {
-    const ids = awardsCandidates(members, { candidates: 'CASUAL', position: null }).map((m) => m.id);
+  it('V3: CASUAL só avulsos (convidado é avulso e entra; mensalista não)', () => {
+    const ids = awardsCandidates(members, { candidates: 'CASUAL', position: null }).map(
+      (m) => m.id,
+    );
     expect(ids.sort()).toEqual(['df2', 'guest']);
+    expect(
+      awardsCandidates(members, rule('CASUAL_OF_THE_YEAR'))
+        .map((m) => m.id)
+        .sort(),
+    ).toEqual(['df2', 'guest']);
+  });
+
+  it('V3: Revelação do ano é ANY (mensalistas e avulsos juntos, convidado incluído)', () => {
+    const ids = awardsCandidates(members, rule('BREAKTHROUGH')).map((m) => m.id);
+    expect(ids.sort()).toEqual(['df1', 'df2', 'gk', 'guest', 'mid']);
   });
 
   it('excludeId tira o próprio votante', () => {
@@ -75,6 +87,35 @@ describe('awardsCandidates', () => {
 
   it('sem regra (categoria dos números) ninguém é candidato', () => {
     expect(awardsCandidates(members, { candidates: null, position: null })).toEqual([]);
+  });
+});
+
+describe('cédula padrão', () => {
+  it('as 8 categorias da votação ligadas por padrão pedem a escolha de cada uma (2 zagueiros, 2 alas)', () => {
+    const categories = SEASON_AWARD_DEFAULTS.filter((d) => d.source === 'VOTE' && d.enabled).map(
+      (d) => ({
+        category: d.category as SeasonAwardVoteCategory,
+        picks: d.picks,
+        candidateIds: ['a', 'b', 'c', 'me'],
+      }),
+    );
+    expect(categories).toHaveLength(8);
+    const sheet = awardsBallotSheet({ voterId: 'me', categories });
+    expect(sheet.map((c) => [c.category, c.picks])).toEqual([
+      ['GOALKEEPER', 1],
+      ['DEFENDERS', 2],
+      ['WINGERS', 2],
+      ['MIDFIELDER', 1],
+      ['FORWARD', 1],
+      ['CASUAL_OF_THE_YEAR', 1],
+      ['BREAKTHROUGH', 1],
+      ['PLAYER_OF_THE_YEAR', 1],
+    ]);
+    const picks = sheet.map((c) => ({
+      category: c.category,
+      candidateIds: c.candidateIds.slice(0, c.picks),
+    }));
+    expect(validateAwardsBallot(picks, { voterId: 'me', categories })).toEqual([]);
   });
 });
 
@@ -149,7 +190,10 @@ describe('cédula', () => {
   });
 
   it('V4: categoria enviada duas vezes conta como repetida', () => {
-    const issues = validateAwardsBallot([...valid, { category: 'GOALKEEPER', candidateIds: ['gk2'] }], ctx);
+    const issues = validateAwardsBallot(
+      [...valid, { category: 'GOALKEEPER', candidateIds: ['gk2'] }],
+      ctx,
+    );
     expect(issues).toEqual([{ category: 'GOALKEEPER', code: 'DUPLICATE_PICK' }]);
   });
 

@@ -57,14 +57,16 @@ describe('tallySeasonAwards', () => {
     ];
     const cfg = [{ category: 'DEFENDERS', picks: 2 }] as const;
     expect(
-      winnersOf(tallySeasonAwards(votes, cfg, tiebreak({ d2: [null, 9], d3: [5, 1] })), 'DEFENDERS').map(
-        (w) => w.candidateId,
-      ),
+      winnersOf(
+        tallySeasonAwards(votes, cfg, tiebreak({ d2: [null, 9], d3: [5, 1] })),
+        'DEFENDERS',
+      ).map((w) => w.candidateId),
     ).toEqual(['d1', 'd3']);
     expect(
-      winnersOf(tallySeasonAwards(votes, cfg, tiebreak({ d2: [6, 4], d3: [6, 2] })), 'DEFENDERS').map(
-        (w) => w.candidateId,
-      ),
+      winnersOf(
+        tallySeasonAwards(votes, cfg, tiebreak({ d2: [6, 4], d3: [6, 2] })),
+        'DEFENDERS',
+      ).map((w) => w.candidateId),
     ).toEqual(['d1', 'd2']);
   });
 
@@ -78,7 +80,12 @@ describe('tallySeasonAwards', () => {
       [{ category: 'DEFENDERS', picks: 2 }],
       tiebreak({ d2: [6, 4], d3: [6, 4], d4: [6, 4] }),
     );
-    expect(winnersOf(result, 'DEFENDERS').map((w) => w.candidateId)).toEqual(['d1', 'd2', 'd3', 'd4']);
+    expect(winnersOf(result, 'DEFENDERS').map((w) => w.candidateId)).toEqual([
+      'd1',
+      'd2',
+      'd3',
+      'd4',
+    ]);
   });
 
   it('V5: empate em 1º na categoria de uma vaga também divide', () => {
@@ -87,7 +94,11 @@ describe('tallySeasonAwards', () => {
       [{ category: 'GOALKEEPER', picks: 1 }],
       tiebreak({ g1: [7, 3], g2: [7, 3] }),
     );
-    expect(winnersOf(result, 'GOALKEEPER').map((w) => w.candidateId).sort()).toEqual(['g1', 'g2']);
+    expect(
+      winnersOf(result, 'GOALKEEPER')
+        .map((w) => w.candidateId)
+        .sort(),
+    ).toEqual(['g1', 'g2']);
   });
 
   it('V6: categoria sem votos, ou sem cédula nenhuma, fica sem vencedor', () => {

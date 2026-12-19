@@ -1,6 +1,5 @@
 import {
   SEASON_AWARD_DEFAULTS,
-  SEASON_AWARD_LABEL_MAX,
   SEASON_AWARD_PICKS_MAX,
   SEASON_AWARD_PICKS_MIN,
   SEASON_AWARD_REVEAL_ORDER,
@@ -20,30 +19,25 @@ export interface AwardsConfigEntry {
   enabled: boolean;
   /** Escolhas na cédula; nos prêmios dos números é sempre 1. */
   picks: number;
-  /** Nome escolhido pelo admin (só a menção honrosa usa); `null` = o nome padrão. */
-  label: string | null;
 }
 
 /** O que o admin muda do padrão: só as categorias que vierem (o resto fica como está). */
 export interface AwardsConfigChange {
   categories?: readonly { category: SeasonAwardCategory; enabled?: boolean; picks?: number }[];
-  honorableMentionLabel?: string;
 }
 
-/** Padrão do spec: as 13 na ordem de liberação, tudo ligado menos a menção honrosa. */
+/** Padrão do spec: as 14 na ordem de liberação, tudo ligado. */
 export function defaultAwardsConfig(): AwardsConfigEntry[] {
   return SEASON_AWARD_DEFAULTS.map(({ category, enabled, picks }) => ({
     category,
     enabled,
     picks,
-    label: null,
   }));
 }
 
 /**
  * Aplica a mudança do admin sobre a configuração atual: devolve uma cópia. Escolhas só mudam nas categorias da votação
- * (nos números é sempre 1). O nome da menção honrosa vai sem as pontas em branco (vazio fica vazio: quem valida é
- * `validateAwardsConfig`).
+ * (nos números é sempre 1).
  */
 export function applyAwardsConfig(
   base: readonly AwardsConfigEntry[],
@@ -55,10 +49,8 @@ export function applyAwardsConfig(
     for (const item of change.categories ?? []) {
       if (item.category !== entry.category) continue;
       if (item.enabled !== undefined) next.enabled = item.enabled;
-      if (item.picks !== undefined && source.get(entry.category) === 'VOTE') next.picks = item.picks;
-    }
-    if (entry.category === 'HONORABLE_MENTION' && change.honorableMentionLabel !== undefined) {
-      next.label = change.honorableMentionLabel.trim();
+      if (item.picks !== undefined && source.get(entry.category) === 'VOTE')
+        next.picks = item.picks;
     }
     return next;
   });
@@ -89,11 +81,6 @@ export function validateAwardsConfig(
       entry.picks >= SEASON_AWARD_PICKS_MIN &&
       entry.picks <= SEASON_AWARD_PICKS_MAX;
     if (!valid) errors.add('INVALID_PICKS');
-  }
-  for (const entry of config) {
-    if (entry.label === null) continue;
-    const length = entry.label.trim().length;
-    if (length < 1 || length > SEASON_AWARD_LABEL_MAX) errors.add('INVALID_LABEL');
   }
   if (!config.some((entry) => entry.enabled)) errors.add('NO_CATEGORIES');
   return SEASON_AWARDS_CONFIG_ERRORS.filter((code) => errors.has(code));

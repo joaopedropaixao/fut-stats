@@ -13,13 +13,15 @@ const now = new Date('2026-12-10T12:00:00.000Z');
 const at = (ms: number) => new Date(now.getTime() + ms);
 
 describe('defaultAwardsConfig', () => {
-  it('traz as 13 na ordem de liberação, tudo ligado menos a menção honrosa', () => {
+  it('traz as 14 na ordem de liberação, tudo ligado', () => {
     const config = defaultAwardsConfig();
     expect(config.map((c) => c.category)).toEqual([...SEASON_AWARD_CATEGORIES]);
-    expect(config.filter((c) => !c.enabled).map((c) => c.category)).toEqual(['HONORABLE_MENTION']);
+    expect(config).toHaveLength(14);
+    expect(config.every((c) => c.enabled)).toBe(true);
     expect(config.find((c) => c.category === 'DEFENDERS')?.picks).toBe(2);
     expect(config.find((c) => c.category === 'PLAYER_OF_THE_YEAR')?.picks).toBe(1);
-    expect(config.find((c) => c.category === 'HONORABLE_MENTION')?.label).toBeNull();
+    expect(config.find((c) => c.category === 'CASUAL_OF_THE_YEAR')?.picks).toBe(1);
+    expect(config.find((c) => c.category === 'BREAKTHROUGH')?.picks).toBe(1);
   });
 });
 
@@ -29,14 +31,13 @@ describe('applyAwardsConfig', () => {
       categories: [
         { category: 'TOP_ASSISTS', enabled: false },
         { category: 'WINGERS', picks: 3 },
-        { category: 'HONORABLE_MENTION', enabled: true },
+        { category: 'BREAKTHROUGH', enabled: false },
       ],
-      honorableMentionLabel: '  Revelação  ',
     });
     const by = (c: string) => config.find((x) => x.category === c)!;
     expect(by('TOP_ASSISTS').enabled).toBe(false);
     expect(by('WINGERS')).toMatchObject({ enabled: true, picks: 3 });
-    expect(by('HONORABLE_MENTION')).toMatchObject({ enabled: true, label: 'Revelação' });
+    expect(by('BREAKTHROUGH').enabled).toBe(false);
     expect(by('TOP_SCORER')).toMatchObject({ enabled: true, picks: 1 });
   });
 
@@ -76,15 +77,6 @@ describe('validateAwardsConfig', () => {
     }
   });
 
-  it('V8: nome da menção vazio ou com mais de 24 letras é INVALID_LABEL', () => {
-    for (const label of ['', '   ', 'x'.repeat(25)]) {
-      const config = applyAwardsConfig(valid(), { honorableMentionLabel: label });
-      expect(validateAwardsConfig(config, { now, deadline })).toEqual(['INVALID_LABEL']);
-    }
-    const ok = applyAwardsConfig(valid(), { honorableMentionLabel: 'x'.repeat(24) });
-    expect(validateAwardsConfig(ok, { now, deadline })).toEqual([]);
-  });
-
   it('V8: nenhuma categoria ligada é NO_CATEGORIES', () => {
     const config = valid().map((c) => ({ ...c, enabled: false }));
     expect(validateAwardsConfig(config, { now, deadline })).toEqual(['NO_CATEGORIES']);
@@ -113,15 +105,15 @@ describe('revealableCategories', () => {
     const state = [
       { category: 'PLAYER_OF_THE_YEAR', enabled: true, revealed: false },
       { category: 'TOP_SCORER', enabled: true, revealed: true },
-      { category: 'HONORABLE_MENTION', enabled: false, revealed: false },
+      { category: 'BREAKTHROUGH', enabled: false, revealed: false },
       { category: 'BEST_RATING', enabled: true, revealed: false },
     ] as const;
     expect(revealableCategories(state)).toEqual(['BEST_RATING', 'PLAYER_OF_THE_YEAR']);
   });
 
   it('tudo liberado: nada a liberar', () => {
-    expect(revealableCategories([{ category: 'TOP_SCORER', enabled: true, revealed: true }])).toEqual(
-      [],
-    );
+    expect(
+      revealableCategories([{ category: 'TOP_SCORER', enabled: true, revealed: true }]),
+    ).toEqual([]);
   });
 });

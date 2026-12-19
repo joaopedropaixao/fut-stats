@@ -87,6 +87,25 @@ enum AuditAction {
   REACTION_REMOVED
 }
 
+/// Prêmios da premiação da temporada (Melhores do ano). Igual a `SEASON_AWARD_CATEGORIES` do domain. Os 6 primeiros
+/// saem dos números da temporada; os outros, da votação do grupo.
+enum SeasonAwardCategory {
+  TOP_SCORER
+  TOP_ASSISTS
+  TOP_GOALKEEPER
+  MOST_WINS
+  MOST_MVPS
+  BEST_RATING
+  GOALKEEPER
+  DEFENDERS
+  WINGERS
+  MIDFIELDER
+  FORWARD
+  CASUAL_OF_THE_YEAR
+  BREAKTHROUGH
+  PLAYER_OF_THE_YEAR
+}
+
 /// Tom de pele do bonequinho. Igual a `AvatarSkin` do domain (do mais claro ao mais escuro).
 enum AvatarSkin {
   LIGHT
@@ -180,10 +199,11 @@ model Group {
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt
 
-  memberships Membership[]
-  rounds      Round[]
-  posts       Post[]
-  auditLogs   AuditLog[]
+  memberships  Membership[]
+  rounds       Round[]
+  posts        Post[]
+  auditLogs    AuditLog[]
+  seasonAwards SeasonAwards[]
 }
 
 /// Um usuário dentro de um grupo: papel e dados de jogador daquele grupo.
@@ -232,6 +252,12 @@ model Membership {
   postReactions   PostReaction[]
   postComments    PostComment[]
   auditLogs       AuditLog[]
+  /// Premiação da temporada: o que abriu e liberou, a cédula que enviou, os votos que recebeu e os prêmios que levou.
+  awardsOpened    SeasonAwards[]         @relation("SeasonAwardsOpener")
+  awardsRevealed  SeasonAwardsCategory[] @relation("SeasonAwardsRevealer")
+  awardsBallots   SeasonAwardsBallot[]
+  awardsPicksGot  SeasonAwardsPick[]
+  awardWinnings   SeasonAwardWinner[]
 
   @@unique([userId, groupId])
   @@index([groupId])
@@ -468,4 +494,96 @@ model PushSubscription {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+/// A premiação de uma temporada (Melhores do ano): uma por grupo e temporada (o ano, em Brasília). `VOTING` = sem
+/// `closedAt`; `CLOSED` = com `closedAt` (e `endReason`). Ao fechar, os vencedores ficam gravados em `SeasonAwardWinner`.
+model SeasonAwards {
+  id         String           @id @default(cuid())
+  groupId    String
+  /// O ano (2026 = Temporada 1 da pelada piloto).
+  season     Int
+  openedAt   DateTime
+  openedById String
+  deadline   DateTime
+  closedAt   DateTime?
+  endReason  VotingEndReason?
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+
+  group      Group                  @relation(fields: [groupId], references: [id])
+  openedBy   Membership             @relation("SeasonAwardsOpener", fields: [openedById], references: [id])
+  categories SeasonAwardsCategory[]
+  ballots    SeasonAwardsBallot[]
+  winners    SeasonAwardWinner[]
+
+  @@unique([groupId, season])
+}
+
+/// A configuração e a liberação de cada prêmio da premiação (as 14 linhas nascem ao abrir).
+model SeasonAwardsCategory {
+  id           String              @id @default(cuid())
+  awardsId     String
+  category     SeasonAwardCategory
+  enabled      Boolean
+  /// Escolhas na cédula (1 a 3, só nos da votação; 1 nos dos números).
+  picks        Int                 @default(1)
+  /// Quando o admin liberou o prêmio na festa; nulo = trancado.
+  revealedAt   DateTime?
+  revealedById String?
+
+  awards     SeasonAwards @relation(fields: [awardsId], references: [id], onDelete: Cascade)
+  revealedBy Membership?  @relation("SeasonAwardsRevealer", fields: [revealedById], references: [id])
+
+  @@unique([awardsId, category])
+}
+
+/// A cédula de um votante: o pacote de escolhas de todas as categorias. Enviar de novo troca tudo.
+/// Anônima: nenhuma rota devolve quem votou em quem.
+model SeasonAwardsBallot {
+  id        String   @id @default(cuid())
+  awardsId  String
+  voterId   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  awards SeasonAwards       @relation(fields: [awardsId], references: [id], onDelete: Cascade)
+  voter  Membership         @relation(fields: [voterId], references: [id])
+  picks  SeasonAwardsPick[]
+
+  @@unique([awardsId, voterId])
+}
+
+/// Uma escolha da cédula: o candidato escolhido numa categoria.
+model SeasonAwardsPick {
+  id          String              @id @default(cuid())
+  ballotId    String
+  category    SeasonAwardCategory
+  candidateId String
+
+  ballot    SeasonAwardsBallot @relation(fields: [ballotId], references: [id], onDelete: Cascade)
+  candidate Membership         @relation(fields: [candidateId], references: [id])
+
+  @@unique([ballotId, category, candidateId])
+  @@index([candidateId])
+}
+
+/// Gravado ao fechar a votação: os vencedores (rank 1) e, nos prêmios dos números, o pódio (rank até 3).
+/// Depois disso o resultado não muda (é o "fechamento congelado" da temporada).
+model SeasonAwardWinner {
+  id           String              @id @default(cuid())
+  awardsId     String
+  category     SeasonAwardCategory
+  membershipId String
+  rank         Int
+  /// Nos números: gols, assistências, gols sofridos por jogo, vitórias, Craques ou a média. Nulo na votação.
+  value        Float?
+  /// Votos recebidos (votação). Nulo nos números.
+  votes        Int?
+
+  awards     SeasonAwards @relation(fields: [awardsId], references: [id], onDelete: Cascade)
+  membership Membership   @relation(fields: [membershipId], references: [id])
+
+  @@unique([awardsId, category, membershipId])
+  @@index([membershipId])
 }
