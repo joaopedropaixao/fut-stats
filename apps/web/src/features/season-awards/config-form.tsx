@@ -28,7 +28,7 @@ type ConfigFormProps = {
 
 /**
  * O que o admin configura: o prazo, os prêmios dos números (liga/desliga) e os da votação (liga/desliga, escolhas
- * de 1 a 3 e o nome da menção honrosa). Depois do 1º voto as da votação ficam travadas, com o aviso. Quem confere
+ * de 1 a 3). Depois do 1º voto as da votação ficam travadas, com o aviso. Quem confere
  * o que vale (prazo, quantidade, nome) é a API: aqui só aparece o que ela respondeu.
  */
 export function ConfigForm({
