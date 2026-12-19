@@ -353,4 +353,18 @@ Portão 1b (19 dez 2026): revelação aprovada ("ficou ótimo assim") com a **op
 especial; 14 pacotinhos; cortes aceitos; data da festa ainda a marcar (seguem os prazos relativos a D).
 
 ## QA
-(no fim)
+### 26a `premios-votacao`: 4 voltas, APROVADO em 19 dez 2026
+- **Volta 1** (reprovada): a demo do staging quebrava depois de existir premiação (back, com teste que reproduz); três cards do admin sem borda grossa, sombra e entrada (front).
+- **Volta 2** (reprovada): "× DESLIGADO" cruzando a chave em 320 px; apelido vazando do quadrado da cédula (front).
+- **Volta 3** (reprovada): campo Data do prazo cortado (`DateTimeField` compartilhado) e "+" das escolhas fora da caixa em 320 px (front). O dono autorizou uma 4ª volta curta.
+- **Volta 4** (aprovada): A e B corrigidos (a tela de rodadas, que usa o mesmo campo, sem piora); apelidos de 10 letras largos e com acento dentro das caixas na cédula, no resumo, em "Faltam votar" e no Início; rótulos finais "Avulso do Ano" e "Revelação do Ano"; console sem erros.
+
+| Cenários | Resultado |
+|---|---|
+| V1–V8 (domain) | ✅ unitários com o id no nome |
+| V9–V20 (API, supertest + Postgres) | ✅ integração; anonimato, permissões (jogador, admin, inativo, outro grupo), fechamento único |
+| V21–V24 (telas) | ✅ Playwright contra a API real em 320, 360, 375, 390, 430 e 1280 px |
+| Pronto na raiz | ✅ `pnpm test --force`: api 1044, web 1355+, domain 601, shared 25+ |
+
+Para o dono decidir (não reprova): com 10 letras largas o apelido quebra 9+1 no quadrado da cédula, dentro da caixa.
+Álbum: `docs/design/prints/premios-votacao/` (README com a ordem do fluxo).
