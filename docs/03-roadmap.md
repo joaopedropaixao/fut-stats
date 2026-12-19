@@ -66,7 +66,7 @@ abaixo).
 | 31 🔬 | `nota-da-rodada` | Pesquisa | `votacao` | Pesquisar e testar **como calcular a nota da rodada**: tirar peso das notas ruins e dar mais às notas que mais se repetem, e talvez bonificar gols, assistências e vitória e punir gol contra. Nada definido: o dono está pensando alto. Ver "Nota e votos da rodada" abaixo |
 
 ### Próximas prioridades (21 nov 2026)
-Entregues até aqui: as fatias 0 a 21 e 23 a 25, em <https://futstats-app.com.br>. Releases na `main`:
+Entregues até aqui: as fatias 0 a 21, 23 a 25, 27 e 30, em <https://futstats-app.com.br>. Releases na `main`:
 
 | Release | Quando | O que levou |
 |---|---|---|
@@ -75,10 +75,12 @@ Entregues até aqui: as fatias 0 a 21 e 23 a 25, em <https://futstats-app.com.br
 | `v1.1.0` | 21 nov 2026 (PR #87) | A fatia 17 `ajustes-feedback`, o backup no PostgreSQL 18 (#85) e as variáveis do Sentry no cache do build (#84). Sem migration |
 | `v1.2.0` | 2 dez 2026 (PR #102) | O pacote `v1.2` abaixo (#92 a #99): correções do feedback, Recordes, Mensalistas e Avulsos, convidados e bonecos. Três migrations aditivas |
 | `v1.3.0` | 17 dez 2026 (PR #109) | A fatia 25 `natal` (#106): tema natalino até 6 jan 2027, resultado de Natal para partidas a partir de 17 dez, janela de novidades e o aviso push da release. Sem migration. O aviso (R7d) foi disparado à mão no mesmo dia: 10 aparelhos, 0 falhas |
+| `v1.3.1` | 19 dez 2026 (PR #113) | As fatias 30 `votos-do-craque` e 27 `resenha-aberta` (#111) e o ajuste #112 (some a linha "ainda pode publicar" do formulário de resenha). Sem migration e sem variável de ambiente nova. Deploy feito pelo dono, direto pelo PR `develop` → `main`; a tag e o release no GitHub ainda não foram criados, nem o aviso push (R7d) |
 
-**Na `develop`, aguardando a próxima release:** nada além de documentação. A `v1.3.0` (Natal) está em produção desde 17 dez 2026.
-O tema acaba em 6 jan 2027 (23h59, Brasília), sem precisar de nova release. Próximos candidatos: as pequenas `votos-do-craque` (30) e
-`resenha-aberta` (27), e a `melhores-do-ano` (26), que tem prazo (antes da confraternização de meados de jan).
+**Na `develop`, aguardando a próxima release:** nada além de documentação. A `v1.3.1` (`votos-do-craque` e `resenha-aberta`) está em
+produção desde 19 dez 2026 (a `v1.3.0`, Natal, desde 17 dez). O tema de Natal acaba em 6 jan 2027 (23h59, Brasília), sem precisar de
+nova release. A `main` está dois merge commits à frente da `develop` até o PR de sincronização `main` → `develop` entrar. Próximo
+candidato: a `melhores-do-ano` (26), que tem prazo (antes da confraternização de meados de jan) e está em andamento, ainda sem merge.
 
 O roteiro do dono (`docs/deploy.md`) está completo: o backup diário (R7b) e o despertador (R7c) rodam na `main`.
 **Release com a proteção das branches atual:** a `develop` e a `main` exigem PR, o check `ci` e a branch em dia. Antes do
@@ -299,7 +301,7 @@ implementar, então **nada abaixo é spec**; o que não veio dele está marcado 
 Pedidos do dono (15 dez 2026), vindos dos jogadores. Só registrado: o dono está **pensando alto**, então **nada abaixo é definitivo**;
 o que não veio dele está marcado como proposta.
 
-- ✅ **`votos-do-craque` (30), pequeno** (entregue em 17 dez 2026: placa "Votos de Craque" no resultado e "X de Y votos" no Histórico, só o Craque, sem migration; spec `docs/specs/votos-do-craque.md`): mostrar **quantos votos o Craque da rodada recebeu**. Hoje o resultado diz quem foi o Craque, mas
+- ✅ **`votos-do-craque` (30), pequeno** (entregue em 17 dez 2026, em produção na `v1.3.1`: placa "Votos de Craque" no resultado e "X de Y votos" no Histórico, só o Craque, sem migration; spec `docs/specs/votos-do-craque.md`): mostrar **quantos votos o Craque da rodada recebeu**. Hoje o resultado diz quem foi o Craque, mas
   não o tamanho da vitória. Os votos já são guardados (cada voto aponta o Craque e o Perna de Pau), então a proposta é sem migration.
   Perguntas: onde aparece (resultado, carta do pacote, Histórico); o mesmo vale para o Perna de Pau (os Recordes escondem os Pernas de
   Pau de propósito); mostra "X de Y votos".
@@ -322,7 +324,7 @@ o que não veio dele está marcado como proposta.
     alimenta o ranking, a referência do seletor e o Cartola, então qualquer mudança é grande.
 
 ### Resenha aberta aos jogadores (fatia 27 `resenha-aberta`)
-✅ Entregue em 17 dez 2026 (PR #111, junto com a `votos-do-craque`): todo jogador escreve, 2 por dia (dia de Brasília, apagadas contam), admin sem limite e moderando, push a cada resenha nova, compartilhar de todos. Spec `docs/specs/resenha-aberta.md`; o texto abaixo é o registro de antes.
+✅ Entregue em 17 dez 2026 (PR #111, junto com a `votos-do-craque`; em produção na `v1.3.1`, 19 dez 2026, com o ajuste #112 que tirou do formulário a linha "ainda pode publicar"): todo jogador escreve, 2 por dia (dia de Brasília, apagadas contam), admin sem limite e moderando, push a cada resenha nova, compartilhar de todos. Spec `docs/specs/resenha-aberta.md`; o texto abaixo é o registro de antes.
 
 Pedido do dono (15 dez 2026), que veio dos jogadores: hoje **só o admin escreve, edita e apaga resenha** no Feed (decisão da fatia
 `feed`: "só admin escreve", sem moderação além do admin apagar), e os jogadores reclamaram. Passa a valer: **qualquer jogador pode
