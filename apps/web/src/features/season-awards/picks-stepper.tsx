@@ -15,23 +15,30 @@ type PicksStepperProps = {
 /** Quantas escolhas cada votante tem na categoria: − 1 + (1 a 3), teclas de 44 x 44. */
 export function PicksStepper({ label, value, disabled, onChange }: PicksStepperProps) {
   return (
-    <div role="group" aria-label={`${label}: quantas escolhas`} className="flex items-center gap-3">
+    <div
+      role="group"
+      aria-label={`${label}: quantas escolhas`}
+      className="flex flex-wrap items-center gap-x-3 gap-y-2"
+    >
       <PixelText className="text-text-muted">Escolhas</PixelText>
-      <Key
-        icon="minus"
-        label={`Menos uma escolha em ${label}`}
-        disabled={disabled || value <= SEASON_AWARD_PICKS_MIN}
-        onClick={() => onChange(value - 1)}
-      />
-      <span role="status" aria-label={`${value} ${value === 1 ? 'escolha' : 'escolhas'}`}>
-        <PixelDigits value={String(value)} scale={3} decorative />
-      </span>
-      <Key
-        icon="plus"
-        label={`Mais uma escolha em ${label}`}
-        disabled={disabled || value >= SEASON_AWARD_PICKS_MAX}
-        onClick={() => onChange(value + 1)}
-      />
+      {/* O controle inteiro desce junto para a linha de baixo quando não cabe ao lado do rótulo (320 px) */}
+      <div className="flex items-center gap-3">
+        <Key
+          icon="minus"
+          label={`Menos uma escolha em ${label}`}
+          disabled={disabled || value <= SEASON_AWARD_PICKS_MIN}
+          onClick={() => onChange(value - 1)}
+        />
+        <span role="status" aria-label={`${value} ${value === 1 ? 'escolha' : 'escolhas'}`}>
+          <PixelDigits value={String(value)} scale={3} decorative />
+        </span>
+        <Key
+          icon="plus"
+          label={`Mais uma escolha em ${label}`}
+          disabled={disabled || value >= SEASON_AWARD_PICKS_MAX}
+          onClick={() => onChange(value + 1)}
+        />
+      </div>
     </div>
   );
 }

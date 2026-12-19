@@ -70,14 +70,14 @@ function Trigger({
         aria-expanded={open}
         onClick={onClick}
         className={cn(
-          'flex h-14 items-center justify-between gap-2 bg-surface px-3.5',
+          'flex h-14 w-full items-center justify-between gap-2 bg-surface px-3.5',
           open
             ? 'shadow-[inset_0_0_0_3px_var(--color-text)]'
             : 'shadow-[inset_0_0_0_2px_var(--color-border-strong)]',
         )}
       >
         <PixelText>{text}</PixelText>
-        <Icon name={icon} size={22} />
+        <Icon name={icon} size={22} className="shrink-0" />
       </button>
     </div>
   );
@@ -110,13 +110,13 @@ export function DateTimeField({ value, onChange, daysAhead = DAYS_AHEAD }: DateT
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex gap-3">
+      <div className="flex flex-wrap gap-3">
         <Trigger
           label="Data"
           icon="calendar"
           text={formatRoundDay(value)}
           open={open === 'day'}
-          className="min-w-0 flex-1"
+          className="min-w-48 grow-2 basis-48"
           onClick={() => toggle('day')}
         />
         <Trigger
@@ -124,7 +124,7 @@ export function DateTimeField({ value, onChange, daysAhead = DAYS_AHEAD }: DateT
           icon="clock"
           text={formatRoundTime(value)}
           open={open === 'time'}
-          className="w-32 shrink-0"
+          className="min-w-32 grow basis-32"
           onClick={() => toggle('time')}
         />
       </div>
