@@ -136,7 +136,7 @@ export async function seedSeasonAwards(
 }
 
 /** O convidado do seed da premiação: sem conta, avulso e reserva da penúltima rodada encerrada (jogou em 2026). */
-export const SEED_GUEST = { nickname: 'Zé Convidado', primaryPosition: 'WINGER' } as const;
+export const SEED_GUEST = { nickname: 'Zezinho', primaryPosition: 'WINGER' } as const;
 
 /**
  * Garante um convidado votável: ativo, sem conta, avulso, com 1 rodada encerrada jogada na temporada (reserva da penúltima
@@ -155,10 +155,19 @@ async function ensureSeedGuest(prisma: PrismaClient, groupId: string): Promise<v
     select: { id: true },
   });
   if (!round) return;
-  const existing = await prisma.membership.findFirst({
-    where: { groupId, userId: null, nickname: SEED_GUEST.nickname },
-    select: { id: true },
+  // Banco que já tinha o convidado com o nome antigo (passava do limite do apelido): renomeia em vez de duplicar.
+  const found = await prisma.membership.findFirst({
+    where: { groupId, userId: null, nickname: { in: [SEED_GUEST.nickname, 'Zé Convidado'] } },
+    select: { id: true, nickname: true },
   });
+  const existing =
+    found && found.nickname !== SEED_GUEST.nickname
+      ? await prisma.membership.update({
+          where: { id: found.id },
+          data: { nickname: SEED_GUEST.nickname },
+          select: { id: true },
+        })
+      : found;
   const guest =
     existing ??
     (await prisma.membership.create({

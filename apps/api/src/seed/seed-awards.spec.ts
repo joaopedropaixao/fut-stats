@@ -1,11 +1,11 @@
-import { SEASON_AWARD_CATEGORIES } from '@fut-stats/domain';
+import { SEASON_AWARD_CATEGORIES, validateNickname } from '@fut-stats/domain';
 import { seasonAwardsResultSchema } from '@fut-stats/shared';
 import request from 'supertest';
 import { loginAs } from '../test/auth';
 import { createTestApp, resetDatabase, type TestApp } from '../test/test-app';
 import { SEED_GROUP } from './seed-data';
 import { seed, parseSeedScenario } from './seed';
-import { SEED_AWARDS_SEASON, SEED_REVEALED_CATEGORIES } from './seed-awards';
+import { SEED_AWARDS_SEASON, SEED_GUEST, SEED_REVEALED_CATEGORIES } from './seed-awards';
 
 const NOW = new Date('2026-10-24T15:10:00Z');
 const SEED_TIMEOUT_MS = 60_000;
@@ -70,6 +70,8 @@ describe('seed: premiação da temporada (Melhores do ano)', () => {
         include: { teamPlayers: { include: { round: true } } },
       });
       expect(guest.playerType).toBe('CASUAL');
+      expect(guest.nickname).toBe(SEED_GUEST.nickname);
+      expect(validateNickname(guest.nickname)).toBeNull();
       expect(
         guest.teamPlayers.filter(
           (p) => p.round.status === 'CLOSED' && p.round.scheduledAt.getUTCFullYear() === 2026,
