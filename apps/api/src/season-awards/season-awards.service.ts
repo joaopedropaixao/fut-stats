@@ -9,20 +9,15 @@ import {
 import {
   applyAwardsConfig,
   awardsBallotSheet,
-  awardsCandidates,
   awardsVoters,
   compareNicknames,
   defaultAwardsConfig,
   parseAwardsBallot,
   revealableCategories,
-  SEASON_AWARD_DEFAULTS,
   SEASON_AWARD_REVEAL_ORDER,
   seasonAwardSource,
-  seasonDataAwards,
   seasonOf,
-  tallySeasonAwards,
   validateAwardsConfig,
-  type AwardsBallotCategory,
   type AwardsBallotIssue,
   type AwardsConfigEntry,
   type SeasonAwardCategory,
@@ -52,7 +47,9 @@ import { getRequestId } from '../common/request-context';
 import type { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationsService } from '../push/notifications.service';
-import { loadSeasonData, type SeasonData, type SeasonMember } from './season-data';
+import { ballotCategories } from './ballot-categories';
+import { closeSeasonAwards } from './close-season-awards';
+import { loadSeasonData, type SeasonData } from './season-data';
 
 type Tx = Prisma.TransactionClient;
 
@@ -95,11 +92,6 @@ const AWARDS_INCLUDE = { categories: true } as const;
 
 type LoadedAwards = NonNullable<Awaited<ReturnType<SeasonAwardsService['findAwards']>>>;
 
-function ruleOf(category: SeasonAwardCategory) {
-  const found = SEASON_AWARD_DEFAULTS.find((d) => d.category === category)!;
-  return { candidates: found.candidates, position: found.position };
-}
-
 /** A configuração gravada, na ordem de liberação; sem premiação aberta, o padrão. */
 function configOf(awards: LoadedAwards | null): AwardsConfigEntry[] {
   if (!awards) return defaultAwardsConfig();
@@ -108,20 +100,6 @@ function configOf(awards: LoadedAwards | null): AwardsConfigEntry[] {
     const row = byCategory.get(category);
     return { category, enabled: row?.enabled ?? false, picks: row?.picks ?? 1 };
   });
-}
-
-/** As categorias da votação ligadas, cada uma com todos os candidatos (inclusive o votante, se concorrer). */
-function ballotCategories(
-  config: readonly AwardsConfigEntry[],
-  members: readonly SeasonMember[],
-): AwardsBallotCategory[] {
-  return config
-    .filter((c) => c.enabled && seasonAwardSource(c.category) === 'VOTE')
-    .map((c) => ({
-      category: c.category as SeasonAwardVoteCategory,
-      picks: c.picks,
-      candidateIds: awardsCandidates(members, ruleOf(c.category)).map((m) => m.id),
-    }));
 }
 
 @Injectable()
@@ -474,82 +452,7 @@ export class SeasonAwardsService {
     reason: VotingEndReason,
     now: Date,
   ): Promise<void> {
-    const data = await loadSeasonData(tx, awards.groupId, awards.season);
-    const enabled = awards.categories.filter((c) => c.enabled);
-
-    const dataEnabled = new Set<SeasonAwardCategory>(
-      enabled.filter((c) => seasonAwardSource(c.category) === 'DATA').map((c) => c.category),
-    );
-    const dataRows = seasonDataAwards(
-      data.members.map((m) => ({
-        id: m.id,
-        nickname: m.nickname,
-        primaryPosition: m.primaryPosition,
-        playerType: m.playerType,
-        active: m.active,
-        stats: m.stats,
-      })),
-      {
-        minRatedGames: data.minRatedGames,
-        minGoalkeeperGames: data.minRatedGames,
-        casualsInRanking: data.casualsInRanking,
-      },
-    )
-      .filter((a) => dataEnabled.has(a.category))
-      .flatMap((a) =>
-        a.entries.map((e) => ({
-          awardsId: awards.id,
-          category: a.category,
-          membershipId: e.id,
-          rank: e.rank,
-          value: e.value,
-          votes: null,
-        })),
-      );
-
-    const ballots = await tx.seasonAwardsBallot.findMany({
-      where: { awardsId: awards.id },
-      select: { voterId: true, picks: { select: { category: true, candidateId: true } } },
-    });
-    const tiebreak = new Map(
-      data.members.map((m) => [m.id, { average: m.stats.average, games: m.stats.games }]),
-    );
-    const voteRows = tallySeasonAwards(
-      ballots.map((b) => {
-        const byCategory = new Map<string, string[]>();
-        for (const pick of b.picks) {
-          byCategory.set(pick.category, [
-            ...(byCategory.get(pick.category) ?? []),
-            pick.candidateId,
-          ]);
-        }
-        return {
-          voterId: b.voterId,
-          picks: [...byCategory].map(([category, candidateIds]) => ({ category, candidateIds })),
-        };
-      }),
-      enabled
-        .filter((c) => seasonAwardSource(c.category) === 'VOTE')
-        .map((c) => ({ category: c.category as SeasonAwardVoteCategory, picks: c.picks })),
-      tiebreak,
-    ).flatMap((t) =>
-      t.winners.map((w) => ({
-        awardsId: awards.id,
-        category: t.category,
-        membershipId: w.candidateId,
-        rank: 1,
-        value: null,
-        votes: w.votes,
-      })),
-    );
-
-    await tx.seasonAwardWinner.createMany({ data: [...dataRows, ...voteRows] });
-    // Só fecha se ninguém fechou antes (a trava já garante; a condição protege de outro caminho de escrita).
-    const { count } = await tx.seasonAwards.updateMany({
-      where: { id: awards.id, closedAt: null },
-      data: { closedAt: now, endReason: reason },
-    });
-    if (count !== 1) throw awardsError('AWARDS_CLOSED');
+    if (!(await closeSeasonAwards(tx, awards, reason, now))) throw awardsError('AWARDS_CLOSED');
   }
 
   /** Votantes esperados e quem já votou (só conta cédula de quem ainda é votante). */

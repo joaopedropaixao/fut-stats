@@ -7,6 +7,10 @@
 //   resenha            Resenha: placar final lançado e só parte dos lances (faltam gols)
 //   votacao            votação aberta há pouco, com parte dos votos (os admins Carlão e Rafa ainda sem votar)
 //   encerrada          votação fechada hoje, com o resultado (Craque, Perna de Pau e notas) gravado
+//   premiacao          rodada atual encerrada e a votação da premiação da temporada 2026 aberta, com parte das cédulas
+//                      (os admins Carlão e Rafa ainda sem votar)
+//   premiacao-fechada  premiação fechada (vencedores gravados), nada liberado
+//   premiacao-liberada premiação fechada, com o Artilheiro e a Melhor nota liberados
 // As rodadas passadas já vêm com votos e resultado gravado, fechadas de jeitos diferentes (todos votaram, prazo, admin).
 // Rodar: pnpm --filter @fut-stats/api db:seed -- --cenario=em-jogo   (sem --cenario: agendada)
 // Também cria 3 resenhas de exemplo no Feed (uma sem título, uma longa com quebra de linha), com reações e comentários.

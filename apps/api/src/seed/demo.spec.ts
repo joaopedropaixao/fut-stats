@@ -454,6 +454,9 @@ describe('pelada de demonstração (seedDemo)', () => {
     resenha: 'POST_MATCH',
     votacao: 'VOTING',
     encerrada: 'CLOSED',
+    premiacao: 'CLOSED',
+    'premiacao-fechada': 'CLOSED',
+    'premiacao-liberada': 'CLOSED',
   };
 
   it.each(SEED_SCENARIOS)(

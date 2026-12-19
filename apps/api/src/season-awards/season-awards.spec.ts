@@ -478,6 +478,27 @@ describe('premiação da temporada: votação e liberação', () => {
       expect(await t.prisma.seasonAwardsBallot.count()).toBe(0);
     });
 
+    it('V4 (API): com menos candidatos que escolhas, a cédula exige o mínimo (alas 2 e só o Edu concorre: pede 1)', async () => {
+      const c = await setup();
+      await open(c);
+      const view = seasonAwardsViewSchema.parse((await get(c, c.caio)).body);
+      expect(view.ballot.find((b) => b.category === 'WINGERS')).toMatchObject({ picks: 1 });
+      const ok = await ballotOf(c, c.caio);
+      const wingers = ok.picks.find((p) => p.category === 'WINGERS')!;
+      expect(wingers.candidateIds).toEqual([c.edu.membershipId]);
+      expect((await put(c, c.caio, ok)).status).toBe(200);
+
+      const two = ok.picks.map((p) =>
+        p.category === 'WINGERS'
+          ? { ...p, candidateIds: [c.edu.membershipId, c.fabi.membershipId] }
+          : p,
+      );
+      const res = await put(c, c.caio, { picks: two });
+      expect(res.status).toBe(400);
+      const codes = (res.body as { issues: { code: string }[] }).issues.map((i) => i.code);
+      expect(codes).toEqual(expect.arrayContaining(['WRONG_PICK_COUNT', 'NOT_A_CANDIDATE']));
+    });
+
     it('V4 (API): voto em quem não concorre e candidato repetido', async () => {
       const c = await setup();
       await open(c);
