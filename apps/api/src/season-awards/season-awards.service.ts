@@ -1,11 +1,4 @@
-import {
-  BadRequestException,
-  ConflictException,
-  ForbiddenException,
-  Injectable,
-  Logger,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import {
   applyAwardsConfig,
   awardsBallotSheet,
@@ -28,12 +21,10 @@ import {
   AWARDS_BALLOT_ISSUE_LABELS,
   SEASON_AWARD_LABELS,
   SEASON_AWARDS_CONFIG_ERROR_LABELS,
-  SEASON_AWARDS_ERROR_LABELS,
   SEASON_AWARDS_HIGHLIGHT_DAYS,
   type OpenSeasonAwardsInput,
   type RevealSeasonAwardsInput,
   type SeasonAwardResult,
-  type SeasonAwardsError,
   type SeasonAwardsResult,
   type SeasonAwardsSummary,
   type SeasonAwardsView,
@@ -47,6 +38,7 @@ import { getRequestId } from '../common/request-context';
 import type { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationsService } from '../push/notifications.service';
+import { awardsError } from './awards-errors';
 import { ballotCategories } from './ballot-categories';
 import { closeSeasonAwards } from './close-season-awards';
 import { loadSeasonData, type SeasonData } from './season-data';
@@ -54,21 +46,6 @@ import { loadSeasonData, type SeasonData } from './season-data';
 type Tx = Prisma.TransactionClient;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-
-/** Quem pode (admin, votante) sai como 403; temporada inválida e prêmio desconhecido, como 400; o momento, como 409. */
-const FORBIDDEN_CODES: ReadonlySet<string> = new Set(['NOT_ADMIN', 'NOT_A_VOTER']);
-const BAD_REQUEST_CODES: ReadonlySet<string> = new Set([
-  'INVALID_SEASON',
-  'SEASON_NOT_STARTED',
-  'UNKNOWN_CATEGORY',
-]);
-
-function awardsError(code: SeasonAwardsError) {
-  const body = { code, message: SEASON_AWARDS_ERROR_LABELS[code] };
-  if (FORBIDDEN_CODES.has(code)) return new ForbiddenException(body);
-  if (BAD_REQUEST_CODES.has(code)) return new BadRequestException(body);
-  return new ConflictException(body);
-}
 
 /** Os problemas da configuração: o primeiro dá o `code`; todos vão em `issues`. */
 function invalidConfig(codes: readonly (keyof typeof SEASON_AWARDS_CONFIG_ERROR_LABELS)[]) {

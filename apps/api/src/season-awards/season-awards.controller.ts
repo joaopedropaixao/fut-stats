@@ -10,6 +10,7 @@ import {
   Put,
   Res,
 } from '@nestjs/common';
+import { isSeasonAwardCategory } from '@fut-stats/domain';
 import {
   openSeasonAwardsSchema,
   revealSeasonAwardsSchema,
@@ -27,8 +28,24 @@ import type { Response } from 'express';
 import { CurrentMembership, GroupMember } from '../auth/group-access.decorator';
 import type { GroupMembership } from '../auth/request';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
+import { awardsError } from './awards-errors';
 import { SeasonAwardsService } from './season-awards.service';
 import { SeasonParamPipe } from './season-param.pipe';
+
+/** Corpo de `POST .../reveal`: prêmio fora da lista é `UNKNOWN_CATEGORY` (400 com `code`), não o erro genérico do Zod. */
+class RevealBodyPipe extends ZodValidationPipe<typeof revealSeasonAwardsSchema> {
+  constructor() {
+    super(revealSeasonAwardsSchema);
+  }
+
+  override transform(value: unknown): RevealSeasonAwardsInput {
+    const category = (value as { category?: unknown } | null)?.category;
+    if (category !== undefined && !isSeasonAwardCategory(category)) {
+      throw awardsError('UNKNOWN_CATEGORY');
+    }
+    return super.transform(value);
+  }
+}
 
 /**
  * Premiação da temporada (Melhores do ano). O guard só barra quem não é membro ativo do grupo (404); o papel e o momento
@@ -109,7 +126,7 @@ export class SeasonAwardsController {
   reveal(
     @CurrentMembership() membership: GroupMembership,
     @Param('season', new SeasonParamPipe()) season: number,
-    @Body(new ZodValidationPipe(revealSeasonAwardsSchema)) body: RevealSeasonAwardsInput,
+    @Body(new RevealBodyPipe()) body: RevealSeasonAwardsInput,
   ): Promise<SeasonAwardsResult> {
     return this.awards.reveal(membership, season, body);
   }

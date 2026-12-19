@@ -914,7 +914,11 @@ describe('premiação da temporada: votação e liberação', () => {
       const off = await post(c, c.ana, `/${SEASON}/reveal`, { category: 'BREAKTHROUGH' });
       expect(off.status).toBe(400);
       expect(off.body).toMatchObject({ code: 'UNKNOWN_CATEGORY' });
-      expect((await post(c, c.ana, `/${SEASON}/reveal`, { category: 'NADA' })).status).toBe(400);
+      const unknown = await post(c, c.ana, `/${SEASON}/reveal`, { category: 'NADA' });
+      expect(unknown.status).toBe(400);
+      expect(unknown.body).toMatchObject({ code: 'UNKNOWN_CATEGORY' });
+      const notText = await post(c, c.ana, `/${SEASON}/reveal`, { category: 42 });
+      expect(notText.body).toMatchObject({ code: 'UNKNOWN_CATEGORY' });
     });
 
     it('V6 (API): sem cédula nenhuma, os prêmios da votação ficam sem vencedor e os dos números saem', async () => {
