@@ -19,6 +19,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { PushModule } from './push/push.module';
 import { RankingModule } from './ranking/ranking.module';
 import { RoundsModule } from './rounds/rounds.module';
+import { SeasonAwardsModule } from './season-awards/season-awards.module';
 import { VotingModule } from './voting/voting.module';
 
 @Module({
@@ -39,6 +40,7 @@ import { VotingModule } from './voting/voting.module';
     HistoryModule,
     VotingModule,
     RankingModule,
+    SeasonAwardsModule,
     FeedModule,
     AuditModule,
     RoundEventsModule,
