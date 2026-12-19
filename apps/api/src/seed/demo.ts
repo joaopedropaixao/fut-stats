@@ -205,7 +205,7 @@ export async function seedDemo(
   return { ...summary, adminsExisting, adminsReserved };
 }
 
-/** Apaga só o grupo da demo, na ordem das chaves: resenhas, rodadas, auditoria, membros e o grupo. */
+/** Apaga só o grupo da demo, na ordem das chaves: resenhas, rodadas, auditoria, premiação, membros e o grupo. */
 async function resetDemoGroup(prisma: PrismaClient): Promise<void> {
   const group = await prisma.group.findUnique({ where: { slug: DEMO_GROUP.slug } });
   if (!group) return;
@@ -215,6 +215,8 @@ async function resetDemoGroup(prisma: PrismaClient): Promise<void> {
       await tx.post.deleteMany({ where: { groupId: group.id } });
       await tx.round.deleteMany({ where: { groupId: group.id } });
       await tx.auditLog.deleteMany({ where: { groupId: group.id } });
+      // A premiação da temporada aponta para as participações (cédulas, escolhas e vencedores saem junto, em cascata).
+      await tx.seasonAwards.deleteMany({ where: { groupId: group.id } });
       await tx.membership.deleteMany({ where: { groupId: group.id } });
       await tx.group.delete({ where: { id: group.id } });
     },
