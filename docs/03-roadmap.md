@@ -75,7 +75,7 @@ Entregues até aqui: as fatias 0 a 21, 23 a 25, 27 e 30, em <https://futstats-ap
 | `v1.1.0` | 21 nov 2026 (PR #87) | A fatia 17 `ajustes-feedback`, o backup no PostgreSQL 18 (#85) e as variáveis do Sentry no cache do build (#84). Sem migration |
 | `v1.2.0` | 2 dez 2026 (PR #102) | O pacote `v1.2` abaixo (#92 a #99): correções do feedback, Recordes, Mensalistas e Avulsos, convidados e bonecos. Três migrations aditivas |
 | `v1.3.0` | 17 dez 2026 (PR #109) | A fatia 25 `natal` (#106): tema natalino até 6 jan 2027, resultado de Natal para partidas a partir de 17 dez, janela de novidades e o aviso push da release. Sem migration. O aviso (R7d) foi disparado à mão no mesmo dia: 10 aparelhos, 0 falhas |
-| `v1.3.1` | 19 dez 2026 (PR #113) | As fatias 30 `votos-do-craque` e 27 `resenha-aberta` (#111) e o ajuste #112 (some a linha "ainda pode publicar" do formulário de resenha). Sem migration e sem variável de ambiente nova. Deploy feito pelo dono, direto pelo PR `develop` → `main`; a tag e o release no GitHub ainda não foram criados, nem o aviso push (R7d) |
+| `v1.3.1` | 19 dez 2026 (PR #113) | As fatias 30 `votos-do-craque` e 27 `resenha-aberta` (#111) e o ajuste #112 (some a linha "ainda pode publicar" do formulário de resenha). Sem migration e sem variável de ambiente nova. Deploy feito pelo dono, direto pelo PR `develop` → `main`; tag e release `v1.3.1` criados no GitHub em 19 dez 2026; sem aviso push (R7d), o dono dispensou |
 
 **Na `develop`, aguardando a próxima release:** nada além de documentação. A `v1.3.1` (`votos-do-craque` e `resenha-aberta`) está em
 produção desde 19 dez 2026 (a `v1.3.0`, Natal, desde 17 dez). O tema de Natal acaba em 6 jan 2027 (23h59, Brasília), sem precisar de
