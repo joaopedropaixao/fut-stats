@@ -5,7 +5,7 @@
 | **Fatia** | `melhores-do-ano` (#26 da Trilha), em duas: **26a `premios-votacao`** (Par, este PR) e **26b `premios-revelacao`** (Front, PR seguinte) |
 | **Modo** | 26a Par · 26b Front |
 | **Parte de** | — |
-| **Status** | 26a aprovado em 19 dez 2026 (Portão 1) · 26b esperando o Portão 1b (prancha da revelação) |
+| **Status** | 26a aprovado em 19 dez 2026 (Portão 1) · 26b aprovado em 19 dez 2026 (Portão 1b, opção A) |
 | **Base** | develop @762026e |
 | **Depende de** | `recordistas`, `tipos-de-jogador`, `convidados`, `pacote-do-craque`, `pwa-e-push` |
 | **Toca em** | 26a: `schema.prisma` (models novos `SeasonAwards`, `SeasonAwardsCategory`, `SeasonAwardsBallot`, `SeasonAwardsPick`, `SeasonAwardWinner`; enum `SeasonAwardCategory`; relações de volta em `Group` e `Membership`), `packages/domain/src/season/`, `packages/domain/src/season-awards/`, `packages/domain/src/notifications/`, `packages/shared/src/season-awards.ts`, `packages/shared/src/push.ts`, `apps/api/src/season-awards/`, `apps/api/src/internal/`, `apps/api/src/push/`, `apps/web/src/features/season-awards/`, `apps/web/src/features/feed/` (card do Início), rotas do web. 26b: `apps/web/src/features/season-awards/reveal/`, reuso de `apps/web/src/features/pack/` |
@@ -64,15 +64,16 @@ regras, a votação e **as rotas de liberar e de ler o resultado**; a 26b é só
 | `WINGERS` Melhores alas | 2 | posição principal Ala |
 | `MIDFIELDER` Melhor meio-campo | 1 | posição principal Meio |
 | `FORWARD` Melhor atacante | 1 | posição principal Atacante |
+| `CASUAL_OF_THE_YEAR` Avulso do ano | 1 | só **avulsos** (o convidado é avulso e entra; mensalista não) |
+| `BREAKTHROUGH` Revelação do ano | 1 | qualquer candidato (mensalistas e avulsos juntos) |
 | `PLAYER_OF_THE_YEAR` Craque do ano | 1 | qualquer candidato |
-| `HONORABLE_MENTION` Menção honrosa | 1 | **critério a definir pelo dono** (ver abaixo) |
 
 - As 5 de posição formam o **time da temporada** (formação do app; com vagas mudadas pelo admin, o time mostra quantos
   forem).
-- **Menção honrosa:** um prêmio a mais, genérico. O **nome** é configurável pelo admin (padrão "Menção honrosa", até 24
-  letras) e o **critério de candidatos** é um campo do domínio (`candidates: 'POSITION' | 'ANY' | 'CASUAL'`). Até o dono
-  escolher a ideia, vale `ANY` (qualquer candidato), por votação, **desligada por padrão**. Se a ideia escolhida sair dos
-  números (e não da votação), entra como mais um prêmio dos dados no mesmo formato de `SeasonAwardWinner`.
+- **As duas menções** (dono, 19 dez 2026: "uma pessoa que merece ser lembrada, que não foi a melhor da posição"), 100%
+  votação, sem cálculo nenhum: **Avulso do ano** (só avulsos concorrem) e **Revelação do ano** ("quem mais evoluiu";
+  mensalistas e avulsos concorrem juntos). O critério de candidatos é um campo do domínio (`candidates: 'POSITION' |
+  'ANY' | 'CASUAL'`). Nenhuma das duas tem tratamento especial na revelação: só o Craque do ano tem.
 - **Quem vota:** membro **ativo e com conta** (`expectedVoters` da rodada), mensalista ou avulso; não precisa ter jogado.
 - **Candidato:** membro **ativo** com pelo menos **1 rodada encerrada jogada na temporada**, de qualquer tipo (inclusive
   convidado), pela **posição principal** nas categorias de posição. Ninguém vota em si mesmo.
@@ -89,13 +90,13 @@ regras, a votação e **as rotas de liberar e de ler o resultado**; a 26b é só
 | O quê | Quando pode mudar |
 |---|---|
 | Prazo (abrir com ele, adiar, encerrar antes) | ao abrir e enquanto `VOTING` |
-| Quais categorias entram (as 7 da votação **e** os 6 dos números, cada uma ligada ou desligada) | ao abrir e enquanto ninguém votou; depois do 1º voto, só os 6 dos números |
+| Quais categorias entram (as 8 da votação **e** os 6 dos números, cada uma ligada ou desligada) | ao abrir e enquanto ninguém votou; depois do 1º voto, só os 6 dos números |
 | Quantas escolhas por categoria da votação (1 a 3) | ao abrir e enquanto ninguém votou |
-| Nome da menção honrosa | ao abrir e enquanto não foi liberada |
 
 **Não é configurável:** quem vota, quem pode ser votado, o desempate, o anonimato e a ordem de liberação (fixa no domínio,
-`SEASON_AWARD_REVEAL_ORDER`: os 6 dos números, o time da goleira ao ataque, a menção honrosa e, por último, o Craque do ano).
-Padrão: tudo ligado menos a menção honrosa; prazo sugerido de 7 dias (mínimo 1 hora, máximo 30 dias a partir de agora).
+`SEASON_AWARD_REVEAL_ORDER`: os 6 dos números, o time da goleira ao ataque, o Avulso do ano, a Revelação do ano e, por
+último, o Craque do ano: 14 pacotinhos). Os nomes também não (vêm de `SEASON_AWARD_LABELS`).
+Padrão: tudo ligado; prazo sugerido de 7 dias (mínimo 1 hora, máximo 30 dias a partir de agora).
 
 **Abertura, fechamento e liberação:**
 - **O admin abre à mão**, com as configurações. Uma premiação por grupo e temporada; só para temporada que já começou
@@ -106,8 +107,8 @@ Padrão: tudo ligado menos a menção honrosa; prazo sugerido de 7 dias (mínimo
 - **Ao fechar** (numa transação, com trava por grupo): apura a votação, calcula os prêmios dos números com os dados daquele
   momento e grava tudo em `SeasonAwardWinner`. Dali em diante o resultado não muda.
 - **Liberar (na festa):** só o admin, só com a votação fechada. A rota libera **um prêmio** (`category`) ou **todos os que
-  faltam** (sem `category`): serve às duas opções de ritmo em discussão no Portão 1b (o admin libera um por vez ou tudo de
-  uma vez). Cada categoria grava o seu `revealedAt`. A primeira liberação dispara o push `AWARDS_REVEALED`. **Antes de
+  faltam** (sem `category`). O dono escolheu a opção A no Portão 1b: o admin libera um por vez, na ordem, com "liberar
+  todos" como escape. Cada categoria grava o seu `revealedAt`. A primeira liberação dispara o push `AWARDS_REVEALED`. **Antes de
   liberar, ninguém (nem o admin) vê vencedor**; o resultado só traz as categorias liberadas, as outras vêm trancadas.
 
 **Avisos:**
@@ -117,9 +118,7 @@ Padrão: tudo ligado menos a menção honrosa; prazo sugerido de 7 dias (mínimo
 - **Push:** `AWARDS_OPENED` (quem vota) e `AWARDS_REVEALED` (todos os ativos, uma vez, na primeira liberação). O texto não
   diz quem ganhou. Corte nº 1 se o prazo apertar (fica o card do Início).
 
-**Revelação (26b, esperando o Portão 1b):** pacote principal "Melhores do ano" que se abre em pacotinhos, um por prêmio,
-cada um com cor, emblema e entrada próprios; aberto, o pacotinho estoura o resultado e **fica** com o foco naquela
-categoria, com **compartilhar** (imagem para a foto do premiado). Spec da tela fecha depois do Portão 1b.
+**Revelação (26b):** ver a seção "Revelação (26b)" abaixo.
 
 ### Prazos (relativos à data da festa, D)
 | Quando | O quê |
@@ -141,7 +140,7 @@ Os testes levam o id no nome.
 | V5 | empate na 2ª vaga de zagueiro | apura | desempata pela média da temporada, depois jogos; persistindo, os empatados dividem | unitário |
 | V6 | categoria sem votos / sem cédula nenhuma | apura | sem vencedor | unitário |
 | V7 | estatísticas da temporada | prêmios dos números | os 5 dos Recordes + Melhor nota (1º do ranking da temporada, mínimo de rodadas), pódio gravado, empate em 1º leva todos, só `recordEligible` | unitário |
-| V8 | configurações | `validateAwardsConfig` | prazo no passado, < 1 h ou > 30 dias → `INVALID_DEADLINE`; escolhas fora de 1 a 3 → `INVALID_PICKS`; nome vazio ou > 24 → `INVALID_LABEL`; nenhuma categoria ligada → `NO_CATEGORIES` | unitário |
+| V8 | configurações | `validateAwardsConfig` | prazo no passado, < 1 h ou > 30 dias → `INVALID_DEADLINE`; escolhas fora de 1 a 3 → `INVALID_PICKS`; nenhuma categoria ligada → `NO_CATEGORIES` | unitário |
 | V9 | admin | `POST .../open` com o padrão | 201, `VOTING`, categorias padrão, push `AWARDS_OPENED` a quem vota | integração |
 | V10 | jogador / config inválida / segunda abertura / temporada futura | abre | 403 `NOT_ADMIN` / 400 com o código / 409 `AWARDS_ALREADY_OPEN` / 400 `SEASON_NOT_STARTED` | integração |
 | V11 | votação aberta | jogador manda a cédula, depois outra | 200; vale a última; "X de Y" conta 1 | integração |
@@ -156,7 +155,7 @@ Os testes levam o id no nome.
 | V20 | qualquer rota | resposta | nunca traz o voto de outra pessoa (só o meu e a contagem; o admin vê quem falta) | integração |
 | V21 | votação aberta | jogador abre o Início | card com prazo, contagem e VOTAR; já votou: "Mudar voto"; fechada: "prêmios na confraternização" | Playwright |
 | V22 | jogador | vota passo a passo (toque no rosto; zagueiros pedem 2; VOLTAR) e envia | "Voto enviado!" com o resumo | Playwright |
-| V23 | admin | configura (liga/desliga, vagas, nome da menção), abre, vê "X de Y" e quem falta, adia, encerra | estados certos; depois do 1º voto as categorias da votação ficam travadas com o aviso | Playwright |
+| V23 | admin | configura (liga/desliga, vagas), abre, vê "X de Y" e quem falta, adia, encerra | estados certos; depois do 1º voto as categorias da votação ficam travadas com o aviso | Playwright |
 | V24 | jogador sem candidato numa categoria / convidado na lista | cédula | categoria some; convidado com o selo CONVIDADO | Playwright |
 
 Todas as telas: 320 a 430 px sem sobreposição, desktop em coluna centralizada, toque ≥ 44 px, todo card com borda
@@ -171,14 +170,14 @@ Rotas sob `/api/groups/:groupId/season-awards`. Membro **ativo** do grupo; senã
 |---|---|---|---|---|---|
 | `GET` | `/current` | membro | — | `SeasonAwardsSummary \| null` (para o card do Início) | — |
 | `GET` | `/:season` | membro | — | `SeasonAwardsView` | 400 `INVALID_SEASON` |
-| `POST` | `/:season/open` | admin | `OpenSeasonAwardsInput` | `SeasonAwardsView` (201) | 403 `NOT_ADMIN`, 400 `INVALID_DEADLINE`/`INVALID_PICKS`/`INVALID_LABEL`/`NO_CATEGORIES`/`SEASON_NOT_STARTED`, 409 `AWARDS_ALREADY_OPEN` |
+| `POST` | `/:season/open` | admin | `OpenSeasonAwardsInput` | `SeasonAwardsView` (201) | 403 `NOT_ADMIN`, 400 `INVALID_DEADLINE`/`INVALID_PICKS`/`NO_CATEGORIES`/`SEASON_NOT_STARTED`, 409 `AWARDS_ALREADY_OPEN` |
 | `PATCH` | `/:season` | admin | `UpdateSeasonAwardsInput` (todos opcionais) | `SeasonAwardsView` | 403, 400 (os mesmos), 409 `AWARDS_NOT_OPEN`/`AWARDS_CLOSED`/`AWARDS_HAS_BALLOTS` |
 | `PUT` | `/:season/ballot` | votante | `SubmitAwardsBallotInput` | `SeasonAwardsView` | 409 `AWARDS_NOT_OPEN`/`AWARDS_CLOSED`, 403 `NOT_A_VOTER`, 400 `{ code, message, issues[] }` (códigos de V4) |
 | `POST` | `/:season/close` | admin | — | `SeasonAwardsView` | 403, 409 `AWARDS_NOT_OPEN`/`AWARDS_CLOSED` |
 | `POST` | `/:season/reveal` | admin | `{ category?: SeasonAwardCategory }` | `SeasonAwardsResult` | 403, 409 `AWARDS_NOT_CLOSED`/`AWARD_ALREADY_REVEALED`, 400 `UNKNOWN_CATEGORY` |
 | `GET` | `/:season/result` | membro | — | `SeasonAwardsResult` | 409 `AWARDS_NOT_CLOSED` |
 
-- `OpenSeasonAwardsInput`: `{ deadline: ISO, categories: { category, enabled, picks?: 1..3 }[], honorableMentionLabel?: string }`.
+- `OpenSeasonAwardsInput`: `{ deadline: ISO, categories: { category, enabled, picks?: 1..3 }[] }`.
   `categories` lista as que mudam do padrão (o que não vier fica no padrão).
 - `SeasonAwardsView`: `season`, `seasonNumber`, `status` (`NOT_OPEN` \| `VOTING` \| `CLOSED`), `openedAt`, `deadline`,
   `closedAt`, `endReason`, `serverTime`, `config` (`{ category, source: 'DATA' \| 'VOTE', enabled, picks, label }[]` na
@@ -201,7 +200,7 @@ Rotas sob `/api/groups/:groupId/season-awards`. Membro **ativo** do grupo; senã
 ```prisma
 enum SeasonAwardCategory {
   TOP_SCORER TOP_ASSISTS TOP_GOALKEEPER MOST_WINS MOST_MVPS BEST_RATING
-  GOALKEEPER DEFENDERS WINGERS MIDFIELDER FORWARD HONORABLE_MENTION PLAYER_OF_THE_YEAR
+  GOALKEEPER DEFENDERS WINGERS MIDFIELDER FORWARD CASUAL_OF_THE_YEAR BREAKTHROUGH PLAYER_OF_THE_YEAR
 }
 model SeasonAwards {          // uma por grupo e temporada
   id, groupId, season Int, openedAt DateTime, openedById, deadline DateTime,
@@ -210,7 +209,7 @@ model SeasonAwards {          // uma por grupo e temporada
 }
 model SeasonAwardsCategory {  // a configuração e a liberação de cada prêmio
   id, awardsId (cascade), category SeasonAwardCategory, enabled Boolean, picks Int @default(1),
-  label String?, revealedAt DateTime?, revealedById String?
+  revealedAt DateTime?, revealedById String?
   @@unique([awardsId, category])
 }
 model SeasonAwardsBallot { id, awardsId (cascade), voterId, createdAt, updatedAt; @@unique([awardsId, voterId]) }
@@ -236,7 +235,7 @@ Outras equipes: nenhuma rodando (`revisao-arquitetura` parada, sem mexer no sche
 ### Tela (26a)
 - **Card no Início** (`features/feed`, ao lado dos avisos da rodada; moldura dourada, troféu pixel, entrada curta).
 - **Premiação** `/premiacao/:season` (entrada no menu da pelada e pelo card): admin configura (lista de prêmios com
-  liga/desliga, stepper de vagas 1 a 3, nome da menção), abre, adia, encerra; com a votação fechada, a tela mostra
+  liga/desliga, stepper de vagas 1 a 3), abre, adia, encerra; com a votação fechada, a tela mostra
   "Prêmios guardados até a festa" e o botão de liberar fica para a 26b (a rota já existe).
 - **Cédula** `/premiacao/:season/votar`: uma categoria por vez, grade de rostos (selo CONVIDADO), toque para escolher,
   faixa de passos, VOLTAR e PRÓXIMA; no fim, "Voto enviado!" com o resumo e "Mudar meu voto".
@@ -245,34 +244,108 @@ Outras equipes: nenhuma rodando (`revisao-arquitetura` parada, sem mexer no sche
 
 ### Decisões
 - Duas fatias, mesma equipe, em sequência — a votação chega uma semana antes; a revelação, no dia.
-- Liberar é manual, por prêmio ou tudo, separado de fechar — a festa é o momento; não depende do despertador; a mesma rota
-  serve às duas opções de ritmo do Portão 1b.
+- Liberar é manual, um por vez (opção A do Portão 1b) com "liberar todos" de escape, separado de fechar — a festa é o
+  momento: o grupo chama um premiado por vez, ninguém abre o Craque do ano antes da hora, e não depende do despertador.
 - Resultado gravado ao fechar, com pódio — é o "fechamento congelado" da fatia 28; nada muda se alguém mudar de tipo depois.
-- Configuração por linha (`SeasonAwardsCategory`) — liga/desliga, vagas e nome sem migration nova quando o dono mudar de ideia.
+- Configuração por linha (`SeasonAwardsCategory`) — liga/desliga e vagas sem migration nova quando o dono mudar de ideia.
 - Temporada pela data marcada da rodada, em ano — mesma proposta da fatia 28.
 
 ### Tamanho e cortes
 - **26a:** 3 dias de equipe com QA (cresceu com as configurações).
-- **26b:** reestimativa no Portão 1b.
+- **26b:** 4 dias de equipe com QA, mais a volta de design (ver "Revelação (26b)").
 - **Cortes da 26a, nesta ordem:** 1) os 2 push novos; 2) adiar o prazo; 3) mudar vagas (fica liga/desliga).
+
+## Revelação (26b `premios-revelacao`, Front)
+
+Protótipo aprovado: `docs/design/prints/melhores-do-ano/prototipo/portao-1b.png` (gerador `gen-1b.mjs`: cores, mapas dos
+emblemas e fundos de cada prêmio saem dele). Usa só as rotas da 26a (`GET .../result`, `POST .../reveal`,
+`GET .../current`); nenhuma mudança de contrato prevista.
+
+### Fluxo
+1. **Aviso no Início** (o card da 26a no estado `REVEALED`): "LIBEROU A PREMIAÇÃO DOS MELHORES DO ANO!" com VER A PREMIAÇÃO.
+   O push `AWARDS_REVEALED` abre a mesma tela.
+2. **Pacote principal** "Melhores do ano · Temporada 1 · 14 pacotinhos" (roxo e dourado, com emblemas), tremendo,
+   "toque para abrir". Ao abrir, rasga como o pacote do Craque e **estoura nos pacotinhos**. Visto uma vez por aparelho;
+   depois a tela abre direto no hub.
+3. **Hub** `/premiacao/:season/abrir`: grade de 3 colunas com os 14 pacotinhos na ordem de liberação:
+   - **aberto**: etiqueta com o nome e o rosto e apelido do vencedor (ou "sem votos" / "ninguém");
+   - **liberado e não aberto por mim**: o pacotinho da família balançando, com "ABRIR";
+   - **trancado**: cinza com cadeado e o nome; tocar mostra "Esse ainda está trancado. Ele sai quando o admin liberar."
+   - Cabeçalho: "N de 14 liberados".
+   - **Admin:** bloco "PRÓXIMO PRÊMIO: <emblema + nome>" com LIBERAR PRÓXIMO (`POST .../reveal { category }` do primeiro
+     trancado) e, discreto, "Liberar todos" com confirmação. O admin também só vê o vencedor ao abrir.
+   - Atualiza sozinho: quando o admin libera, o cadeado sai nos celulares do grupo (refetch ao voltar o foco e a cada 10 s
+     enquanto há trancado e a tela está aberta; sem SSE novo).
+4. **Abrir um pacotinho:** toca, o pacotinho faz a **entrada própria** do prêmio e estoura o resultado numa carta grande
+   que **fica** na tela, com o foco só naquele prêmio (sem passar sozinho para o próximo). Teclas: COMPARTILHAR e "‹ PRÊMIOS".
+   "Aberto" fica guardado no aparelho (`localStorage`, por grupo, temporada e categoria).
+5. **Compartilhar:** imagem 1080×1350 da carta (no estilo do compartilhar do resultado: `share-card`/`share-draw`), para a
+   foto do premiado. Vale para todos os prêmios, inclusive quando o premiado é outro.
+
+### A família (mesma base, identidade por prêmio)
+Base: pacotinho 3:4 com borda preta grossa, moldura interna na cor do prêmio, emblema pixel 12×12 no centro e etiqueta com o
+nome embaixo; carta aberta com cabeçalho na cor escura do prêmio, o número grande, o boneco grande e o apelido.
+
+| Prêmio | Cor | Emblema | Fundo | Entrada |
+|---|---|---|---|---|
+| Artilheiro | vermelho-fogo | chuteira | chamas diagonais | bola de fogo |
+| Garçom | turquesa | cartola | bolinhas | a cartola tira o prêmio |
+| Paredão | pedra | muro | tijolos | o muro sobe tijolo a tijolo |
+| Mais vitórias | verde-limão | taça | listras | a taça é levantada |
+| Mais Craques | dourado | estrela | estrelinhas | chuva de estrelas |
+| Melhor nota | azul e prata | pódio | grade | o pódio sobe (carta com pódio 1-2-3, foco no 1º) |
+| Time da temporada (goleiro, zagueiros, alas, meio, atacante) | gramado | camisa + etiqueta GOL/ZAG/ALA/MEI/ATA | gramado listrado | a camisa desce no campo; carta com minicampo 1-2-3-1 e a vaga dele acesa |
+| Avulso do ano | laranja-pôr-do-sol | chinelo/bola de rua | listras finas | a bola quica |
+| Revelação do ano | ciano | foguete | pontos de luz | o foguete sobe |
+| Craque do ano (o único especial) | roxo holográfico, moldura dourada e brilho | coroa | holográfico | a coroa cai e vem o walkout |
+
+Empate: os rostos lado a lado na carta ("2 EMPATADOS"); nas vagas de 2 do time, os dois na mesma carta. Quem está vendo e é
+premiado ganha o selo **VOCÊ!**. Sem vencedor: carta "sem votos" (votação) ou "ninguém" (números), sem compartilhar.
+Reduzir movimento: sem tremer nem entrada; a carta aparece direto. Telas de 320 a 430 px e desktop em coluna; toque ≥ 44 px.
+
+### Cenários da 26b
+| Id | Dado | Quando | Então | Teste |
+|---|---|---|---|---|
+| R1 | 1º prêmio liberado | jogador toca no aviso | pacote principal → estoura no hub com 1 liberado e 13 trancados | Playwright |
+| R2 | hub | toca no liberado | entrada própria, a carta fica com COMPARTILHAR; volta ao hub e ele aparece aberto | Playwright |
+| R3 | hub | toca num trancado | aviso de trancado, nada abre | Playwright |
+| R4 | admin no hub | LIBERAR PRÓXIMO | o próximo da ordem destranca (no admin e, em até 10 s, no jogador) | Playwright |
+| R5 | admin | "Liberar todos" e confirma | todos destrancam | Playwright |
+| R6 | Melhor nota liberada | abre | pódio 1-2-3 com foco no 1º, o prêmio só do 1º | Playwright |
+| R7 | empate / vaga de 2 / sem vencedor | abre | rostos lado a lado / dois na carta / "sem votos" ou "ninguém" sem compartilhar | componente |
+| R8 | eu ganhei | abre | selo VOCÊ! | componente |
+| R9 | qualquer aberta | COMPARTILHAR | gera a imagem 1080×1350 do prêmio (Web Share ou download, como o resultado) | componente + Playwright |
+| R10 | reduzir movimento | abre o principal e um pacotinho | sem tremer, carta direto | Playwright |
+| R11 | já vi o pacote principal | volto à tela | abre direto no hub, com os abertos guardados | Playwright |
+| R12 | votação fechada, nada liberado | jogador entra na tela | pacote principal trancado: "A premiação sai na festa" | Playwright |
+| R13 | 14 pacotinhos | 320, 375, 390, 430 px e desktop | grade sem sobreposição nem texto cortado | Playwright |
+
+### Tamanho e cortes da 26b
+4 dias de equipe com QA, mais a volta de design (a categoria a mais só soma uma identidade). A ordem dos cortes não mudou:
+1) o minicampo do time vira a carta simples com a etiqueta da posição; 2) as entradas próprias viram uma entrada comum na
+cor do prêmio (as identidades ficam); 3) a página de rever depois da festa é o próprio hub. Compartilhar e as identidades
+não saem (pedido do dono).
 
 ## Fora do escopo
 - Separar Ranking, Recordes e Perfil por temporada (fatia 28 `temporadas`).
 - **Retrospectiva do ano** no estilo Spotify (pedido do dono, 16 dez): fica para depois.
 - Acessórios e conquistas (E2), Coroa. Prêmio de Perna de Pau (decisão do dono).
-- Na 26a: as telas da revelação e do liberar (26b).
+- Na 26a: as telas da revelação e do liberar (26b). Na 26b: SSE novo, push por prêmio.
 
 ## Perguntas respondidas pelo dono
 Portão 1 (19 dez 2026, pelo orquestrador):
 - Divisão 26a/26b → aprovada; a revelação ganhou mais foco (Portão 1b).
-- Categorias → as 6 dos dados e as 6 da votação como recomendadas, **mais uma menção honrosa** (critério a definir; vaga
-  genérica e configurável).
+- Categorias → as 6 dos dados e as 6 da votação como recomendadas, mais menção honrosa; no Portão 1b virou **duas**
+  categorias da votação: Avulso do ano (só avulsos) e Revelação do ano (todos, "quem mais evoluiu", sem cálculo).
 - Quem vota / quem é votado / voto em pacote / desempate / avulsos e convidados nos dados → como recomendado.
 - Pouca gente votando → sem quórum, "sem votos" na vaga; cenário de borda, sem esforço de design.
 - Melhor nota → média do Ranking da temporada; o prêmio é do 1º; a carta mostra o pódio com o foco no 1º.
 - Datas → relativas a D; **configurações da votação para os admins** (prazo, categorias, vagas), sem regra rígida.
 - Revelação → admin libera na festa; pacote principal que se abre em pacotinhos, um por prêmio, com identidade própria e
-  **compartilhar** obrigatório; ritmo (admin libera um por vez ou tudo de uma vez) decidido no Portão 1b.
+  **compartilhar** obrigatório.
+Portão 1b (19 dez 2026): revelação aprovada ("ficou ótimo assim") com a **opção A** (o admin libera um por vez, ordem fixa,
+"liberar todos" de escape, push só na primeira liberação); Melhor nota com pódio e foco no 1º; as menções sem tratamento
+especial; 14 pacotinhos; cortes aceitos; data da festa ainda a marcar (seguem os prazos relativos a D).
 
 ## QA
 (no fim)
