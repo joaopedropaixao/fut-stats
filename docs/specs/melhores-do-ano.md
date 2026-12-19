@@ -78,7 +78,8 @@ regras, a votação e **as rotas de liberar e de ler o resultado**; a 26b é só
 - **Candidato:** membro **ativo** com pelo menos **1 rodada encerrada jogada na temporada**, de qualquer tipo (inclusive
   convidado), pela **posição principal** nas categorias de posição. Ninguém vota em si mesmo.
 - **O voto é um pacote:** todas as categorias ligadas preenchidas, com o número exato de escolhas, sem repetir jogador
-  dentro da categoria. Categoria sem candidato (sem contar o próprio votante) fica fora da cédula dele. Pode mudar até
+  dentro da categoria. Categoria sem candidato (sem contar o próprio votante) fica fora da cédula dele; com menos
+  candidatos que as escolhas, a cédula pede `min(escolhas, candidatos)`. Pode mudar até
   fechar; o último envio vale.
 - **Anonimato:** nenhuma rota devolve o voto de outra pessoa, nem ao admin. Todos veem "X de Y votaram"; o admin vê quem falta.
 - **Apuração:** mais votos vence. Empate (inclusive na fronteira das vagas): 1) maior média do Ranking da temporada
@@ -234,7 +235,7 @@ Outras equipes: nenhuma rodando (`revisao-arquitetura` parada, sem mexer no sche
 
 ### Tela (26a)
 - **Card no Início** (`features/feed`, ao lado dos avisos da rodada; moldura dourada, troféu pixel, entrada curta).
-- **Premiação** `/premiacao/:season` (entrada no menu da pelada e pelo card): admin configura (lista de prêmios com
+- **Premiação** `/premiacao/:season` (entrada pela tecla "Premiação" do Perfil, ao lado de Elenco, e pelo card; o app não tem menu da pelada): admin configura (lista de prêmios com
   liga/desliga, stepper de vagas 1 a 3), abre, adia, encerra; com a votação fechada, a tela mostra
   "Prêmios guardados até a festa" e o botão de liberar fica para a 26b (a rota já existe).
 - **Cédula** `/premiacao/:season/votar`: uma categoria por vez, grade de rostos (selo CONVIDADO), toque para escolher,
