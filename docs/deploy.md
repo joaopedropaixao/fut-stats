@@ -690,7 +690,9 @@ O staging usa o par próprio de avisos, diferente do de produção.
 1. <https://github.com/joaopedropaixao/fut-stats> → **Actions → Preparar homologação → Run workflow**.
 2. Em **Use workflow from**, deixe a branch **`develop`** (em qualquer outra o job nem roda).
 3. **admins**: os e-mails dos admins, separados por vírgula (os de Google deles). **cenario**: `agendada` (padrão),
-   `times`, `em-jogo`, `resenha`, `votacao` ou `encerrada` (o estado da rodada atual).
+   `times`, `em-jogo`, `resenha`, `votacao` ou `encerrada` (o estado da rodada atual). Para testar os Melhores do Ano:
+   `premiacao` (votação aberta, prazo em 5 dias, admins ainda sem votar), `premiacao-fechada` (votação encerrada,
+   vencedores gravados) ou `premiacao-liberada` (fechada, com Artilheiro e Melhor nota liberados); nesses, a rodada atual vem encerrada.
 4. **Conferir:** o job fica verde e o log termina com `Demo ok: "Pelada de Demonstração" ...`. O log nunca mostra a URL do banco.
 
 - Os admins da lista entram na **rodada atual** como confirmados e escalados (na `votacao`, ainda sem votar); nas rodadas
