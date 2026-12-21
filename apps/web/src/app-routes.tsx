@@ -18,6 +18,7 @@ import { rosterRoutes } from './pages/elenco/routes';
 import { historyRoutes } from './pages/historico/routes';
 import { feedRoutes, loadFeedArea } from './pages/feed/routes';
 import { profileEditRoutes } from './pages/perfil/routes';
+import { awardsRoutes } from './pages/premiacao/routes';
 import { rankingRoutes } from './pages/ranking/routes';
 import { roundsRoutes } from './pages/rounds/routes';
 import { timesRoutes } from './pages/times/routes';
@@ -66,6 +67,7 @@ export const appRoutes: RouteObject[] = [
           ...feedRoutes,
           ...roundsRoutes,
           ...votingRoutes,
+          ...awardsRoutes,
           ...timesRoutes,
           ...historyRoutes,
           ...rankingRoutes,

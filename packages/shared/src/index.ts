@@ -14,3 +14,4 @@ export * from './ranking';
 export * from './feed';
 export * from './live';
 export * from './push';
+export * from './season-awards';

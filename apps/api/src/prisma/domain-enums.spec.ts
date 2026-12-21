@@ -12,6 +12,7 @@ import {
   FEED_LOG_ACTIONS,
   ROUND_LOG_ACTIONS,
   ROUND_STATUSES,
+  SEASON_AWARD_CATEGORIES,
   TEAMS,
   VOTING_END_REASONS,
   type AvatarBeard,
@@ -25,6 +26,7 @@ import {
   type Role,
   type AuditAction,
   type RoundStatus,
+  type SeasonAwardCategory,
   type Team,
   type VotingEndReason,
 } from '@fut-stats/domain';
@@ -40,6 +42,7 @@ import {
   Role as DbRole,
   AuditAction as DbAuditAction,
   RoundStatus as DbRoundStatus,
+  SeasonAwardCategory as DbSeasonAwardCategory,
   Team as DbTeam,
   VotingEndReason as DbVotingEndReason,
 } from '../generated/prisma/enums';
@@ -60,6 +63,7 @@ const avatarBeardTypesMatch: Equals<DbAvatarBeard, AvatarBeard> = true;
 const avatarShirtTypesMatch: Equals<DbAvatarShirt, AvatarShirt> = true;
 const matchEventTypesMatch: Equals<DbMatchEventType, MatchEventType> = true;
 const postReactionTypesMatch: Equals<DbPostReactionType, PostReaction> = true;
+const seasonAwardCategoryTypesMatch: Equals<DbSeasonAwardCategory, SeasonAwardCategory> = true;
 const votingEndReasonTypesMatch: Equals<DbVotingEndReason, VotingEndReason> = true;
 
 describe('enums do banco x domain', () => {
@@ -136,5 +140,11 @@ describe('enums do banco x domain', () => {
   it('PostReactionType tem os mesmos valores, na mesma ordem', () => {
     expect(postReactionTypesMatch).toBe(true);
     expect(Object.values(DbPostReactionType)).toEqual([...POST_REACTIONS]);
+  });
+
+  it('SeasonAwardCategory tem os mesmos valores, na mesma ordem (14 prêmios da premiação)', () => {
+    expect(seasonAwardCategoryTypesMatch).toBe(true);
+    expect(Object.values(DbSeasonAwardCategory)).toEqual([...SEASON_AWARD_CATEGORIES]);
+    expect(SEASON_AWARD_CATEGORIES).toHaveLength(14);
   });
 });

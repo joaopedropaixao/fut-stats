@@ -57,6 +57,46 @@ describe('dev-session: limpeza dos grupos de dev', () => {
     expect(await t.prisma.auditLog.count({ where: { groupId: group.id } })).toBe(0);
   });
 
+  it('premios-votacao: apaga o grupo de dev mesmo com premiação da temporada (cédulas, escolhas e vencedores)', async () => {
+    const dono = await createUser(t, { email: 'dono@dev.local' });
+    const parceiro = await createUser(t, { email: 'parceiro@dev.local' });
+    const group = await createGroup(t, { name: 'Sobra com premiação' });
+    const admin = await addMember(t, dono.id, group.id, { role: 'ADMIN', nickname: 'Dono' });
+    const player = await addMember(t, parceiro.id, group.id, { nickname: 'Parceiro' });
+    const awards = await t.prisma.seasonAwards.create({
+      data: {
+        groupId: group.id,
+        season: 2025,
+        openedAt: new Date(),
+        openedById: admin.id,
+        deadline: new Date(Date.now() + 86_400_000),
+        categories: {
+          create: [{ category: 'PLAYER_OF_THE_YEAR', enabled: true, revealedById: admin.id }],
+        },
+        winners: {
+          create: [{ category: 'TOP_SCORER', membershipId: player.id, rank: 1, value: 3 }],
+        },
+      },
+    });
+    await t.prisma.seasonAwardsBallot.create({
+      data: {
+        awardsId: awards.id,
+        voterId: admin.id,
+        picks: { create: [{ category: 'PLAYER_OF_THE_YEAR', candidateId: player.id }] },
+      },
+    });
+
+    const removed = await removeLeftoverDevGroups(t.prisma, [dono.id, parceiro.id]);
+
+    expect(removed).toEqual([group.id]);
+    expect(await t.prisma.group.count({ where: { id: group.id } })).toBe(0);
+    expect(await t.prisma.seasonAwards.count()).toBe(0);
+    expect(await t.prisma.seasonAwardsBallot.count()).toBe(0);
+    expect(await t.prisma.seasonAwardsPick.count()).toBe(0);
+    expect(await t.prisma.seasonAwardWinner.count()).toBe(0);
+    expect(await t.prisma.seasonAwardsCategory.count()).toBe(0);
+  });
+
   it('não mexe em grupo com rodada nem em grupo com gente de fora', async () => {
     const dono = await createUser(t, { email: 'dono@dev.local' });
     const deFora = await createUser(t, { email: 'fora@example.com' });

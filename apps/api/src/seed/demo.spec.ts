@@ -389,6 +389,27 @@ describe('pelada de demonstração (seedDemo)', () => {
   );
 
   it(
+    'premios-votacao: a demo com premiação da temporada (cédulas e vencedores) é recriada sem erro de chave',
+    async () => {
+      await seedDemo(t.prisma, { admins: ['a@x.com'], scenario: 'premiacao-liberada', now: NOW });
+      expect(await t.prisma.seasonAwards.count()).toBe(1);
+      expect(await t.prisma.seasonAwardsBallot.count()).toBeGreaterThan(0);
+      expect(await t.prisma.seasonAwardWinner.count()).toBeGreaterThan(0);
+      const first = await demoGroup();
+
+      await seedDemo(t.prisma, { admins: ['a@x.com'], scenario: 'agendada', now: NOW });
+
+      expect(await t.prisma.group.count({ where: { id: first.id } })).toBe(0);
+      expect(await t.prisma.seasonAwards.count()).toBe(0);
+      expect(await t.prisma.seasonAwardsBallot.count()).toBe(0);
+      expect(await t.prisma.seasonAwardsPick.count()).toBe(0);
+      expect(await t.prisma.seasonAwardWinner.count()).toBe(0);
+      expect(await t.prisma.seasonAwardsCategory.count()).toBe(0);
+    },
+    DEMO_TIMEOUT_MS * 2,
+  );
+
+  it(
     'C7: admin que já tem User ganha a membership ADMIN no User existente (apelido = primeiro nome)',
     async () => {
       const user = await t.prisma.user.create({
@@ -454,6 +475,9 @@ describe('pelada de demonstração (seedDemo)', () => {
     resenha: 'POST_MATCH',
     votacao: 'VOTING',
     encerrada: 'CLOSED',
+    premiacao: 'CLOSED',
+    'premiacao-fechada': 'CLOSED',
+    'premiacao-liberada': 'CLOSED',
   };
 
   it.each(SEED_SCENARIOS)(

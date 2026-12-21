@@ -7,6 +7,7 @@ import {
   isPushServiceEndpoint,
   pushSubscriptionInputSchema,
   type NotificationData,
+  type RoundNotificationType,
 } from './index';
 
 // 24 out 2026 é sábado; 12h UTC = 9h em Brasília (UTC-3, sem horário de verão).
@@ -92,7 +93,10 @@ describe('notificationContent', () => {
   });
 
   it('C21: todo aviso de rodada gera um payload que o schema aceita e a tag é tipo:rodada', () => {
-    for (const type of NOTIFICATION_TYPES.filter((t) => t !== 'POST_PUBLISHED')) {
+    for (const type of NOTIFICATION_TYPES.filter(
+      (t): t is RoundNotificationType =>
+        t !== 'POST_PUBLISHED' && t !== 'AWARDS_OPENED' && t !== 'AWARDS_REVEALED',
+    )) {
       const content = notificationContent(type, data);
       expect(pushPayloadSchema.parse(content)).toEqual(content);
       expect(content.type).toBe(type);
@@ -138,6 +142,48 @@ describe('notificationContent: resenha publicada', () => {
     });
     expect(content.body).toBe(`Dedé publicou uma resenha: "${title}"`);
     expect(content.url).toBe('/?grupo=g%201%26x');
+  });
+});
+
+describe('notificationContent: premiação da temporada', () => {
+  const awards = {
+    groupId: 'g1',
+    groupName: 'Pelada do Sábado',
+    season: 2026,
+    // sáb 26 dez 2026, 23h59 em Brasília
+    deadline: '2026-12-27T02:59:00.000Z',
+  };
+
+  it('premios-votacao V9: votação aberta diz o prazo real, abre a premiação e tem tag por grupo e temporada', () => {
+    const content = notificationContent('AWARDS_OPENED', awards);
+    expect(content).toEqual({
+      type: 'AWARDS_OPENED',
+      title: 'Pelada do Sábado',
+      body: 'A votação dos melhores do ano abriu. Vote até sáb às 23h59.',
+      url: '/premiacao/2026?grupo=g1',
+      tag: 'AWARDS_OPENED:g1:2026',
+    });
+    expect(pushPayloadSchema.parse(content)).toEqual(content);
+  });
+
+  it('premios-votacao V18: liberada não revela vencedor e a tag é por grupo e temporada', () => {
+    const content = notificationContent('AWARDS_REVEALED', awards);
+    expect(content).toEqual({
+      type: 'AWARDS_REVEALED',
+      title: 'Pelada do Sábado',
+      body: 'A premiação dos melhores do ano foi liberada. Vem ver quem levou!',
+      url: '/premiacao/2026?grupo=g1',
+      tag: 'AWARDS_REVEALED:g1:2026',
+    });
+    expect(pushPayloadSchema.parse(content)).toEqual(content);
+  });
+
+  it('sem prazo informado, a votação aberta não inventa data', () => {
+    const { deadline: _ignored, ...withoutDeadline } = awards;
+    void _ignored;
+    expect(notificationContent('AWARDS_OPENED', withoutDeadline).body).toBe(
+      'A votação dos melhores do ano abriu. Vote agora.',
+    );
   });
 });
 

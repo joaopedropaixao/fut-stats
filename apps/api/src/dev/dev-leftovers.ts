@@ -6,7 +6,7 @@ import type { PrismaService } from '../prisma/prisma.service';
  * escalação apontando para ela). Só para banco local: o app nunca apaga participação (ver CONTEXT.md).
  *
  * Ordem por causa das chaves Restrict: o registro (AuditLog, cujo `actorId` e `groupId` são Restrict) e as
- * resenhas (que levam reações e comentários junto) saem antes das participações, e o grupo por último.
+ * resenhas (que levam reações e comentários junto) e a premiação da temporada saem antes das participações, e o grupo por último.
  * Retorna os ids dos grupos apagados.
  */
 export async function removeLeftoverDevGroups(
@@ -26,6 +26,8 @@ export async function removeLeftoverDevGroups(
   await prisma.$transaction([
     prisma.auditLog.deleteMany({ where: inGroups }),
     prisma.post.deleteMany({ where: inGroups }),
+    // Premiação da temporada: aponta para as participações; cédulas, escolhas e vencedores saem em cascata.
+    prisma.seasonAwards.deleteMany({ where: inGroups }),
     prisma.membership.deleteMany({ where: inGroups }),
     prisma.group.deleteMany({ where: { id: { in: groupIds } } }),
   ]);

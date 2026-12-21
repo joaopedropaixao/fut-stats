@@ -36,6 +36,7 @@ import {
 import { fromAvatar } from '../common/avatar';
 import type { PrismaClient } from '../generated/prisma/client';
 import type { Role } from '../generated/prisma/enums';
+import { AWARDS_SCENARIOS, isAwardsScenario, seedSeasonAwards } from './seed-awards';
 import {
   CURRENT_ROUND,
   DEV_WITHOUT_VOTE,
@@ -65,6 +66,8 @@ export const SEED_SCENARIOS = [
   'resenha',
   'votacao',
   'encerrada',
+  // Premiação da temporada (Melhores do ano): a rodada atual vem encerrada e a premiação no estado do cenário.
+  ...AWARDS_SCENARIOS,
 ] as const;
 
 export type SeedScenario = (typeof SEED_SCENARIOS)[number];
@@ -78,6 +81,9 @@ const SCENARIO_STATUS: Record<SeedScenario, RoundStatus> = {
   resenha: 'POST_MATCH',
   votacao: 'VOTING',
   encerrada: 'CLOSED',
+  premiacao: 'CLOSED',
+  'premiacao-fechada': 'CLOSED',
+  'premiacao-liberada': 'CLOSED',
 };
 
 /** Cenários em que o jogo da rodada atual já aconteceu (o horário dela é o último 20h que passou). */
@@ -86,6 +92,7 @@ const PLAYED_SCENARIOS: ReadonlySet<SeedScenario> = new Set([
   'resenha',
   'votacao',
   'encerrada',
+  ...AWARDS_SCENARIOS,
 ]);
 
 /** Admin de verdade que entra no grupo do seed (a demo): jogador de meio, nota 6, confirmado na rodada atual. */
@@ -244,6 +251,9 @@ export async function seed(
     create: { ...target.group },
   });
 
+  // Todo cenário recomeça sem premiação (os de premiação criam a deles no fim).
+  await prisma.seasonAwards.deleteMany({ where: { groupId: group.id } });
+
   const members: SeedMemberRow[] = [];
   const roster = target.withInactiveMember ? [...MEMBERS, INACTIVE_MEMBER] : MEMBERS;
   for (const [index, member] of roster.entries()) {
@@ -361,6 +371,7 @@ export async function seed(
   );
 
   const posts = await seedPosts(prisma, group.id, members, now);
+  if (isAwardsScenario(scenario)) await seedSeasonAwards(prisma, group.id, scenario, now);
 
   return {
     groupId: group.id,

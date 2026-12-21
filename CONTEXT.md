@@ -1152,7 +1152,7 @@ da lista vira o aviso grande. Sem aviso grande (nenhum aviso, ou só resultados 
 rodada marcada" (admin com a tecla "Criar rodada") e as linhas ficam abaixo. No máximo uma tecla amarela na tela.
 
 **Resenha:** todo **membro ativo com conta** escreve (admin, mensalista e avulso; o convidado, sem conta, não; se
-vincular a conta, escreve como os outros). Mudou na `resenha-aberta` (17 dez 2026): antes só o admin escrevia. Quem
+vincular a conta, escreve como os outros). Mudou na `resenha-aberta` (17 dez 2026); os dois últimos, na `melhores-do-ano` (ver "Premiação da temporada"): antes só o admin escrevia. Quem
 edita e apaga: o **admin, qualquer resenha** (o autor continua o original; o registro guarda quem editou ou apagou);
 o **jogador, só a própria**, e outra dá 403 `NOT_OWN_POST` (depois do 404 de resenha de outro grupo). A permissão
 vem por resenha na lista (`canManage`: admin em todas, jogador só nas dele); **compartilhar no WhatsApp é de todos,
@@ -1223,7 +1223,7 @@ ao vivo direto dos services (eles só sinalizam).
 
 ### Avisos (push): `notificationRecipients` / `notificationContent` ✅
 
-**O que é:** o app avisa pelo celular, com o app fechado (Web Push), quando acontece algo da pelada. São 5 avisos
+**O que é:** o app avisa pelo celular, com o app fechado (Web Push), quando acontece algo da pelada. São 7 avisos
 (`NOTIFICATION_TYPES`, em `packages/domain/src/notifications`), todos por evento, nenhum agendado (resposta do dono à
 P7, 14 nov 2026; lembrete com hora marcada pede um agendador e a API gratuita dorme). O 5º, `POST_PUBLISHED`, entrou
 na `resenha-aberta` (17 dez 2026):
@@ -1235,6 +1235,8 @@ na `resenha-aberta` (17 dez 2026):
 | `VOTING_OPENED`   | o admin abre a votação                                                           | quem jogou a rodada e segue ativo                     | votar             |
 | `RESULT_OUT`      | a votação fecha (admin, último voto ou prazo, uma vez só por fechamento)         | todos os ativos do grupo                              | resultado         |
 | `POST_PUBLISHED`  | alguém publica uma resenha no Feed (jogador ou admin; **editar não avisa**)      | todos os ativos do grupo, menos o autor               | o Feed            |
+| `AWARDS_OPENED`   | o admin abre a votação da premiação da temporada                                 | todos os ativos com conta, menos o admin              | a premiação       |
+| `AWARDS_REVEALED` | a primeira liberação de prêmio da premiação (uma vez só)                         | todos os ativos do grupo                              | a premiação       |
 
 **Quem recebe:** `notificationRecipients(type, { activeMemberIds, lineupIds?, actorId })` devolve membershipIds, sem
 repetir, só de membro **ativo**, e **sem o ator** (quem causou a ação não recebe o próprio aviso; `actorId` `null` =
@@ -1266,6 +1268,67 @@ assinatura. Push não grava no `AuditLog`. Sem as três variáveis VAPID (`VAPID
 
 **Evite:** pôr destinatário ou texto no service ou no front (vêm do domain e do shared); revelar o Craque no
 resultado; um dia da semana fixo no texto; pedir permissão sem toque; deixar o envio atrasar ou derrubar a ação.
+
+---
+
+### Premiação da temporada (Melhores do ano): `seasonOf` / `tallySeasonAwards` / `seasonDataAwards` 🚧
+
+**O que é:** a premiação da Temporada 1 (2026): prêmios que saem dos números do app e prêmios escolhidos numa votação do
+grupo, aberta pelo admin uma semana antes da confraternização; na festa o admin **libera** um prêmio por vez ou todos.
+Fatia 26a `premios-votacao` (banco, regras, votação, rotas); a revelação em pacotinhos é a 26b (só tela). Spec:
+`docs/specs/melhores-do-ano.md`. Rotas sob `/api/groups/:groupId/season-awards`.
+
+**Temporada** (`packages/domain/src/season`): `seasonOf(date)` é o **ano** no fuso de Brasília (31 dez 23h30 é 2026;
+1 jan 00h30 é 2027); `seasonRange(season)` vai de 1 jan 00h de Brasília até 1 jan seguinte (`end` exclusivo);
+`seasonNumber(season, firstSeason)` é "Temporada N" (`season − ano da 1ª rodada do grupo + 1`, mínimo 1; sem rodada, 1).
+A rodada entra pela data marcada e só se `CLOSED`. Ranking, Recordes e Perfil **não** mudam (continuam "desde o
+início"); a fatia `temporadas` reaproveita estas funções.
+
+**Prêmios** (`SEASON_AWARD_CATEGORIES`, 14, na ordem fixa de liberação `SEASON_AWARD_REVEAL_ORDER`):
+- **Dos números (6)**: `TOP_SCORER`, `TOP_ASSISTS`, `TOP_GOALKEEPER` (Paredão), `MOST_WINS`, `MOST_MVPS`, `BEST_RATING`.
+  `seasonDataAwards` reusa `records` (os 5 dos Recordes) e `rankPlayers` (Melhor nota = 1º do ranking da temporada,
+  mínimo `minRatedGames` das rodadas encerradas da temporada). Só concorre quem é `recordEligible`. Grava o **pódio**
+  (posição ≤ 3, com os empates); o prêmio é de quem está em 1º (empate: todos). Sem ninguém: sem vencedor.
+- **Da votação (8)**: `GOALKEEPER`, `DEFENDERS` (2 escolhas), `WINGERS` (2), `MIDFIELDER`, `FORWARD` (as 5 de posição
+  formam o time da temporada), `CASUAL_OF_THE_YEAR` (Avulso do Ano: só candidatos avulsos, o convidado entra),
+  `BREAKTHROUGH` (Revelação do Ano: qualquer candidato, mensalistas e avulsos juntos) e `PLAYER_OF_THE_YEAR` (Craque do
+  ano). 100% votação, sem cálculo de evolução. Tudo ligado por padrão; escolhas de 1 a 3 (`SEASON_AWARD_DEFAULTS`).
+
+**Quem vota e quem é votado:** vota membro **ativo com conta** (`awardsVoters` = `expectedVoters`), tenha jogado ou
+não. É candidato (`awardsCandidates`) membro **ativo** com pelo menos 1 rodada encerrada **na temporada**, de qualquer
+tipo (inclusive convidado), pela posição principal nas de posição. Ninguém vota em si. **O voto é um pacote**
+(`validateAwardsBallot` / `parseAwardsBallot`): todas as categorias da cédula dele, o número exato de escolhas, sem
+repetir. Categoria sem candidato (sem contar o próprio votante) sai da cédula; com menos candidatos que escolhas, a
+cédula exige `min(escolhas, candidatos)` (`awardsBallotSheet`). Erros: `MISSING_CATEGORY`, `UNKNOWN_CATEGORY`,
+`WRONG_PICK_COUNT`, `SELF_VOTE`, `NOT_A_CANDIDATE`, `DUPLICATE_PICK`. Pode mudar até fechar; o último envio vale.
+**Anônimo:** nenhuma rota devolve o voto de outra pessoa, nem ao admin (ele vê "X de Y" e quem falta).
+
+**Apuração** (`tallySeasonAwards`): mais votos vence; empate (inclusive na fronteira das vagas): 1) maior média da
+temporada (`null` por último), 2) mais jogos na temporada, 3) persistindo, **dividem** (todos os empatados entram).
+Quem não teve voto não ganha; sem voto, sem vencedor ("sem votos").
+
+**Configuração** (`defaultAwardsConfig` / `applyAwardsConfig` / `validateAwardsConfig`): o admin liga e desliga cada
+prêmio, muda as escolhas (1 a 3) e o prazo (de 1 hora a 30 dias a partir de agora; sugestão de 7 dias). Depois do 1º
+voto só os 6 dos números mudam. Erros: `INVALID_DEADLINE`, `INVALID_PICKS`, `NO_CATEGORIES`. Os nomes vêm de
+`SEASON_AWARD_LABELS` (não são configuráveis).
+
+**Abrir, fechar e liberar:** o admin abre à mão (uma premiação por grupo e temporada, só de temporada que já começou).
+**Não fecha quando todos votam**: fecha no prazo (`DEADLINE_PASSED`, também quando alguém abre a tela, vota depois do
+prazo ou o despertador `tick` passa) ou quando o admin encerra (`ADMIN_CLOSED`). Fechar roda numa transação com trava
+por grupo e temporada, apura, calcula os prêmios dos números com os dados daquele momento e **grava tudo** em
+`SeasonAwardWinner` (o "fechamento congelado": nada muda depois). **Liberar** (`revealableCategories`): só o admin, só
+fechada; um prêmio (`category`) ou todos os que faltam. Antes de liberar, **ninguém, nem o admin**, vê vencedor: o
+resultado traz as categorias trancadas.
+
+**Avisos:** `AWARDS_OPENED` (ativos com conta, sem o admin que abriu) e `AWARDS_REVEALED` (todos os ativos, só na 1ª
+liberação). O texto não diz quem ganhou; abre `/premiacao/<season>?grupo=<groupId>`; a `tag` é
+`${type}:${groupId}:${season}`. O `TickResult` do despertador ganhou `closedAwards`.
+
+**Seed:** `--cenario=premiacao` (votação aberta, parte das cédulas, admins sem votar), `premiacao-fechada` e
+`premiacao-liberada` (Artilheiro e Melhor nota liberados).
+
+**Evite:** fechar quando todos votam; mostrar vencedor antes de liberar; devolver o voto de alguém; regra de apuração
+no service ou no front; contar rodada fora da temporada (data marcada em Brasília).
 
 ---
 
