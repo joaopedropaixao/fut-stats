@@ -15,7 +15,7 @@ on:
         required: true
         type: string
       cenario:
-        description: 'Estado da rodada atual da demonstração'
+        description: 'Estado da rodada atual da demonstração (premiacao*: rodada encerrada e a premiação dos Melhores do Ano no estado do nome)'
         required: true
         type: choice
         default: agendada
@@ -26,6 +26,9 @@ on:
           - resenha
           - votacao
           - encerrada
+          - premiacao
+          - premiacao-fechada
+          - premiacao-liberada
 
 permissions:
   contents: read
