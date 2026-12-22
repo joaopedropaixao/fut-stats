@@ -420,6 +420,8 @@ se a Vercel tratar a expressão de outro jeito, eles continuam certos e só as U
 manifesto e ícones) fica no padrão da Vercel, que revalida a cada pedido: é assim que o PWA se atualiza. Os caminhos com
 hash também ficam **fora** do fallback para o `index.html`: um arquivo de um deploy antigo responde 404, em vez de HTML
 guardado por um ano. O `check-deploy-config.mjs` confere as duas coisas.
+Ressalva: a Vercel também põe o cabeçalho longo nesse 404. Se um **rollback** trouxer o arquivo de volta, um navegador
+que tenha pedido o endereço enquanto ele estava fora guarda o 404 até limpar os dados do site.
 
 > O projeto `fut-stats-app` também gera **previews** de outras branches, e eles iriam para a API de produção. Para
 > evitar, em **Settings → Git → Ignored Build Step** do projeto `fut-stats-app`, escolha **Only build production**
