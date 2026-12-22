@@ -434,3 +434,20 @@ especial; 14 pacotinhos; cortes aceitos; data da festa ainda a marcar (seguem os
 
 Para o dono decidir (não reprova): com 10 letras largas o apelido quebra 9+1 no quadrado da cédula, dentro da caixa.
 Álbum: `docs/design/prints/premios-votacao/` (README com a ordem do fluxo).
+
+### 26b `premios-revelacao`: 2 voltas, APROVADO em 22 dez 2026
+- **Volta 1** (reprovada): o pacotinho de Melhores zagueiros/alas dizia "2 EMPATADOS" numa vaga de 2 sem empate (F1); o teste do R7 não conferia a ausência do COMPARTILHAR sem vencedor (F2). Junto: hub limitado a 430 px no desktop, anúncio no plural, R14 em teste de lógica (`stage-machine.ts`) e um pedido de liberar por vez (`single-flight.ts`).
+- **Volta 2** (aprovada): F1 e F2 corrigidos com teste que reproduz; empate só quando há mais vencedores que vagas (pacotinho, carta e imagem); regressão de R1–R15 sem falha; console limpo.
+
+| Cenários | Resultado |
+|---|---|
+| R1–R6, R10–R13 (telas) | ✅ Playwright contra a API real, jogador e admin ao mesmo tempo; destrancar ao vivo em ~5–8 s no jogador |
+| R7, R8, R9 | ✅ componente + navegador; imagem 1080×1350 por Web Share e por download, sem o selo VOCÊ! |
+| R14 pular | ✅ lógica (toque, Enter, Espaço, Pular, tempo) + navegador; com CPU 4× o Pular responde em ~220 ms |
+| R15 10 letras / "Craque do Ano" | ✅ uma linha na carta, hub, cédula, resumo, "Faltam votar" e Início |
+| Larguras | ✅ 320, 375, 390, 430 e 1280 px sem sobreposição nem rolagem horizontal; toque ≥ 44 px |
+| Pronto na raiz | ✅ lint, typecheck, test, build |
+
+Detector do Impeccable: um aviso de "bounce" em `reveal.css` (`award-bounce`), exceção intencional: é a bola do Avulso do Ano quicando, em degraus, como o protótipo aprovado.
+Para o dono decidir (não reprova): no desktop o cabeçalho do hub fica alinhado à esquerda da coluna, e a grade de 430 px, centralizada; apelido de 10 letras largas fica pequeno na célula do hub em 320 px.
+Álbum: `docs/design/prints/premios-revelacao/` (README com a ordem do fluxo).
