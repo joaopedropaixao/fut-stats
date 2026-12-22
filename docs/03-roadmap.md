@@ -279,6 +279,16 @@ orçamento de desempenho que vale para toda fatia está em [`02-arquitetura.md`]
 **`performance-cache` (32), depois da 26b:** `staleTime` padrão e principalmente cache, mais os headers no `vercel.json`. A
 cascata de pedidos da tela de Resultado não é prioridade (o dono: "é de boa").
 
+**Ideia do cache dos dados** (conversa de 22 dez 2026; é o ponto de partida da investigação, **não é spec**):
+- O que incomoda o dono não é o Render acordando, e sim telas em que nada mudou serem buscadas de novo.
+- **Abrir na hora e se corrigir sozinho:** mostrar o que está guardado no aparelho e conferir por trás. É a direção que o
+  dono quer.
+- **Prazo sem perguntar** (por exemplo, alguns minutos no Ranking, Recordes e Histórico): em aberto. Não dispara pedido
+  periódico, só evita o pedido ao reabrir a tela dentro do prazo; o dono não gostou muito e decide depois.
+- Jogo, presença e votação continuam sempre atualizados; o que o próprio usuário faz descarta na hora as cópias afetadas.
+- Sem Redis e sem aviso novo do servidor por enquanto.
+- **A fazer:** uma equipe investiga a fundo e mapeia, tela por tela, o que entra em cada grupo, antes de implementar.
+
 **`limpeza-do-repo` (33), fatia separada, em sessão dedicada:** evitar Git LFS; não reescrever o histórico sem perguntar; o
 que for harness (`.claude/`, `.codex/`, `.harness/`, `.agents/`) sai pela branch `feature/plugin-harness`. O Codex deixou de
 ser usado, e o harness dele entra na limpeza.
