@@ -5,7 +5,7 @@
 | **Fatia** | `melhores-do-ano` (#26 da Trilha), em duas: **26a `premios-votacao`** (Par, este PR) e **26b `premios-revelacao`** (Front, PR seguinte) |
 | **Modo** | 26a Par · 26b Front |
 | **Parte de** | — |
-| **Status** | 26a aprovado em 19 dez 2026 (Portão 1) · 26b aprovado em 19 dez 2026 (Portão 1b, opção A); rodada de design da 26b (`portao-1c.png`) esperando o dono (22 dez 2026) |
+| **Status** | 26a aprovado em 19 dez 2026 (Portão 1) · 26b aprovado em 19 dez 2026 (Portão 1b, opção A); rodada de design da 26b (`portao-1c.png`) aprovada em 22 dez 2026, sem ajustes; 26b em modo Front |
 | **Base** | develop @762026e (26a) · develop @6fd69e3 (26b) |
 | **Depende de** | `recordistas`, `tipos-de-jogador`, `convidados`, `pacote-do-craque`, `pwa-e-push` |
 | **Toca em** | 26a: `schema.prisma` (models novos `SeasonAwards`, `SeasonAwardsCategory`, `SeasonAwardsBallot`, `SeasonAwardsPick`, `SeasonAwardWinner`; enum `SeasonAwardCategory`; relações de volta em `Group` e `Membership`), `packages/domain/src/season/`, `packages/domain/src/season-awards/`, `packages/domain/src/notifications/`, `packages/shared/src/season-awards.ts`, `packages/shared/src/push.ts`, `apps/api/src/season-awards/`, `apps/api/src/internal/`, `apps/api/src/push/`, `apps/web/src/features/season-awards/`, `apps/web/src/features/feed/` (card do Início), rotas do web. 26b: `apps/web/src/features/season-awards/reveal/`, reuso de `apps/web/src/features/pack/` |
@@ -310,6 +310,61 @@ Empate: os rostos lado a lado na carta ("2 EMPATADOS"); nas vagas de 2 do time, 
 premiado ganha o selo **VOCÊ!**. Sem vencedor: carta "sem votos" (votação) ou "ninguém" (números), sem compartilhar.
 Reduzir movimento: sem tremer nem entrada; a carta aparece direto. Telas de 320 a 430 px e desktop em coluna; toque ≥ 44 px.
 
+### Movimento (Impeccable animate + polish, 22 dez 2026, antes do código)
+Pedido do dono no Portão 1 da rodada de design. Segue a linguagem que o app já tem (`docs/design/DESIGN.md` › Movimento:
+grandes momentos até 2 s, sempre com "Pular"; pixel art em degraus `steps()`, sem suavizar; reduzir movimento vai direto
+ao quadro final com fade). Só `transform` e `opacity`; nada de `top/left/width/height` animado nem blur.
+
+**Tese:** o momento autoral é **abrir um pacotinho**: a entrada própria do prêmio diz *qual* prêmio é antes de dizer
+*quem*, e a carta **fica**. Todo o resto (hub, destrancar, admin) é retorno de estado, curto e discreto.
+
+**Reuso (`apps/web/src/index.css`):** `pack-shake` (700 ms), `pack-flap` + `pack-light` (rasgo), `pack-flash` (280 ms),
+`pack-wobble` (laço de 2400 ms), `final-in`, `vs-fade`, `digit-bump` (220 ms), `row-in`, `Sheet` (180/100 ms). Keyframes
+novos só para as entradas, com prefixo `award-` e em degraus.
+
+| Momento | Movimento | Tempo |
+|---|---|---|
+| Pacote principal (1ª vez no aparelho) | toque → `pack-shake` → rasgo (`pack-flap` + `pack-light`) → os 14 pacotinhos saem do centro do pacote para a sua célula (transform do centro até a célula, `steps(4)`, 30 ms entre um e outro) | ≤ 1,9 s; "Pular" vai ao hub |
+| Pacote principal parado | `pack-wobble` (o que o Início já usa), parado com reduzir movimento | laço |
+| Pacotinho liberado e não aberto | `pack-wobble`, **só nesses**; o laço para com a aba escondida (`visibilitychange`) | laço |
+| Abrir um pacotinho | 3 tempos: **adereço** da identidade (≈ 600 ms) → **impacto** (`pack-flash`, 280 ms) → **carta** (`final-in`, 320 ms) | ≈ 1,2 s + carta, ≤ 2 s |
+| Toque para pular | qualquer toque/Enter/Espaço no palco, ou a tecla "Pular" (≥ 44 px, no canto como no pacote do Craque), vai direto à carta; timers limpos ao sair da tela | imediato |
+| Carta que fica | sem avançar sozinha; o foco vai ao título da carta e o leitor de tela anuncia "Artilheiro: Leleco, 14 gols" (ou "sem votos"/"ninguém") | — |
+| Voltar ao hub | a célula aberta aparece já aberta, com um carimbo (`digit-bump`) uma vez; os outros não reanimam | 220 ms |
+| Destrancar ao vivo (refetch) | o cadeado cai e some (`translateY` + `opacity`, `steps(3)`), a cor do pacotinho entra por cima (`opacity`, `steps(3)`) e ele começa a balançar; o "N de 14" bate (`digit-bump`); `role="status"` educado: "Mais Craques liberado" | 240 ms + 200 ms |
+| Liberar todos | o mesmo destrancar, 60 ms entre células, no máximo 600 ms de atraso somado | ≤ 1,1 s |
+| Admin: LIBERAR PRÓXIMO | pessimista: a tecla fica "LIBERANDO…" e desabilitada até o 200; depois a célula destranca como acima e o bloco "PRÓXIMO PRÊMIO" troca com `row-in`; erro em texto (`SEASON_AWARDS_ERROR_LABELS`) sem mexer na grade | 200 ms |
+| Toque num trancado | o cadeado da célula treme curto (240 ms, `steps(2)`) e abre a gaveta "Esse ainda está trancado…" | 240 ms + gaveta |
+
+**As entradas (o adereço de cada identidade, ≈ 600 ms, depois flash e carta):**
+
+| Prêmio | Adereço |
+|---|---|
+| Artilheiro | a bola de fogo cruza na diagonal (`translate`, `steps(6)`) e acerta o centro |
+| Garçom | a cartola gira um quarto de volta (`steps(3)`) e o prêmio sobe de dentro dela |
+| Paredão | três fileiras de tijolos sobem uma por vez (`scaleY` com origem embaixo, `steps(3)` cada) e o muro cai |
+| Mais vitórias | a taça sobe do pé da carta (`translateY`, `steps(5)`) e dá o brilho no alto |
+| Mais Craques | chuva de no máximo 16 estrelinhas (`translateY`, `steps(6)`, atrasos fixos, sem aleatório) |
+| Melhor nota | o pódio sobe na ordem 3º, 2º, 1º (`scaleY`, 150 ms cada); o rosto do 1º chega por último |
+| Time (5 vagas) | a camisa desce no gramado (`translateY`, `steps(5)`) e pousa na vaga, que acende |
+| Avulso do Ano | a bola quica três vezes, cada quique menor (`translate`, `steps(4)`) |
+| Revelação do Ano | o foguete acende, treme e sobe com rastro (`translateY`, `steps(6)`) e estoura em luz (flash ciano) |
+| Craque do Ano | a coroa cai (`translateY`, `steps(5)`), a tela escurece, holofote (`opacity`) e o walkout do boneco; o único que passa de 1,2 s (≤ 2 s, como o Craque do pacote da rodada) |
+
+**Reduzir movimento (`prefers-reduced-motion: reduce`):** sem tremer, sem balançar, sem entrada nem saída dos 14; o pacote
+principal vai ao hub com `vs-fade`; o pacotinho vai direto à carta com `vs-fade`; destrancar troca cadeado por cor com
+fade de 150 ms, sem queda; o "N de 14" troca sem bater. O que confirma uma ação continua visível (cor, contagem, aviso).
+
+**Desempenho:** nada de loop em célula trancada ou aberta; partículas com teto fixo; `will-change` só durante a entrada;
+fundos dos pacotinhos são CSS estático. O palco da entrada é isolado (`contain: paint`). Conferir no Playwright em 320 px
+com a CPU 4× mais lenta: a entrada não trava e o "Pular" responde.
+
+**Polish (vale para o QA):** cada célula é um botão com nome ("Artilheiro, aberto: Leleco" / "Mais vitórias, liberado,
+abrir" / "Craque do Ano, trancado"), foco visível, ≥ 44 px (em 320 px a célula tem ~89 px); a carta e a gaveta com borda
+grossa, sombra dura e entrada curta; "Craque do Ano" com A maiúsculo em todo lugar; apelido numa linha só (encolhe a
+fonte a partir de 9 letras largas, nunca quebra 9+1) na carta, no hub, na cédula, no resumo, em "Faltam votar" e no
+Início; COMPARTILHAR com estado de carregando, como o compartilhar do resultado; console sem erros.
+
 ### Decisões do dono desde a 26a (kickoff da 26b, 22 dez 2026)
 - Confraternização em **17/01/2027** (D). Prazos da votação e da revelação relativos a ela.
 - Nome confirmado: **Revelação do Ano** (título) e **Revelação** (rótulo curto).
@@ -333,6 +388,8 @@ Reduzir movimento: sem tremer nem entrada; a carta aparece direto. Telas de 320 
 | R11 | já vi o pacote principal | volto à tela | abre direto no hub, com os abertos guardados | Playwright |
 | R12 | votação fechada, nada liberado | jogador entra na tela | pacote principal trancado: "A premiação sai na confraternização" | Playwright |
 | R13 | 14 pacotinhos | 320, 375, 390, 430 px e desktop | grade sem sobreposição nem texto cortado | Playwright |
+| R14 | entrada rodando | toque, Enter ou "Pular" | vai direto à carta; a carta não avança sozinha; o foco vai ao título | componente + Playwright |
+| R15 | apelido de 10 letras largas / qualquer tela | carta, hub, cédula, resumo, "Faltam votar", Início | numa linha só, sem quebra 9+1; "Craque do Ano" com A maiúsculo | componente + Playwright |
 
 ### Tamanho e cortes da 26b
 4 dias de equipe com QA, mais a volta de design (a categoria a mais só soma uma identidade). A ordem dos cortes não mudou:
