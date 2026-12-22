@@ -236,13 +236,16 @@ function hostMatches(value, host) {
   }
 }
 
+/** O fallback da SPA: tudo cai no `index.html`, menos os caminhos com hash no nome (arquivo que sumiu responde 404). */
+export const SPA_FALLBACK = '/((?!assets/|workbox-[0-9a-f]{8}\\.js$).*)';
+
 /**
  * Para onde vai `GET /api/x` num host, seguindo as regras do `vercel.json` como a Vercel faz (a primeira que casa vale):
  * o destino de uma regra de `/api/:path*`, `'index.html'` se a regra do app vem antes, ou `null` se nada casa.
  */
 export function routeApiHost(json, host) {
   for (const rule of Array.isArray(json.rewrites) ? json.rewrites : []) {
-    if (rule.source === '/(.*)') return 'index.html';
+    if (rule.source === SPA_FALLBACK) return 'index.html';
     if (rule.source !== '/api/:path*') continue;
     const conditions = rule.has ?? [];
     const ok = conditions.every(
@@ -298,8 +301,61 @@ export function checkVercel(json, primaryHost) {
     }
   }
   const last = rewrites.at(-1);
-  if (last?.source !== '/(.*)' || last?.destination !== '/index.html') {
+  if (last?.source !== SPA_FALLBACK || last?.destination !== '/index.html') {
     problems.push('vercel.json: a regra do index.html deve ser a última');
+  }
+  return problems;
+}
+
+const IMMUTABLE = 'public, max-age=31536000, immutable';
+/** Têm hash do conteúdo no nome: o endereço nunca muda de conteúdo. */
+const HASHED_PATHS = [
+  '/assets/index-ClbrcPKA.js',
+  '/assets/index-CtxL6zMR.css',
+  '/assets/silkscreen-latin-400-normal-CtPo2yA5.woff2',
+  '/workbox-9c191d2f.js',
+];
+/** Mesmo endereço, conteúdo que muda a cada deploy (é por eles que o PWA se atualiza), e a API. */
+const REVALIDATED_PATHS = [
+  '/',
+  '/index.html',
+  '/ranking',
+  '/sw.js',
+  '/registerSW.js',
+  '/push-sw.js',
+  '/manifest.webmanifest',
+  '/favicon.svg',
+  '/pwa-192x192.png',
+  '/api/health',
+];
+
+/** O `source` é uma expressão que casa o caminho inteiro (só vale para as formas usadas aqui, sem `:parametro`). */
+const pathMatches = (source, path) => new RegExp(`^(?:${source})`.concat('$')).test(path);
+
+/** vercel.json: cache longo só no que tem hash no nome, e nenhum desses caminhos cai no `index.html`. */
+export function checkVercelCache(json) {
+  const problems = [];
+  const cacheOf = (path) =>
+    (json.headers ?? [])
+      .filter((rule) => pathMatches(rule.source, path))
+      .flatMap((rule) => rule.headers)
+      .filter((header) => header.key.toLowerCase() === 'cache-control')
+      .at(-1)?.value;
+  const fallback = (json.rewrites ?? []).at(-1)?.source;
+  for (const path of HASHED_PATHS) {
+    if (cacheOf(path) !== IMMUTABLE) {
+      problems.push(`vercel.json: ${path} deve sair com Cache-Control "${IMMUTABLE}"`);
+    }
+    if (fallback && pathMatches(fallback, path)) {
+      problems.push(
+        `vercel.json: ${path} não pode cair no index.html (o HTML ficaria guardado por um ano)`,
+      );
+    }
+  }
+  for (const path of REVALIDATED_PATHS) {
+    if (cacheOf(path) !== undefined) {
+      problems.push(`vercel.json: ${path} não pode ter Cache-Control próprio (tem que revalidar)`);
+    }
   }
   return problems;
 }
@@ -468,6 +524,7 @@ export function checkAll(root = ROOT, env = process.env) {
       ...checkRender(render),
       ...domain.problems,
       ...checkVercel(JSON.parse(read('apps/web/vercel.json')), productionHostOf(render)),
+      ...checkVercelCache(JSON.parse(read('apps/web/vercel.json'))),
       ...checkBackupWorkflow(read('.github/workflows/backup.yml')),
       ...checkDespertadorWorkflow(read('.github/workflows/despertador.yml')),
       ...contact.problems,

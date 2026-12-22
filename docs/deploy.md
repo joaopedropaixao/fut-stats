@@ -415,6 +415,12 @@ se a Vercel tratar a expressão de outro jeito, eles continuam certos e só as U
 `/api/health` da URL do último deploy do staging (Vercel → Deployments → o deploy → o endereço `fut-stats-…`) também. O `www.futstats-app.com.br` só redireciona para o principal na Vercel
 (não precisa de regra).
 
+**Cache.** Só o que tem hash no nome (`/assets/*` e `/workbox-<hash>.js`) sai com
+`Cache-Control: public, max-age=31536000, immutable`. O resto (`index.html`, `sw.js`, `registerSW.js`, `push-sw.js`,
+manifesto e ícones) fica no padrão da Vercel, que revalida a cada pedido: é assim que o PWA se atualiza. Os caminhos com
+hash também ficam **fora** do fallback para o `index.html`: um arquivo de um deploy antigo responde 404, em vez de HTML
+guardado por um ano. O `check-deploy-config.mjs` confere as duas coisas.
+
 > O projeto `fut-stats-app` também gera **previews** de outras branches, e eles iriam para a API de produção. Para
 > evitar, em **Settings → Git → Ignored Build Step** do projeto `fut-stats-app`, escolha **Only build production**
 > (ou o comando `[ "$VERCEL_ENV" != "production" ]`, que pula o que não é produção).

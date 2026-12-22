@@ -17,6 +17,8 @@ import {
   checkDespertadorWorkflow,
   checkRender,
   checkVercel,
+  checkVercelCache,
+  SPA_FALLBACK,
   parseRenderYaml,
   PROD_VERCEL_SAMPLE_HOSTS,
   routeApiHost,
@@ -207,7 +209,7 @@ describe('C10: vercel.json', () => {
           destination: PROD,
         },
         { source: '/api/:path*', destination: STAGING },
-        { source: '/(.*)', destination: '/index.html' },
+        { source: SPA_FALLBACK, destination: '/index.html' },
       ],
     };
     const problems = checkVercel(antiga, realHost);
@@ -377,5 +379,38 @@ describe('C26: despertador.yml', () => {
     assert.ok(
       has(checkDespertadorWorkflow(mutate(despertador, '--silent', '--verbose')), /verbose/),
     );
+  });
+});
+
+describe('cache do vercel.json', () => {
+  const IMMUTABLE = 'public, max-age=31536000, immutable';
+
+  it('a configuração do repositório passa', () => {
+    assert.deepEqual(checkVercelCache(vercel()), []);
+  });
+
+  it('recusa sem os cabeçalhos: arquivo com hash fica sem immutable', () => {
+    const json = vercel();
+    delete json.headers;
+    assert.ok(has(checkVercelCache(json), /assets\/index-.*immutable/));
+    assert.ok(has(checkVercelCache(json), /workbox-.*immutable/));
+  });
+
+  it('recusa immutable no que não tem hash no nome', () => {
+    const json = vercel();
+    json.headers = [{ source: '/(.*)', headers: [{ key: 'Cache-Control', value: IMMUTABLE }] }];
+    for (const path of ['/index.html', '/sw.js', '/manifest.webmanifest', '/api/health']) {
+      assert.ok(
+        checkVercelCache(json).some((p) => p.includes(`${path} não pode`)),
+        path,
+      );
+    }
+  });
+
+  // Sem isto o arquivo com hash antigo devolve o index.html (200) com o cabeçalho de um ano
+  it('recusa o fallback da SPA pegando caminho com cache longo', () => {
+    const json = vercel();
+    json.rewrites.at(-1).source = '/(.*)';
+    assert.ok(has(checkVercelCache(json), /assets\/index-.*index\.html/));
   });
 });
