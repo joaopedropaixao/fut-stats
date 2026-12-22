@@ -15,6 +15,15 @@ export function cellState(award: SeasonAwardResult, opened: ReadonlySet<string>)
   return opened.has(award.category) ? 'open' : 'ready';
 }
 
+/** Empate é sair mais gente que as vagas do prêmio; a vaga de 2 com 2 vencedores não é. */
+export const isTie = (award: SeasonAwardResult) => (award.winners?.length ?? 0) > award.picks;
+
+/** O anúncio do que destrancou, concordando com a quantidade. */
+export function unlockedText(labels: readonly string[]): string {
+  if (labels.length === 0) return '';
+  return `${labels.join(', ')} ${labels.length === 1 ? 'liberado' : 'liberados'}`;
+}
+
 /** "Nico", "Nico e Rafa", "Nico, Rafa e Vini". */
 export function joinNames(names: readonly string[]): string {
   if (names.length < 2) return names[0] ?? '';
@@ -113,8 +122,12 @@ export function announcement(award: SeasonAwardResult): string {
   const name = SEASON_AWARD_LABELS[award.category];
   const first = award.winners?.[0];
   if (!first) return `${name}: ${emptyWord(award)}`;
-  const amount = winnerNumber(award.category, first);
-  return `${name}: ${winnerNames(award)}, ${awardNumber(award)} ${unitOf(award.category, amount)}`;
+  const amounts = (award.winners ?? []).map((w) => winnerNumber(award.category, w));
+  const same = amounts.every((a) => a === amounts[0]);
+  const value = same
+    ? `${awardNumber(award)} ${unitOf(award.category, amounts[0]!)}`
+    : `${joinNames(amounts.map((a) => formatAwardValue(award.category, a)))} ${unitOf(award.category, 2)}`;
+  return `${name}: ${winnerNames(award)}, ${value}`;
 }
 
 export function noneText(award: SeasonAwardResult): { title: string; why: string } {

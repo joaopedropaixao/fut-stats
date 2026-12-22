@@ -8,6 +8,7 @@ import {
   cardTitle,
   formatAwardValue,
   isTeamCategory,
+  isTie,
   teamSlots,
   unitOf,
   votesLine,
@@ -289,7 +290,9 @@ function drawCard(ctx: Context, award: SeasonAwardResult, meta: Meta, h: number)
     body(ctx, winner, cx, top + 78, scale);
     name(ctx, winner.nickname, cx, top + 86 + 24 * scale, 16, column - 6, 'center');
   });
-  name(ctx, `${winners.length} empatados`, w / 2, bottom - 24, 14, w - 52, 'center', '#facc15');
+  if (isTie(award)) {
+    name(ctx, `${winners.length} empatados`, w / 2, bottom - 24, 14, w - 52, 'center', '#facc15');
+  }
 }
 
 function drawPodium(ctx: Context, award: SeasonAwardResult, top: number) {

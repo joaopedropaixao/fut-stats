@@ -20,7 +20,14 @@ import { cn } from '../../../lib/cn';
 import { Emblem, Lock } from './emblem';
 import { MiniPack } from './mini-pack';
 import { prefersReducedMotion } from './reduced-motion';
-import { cellState, newlyRevealed, nextToReveal, revealedCount, unlockDelay } from './reveal-logic';
+import {
+  cellState,
+  newlyRevealed,
+  nextToReveal,
+  revealedCount,
+  unlockDelay,
+  unlockedText,
+} from './reveal-logic';
 import { THEMES } from './theme';
 import './reveal.css';
 
@@ -131,7 +138,7 @@ export function Hub({
         <PixelText wrap className="text-gold">{`${count} de ${awards.length} liberados`}</PixelText>
       </span>
       <p role="status" className="sr-only">
-        {announcement.length ? `${announcement.join(', ')} liberado` : ''}
+        {unlockedText(announcement)}
       </p>
       {!me.isAdmin && next && (
         <p className="text-sm text-text-muted">O próximo sai quando o admin liberar.</p>
@@ -139,7 +146,7 @@ export function Hub({
       {me.isAdmin && next && (
         <section
           aria-label="Para o admin"
-          className="moment-frame animate-moment-in flex flex-col gap-3 bg-[#2a2410] p-3"
+          className="moment-frame animate-moment-in mx-auto flex w-full max-w-[430px] flex-col gap-3 bg-[#2a2410] p-3"
           style={{ borderColor: 'var(--color-gold)', boxShadow: '5px 5px 0 var(--color-shadow)' }}
         >
           <div key={next.category} className="animate-row-in flex flex-col gap-2">
@@ -175,7 +182,7 @@ export function Hub({
           )}
         </section>
       )}
-      <ul ref={grid} className="grid grid-cols-3 gap-2.5">
+      <ul ref={grid} className="mx-auto grid w-full max-w-[430px] grid-cols-3 gap-2.5">
         {awards.map((award, i) => {
           const state = cellState(award, opened);
           return (

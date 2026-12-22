@@ -1,4 +1,8 @@
-import type { SeasonAwardCategory, SeasonAwardsResult } from '@fut-stats/shared';
+import type {
+  RevealSeasonAwardsInput,
+  SeasonAwardCategory,
+  SeasonAwardsResult,
+} from '@fut-stats/shared';
 import { useCallback, useState } from 'react';
 import { PixelText } from '../../../components/ui/pixel-text';
 import { cn } from '../../../lib/cn';
@@ -10,6 +14,7 @@ import { MainPack } from './main-pack';
 import { useRevealAwards } from './queries';
 import { initialScreen, screenAfter, type Screen } from './reveal-logic';
 import { hasSeenMainPack, markMainPackSeen, markOpened, openedCategories } from './reveal-storage';
+import { singleFlight } from './single-flight';
 
 type RevealFlowProps = {
   groupId: string;
@@ -21,6 +26,11 @@ type RevealFlowProps = {
 /** Pacote principal → hub → um pacotinho aberto. */
 export function RevealFlow({ groupId, groupName, season, result }: RevealFlowProps) {
   const reveal = useRevealAwards(groupId, season);
+  // Um POST por vez: o segundo toque não passa nem antes de a tecla virar "LIBERANDO…" (`mutate` é estável)
+  const { mutate } = reveal;
+  const [release] = useState(() =>
+    singleFlight<RevealSeasonAwardsInput>((input, done) => mutate(input, { onSettled: done })),
+  );
   const [screen, setScreen] = useState<Screen>(() =>
     initialScreen(result.awards, result.me.isAdmin, hasSeenMainPack(groupId, season)),
   );
@@ -96,7 +106,7 @@ export function RevealFlow({ groupId, groupName, season, result }: RevealFlowPro
               setJustOpened(null);
               setOpen(category);
             }}
-            onReveal={(input) => reveal.mutate(input)}
+            onReveal={release}
             revealing={reveal.isPending}
             revealError={
               reveal.isError

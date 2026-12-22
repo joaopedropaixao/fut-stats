@@ -16,6 +16,7 @@ import {
   cardTitle,
   formatAwardValue,
   isTeamCategory,
+  isTie,
   noneText,
   teamSlots,
   unitOf,
@@ -128,7 +129,7 @@ function Single({
 }) {
   const winners = award.winners ?? [];
   const first = winners[0]!;
-  const tied = winners.length > 1;
+  const several = winners.length > 1;
   const sub = `Temporada ${seasonNumber} · ${season}`;
   return (
     <>
@@ -136,7 +137,7 @@ function Single({
         value={awardNumber(award)}
         unit={unitOf(award.category, winnerNumber(award.category, first))}
       />
-      {tied ? (
+      {several ? (
         <>
           <ul className="flex flex-wrap justify-center gap-x-3 gap-y-2 py-2">
             {winners.map((w) => (
@@ -146,9 +147,11 @@ function Single({
               </li>
             ))}
           </ul>
-          <span className="self-start border-2 border-team-black bg-accent px-1.5 py-0.5 text-on-accent">
-            <PixelText>{`${winners.length} empatados`}</PixelText>
-          </span>
+          {isTie(award) && (
+            <span className="self-start border-2 border-team-black bg-accent px-1.5 py-0.5 text-on-accent">
+              <PixelText>{`${winners.length} empatados`}</PixelText>
+            </span>
+          )}
         </>
       ) : (
         <>

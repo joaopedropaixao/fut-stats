@@ -12,6 +12,7 @@ import {
   revealedCount,
   screenAfter,
   teamSlots,
+  unlockedText,
   unitOf,
   unlockDelay,
   votesLine,
@@ -52,6 +53,14 @@ describe('próximo a liberar e contagem', () => {
     expect(newlyRevealed(before, after)).toEqual(['MOST_MVPS']);
     expect(newlyRevealed(after, after)).toEqual([]);
     expect([0, 1, 10, 13].map(unlockDelay)).toEqual([0, 60, 600, 600]);
+  });
+});
+
+describe('anúncio do que destrancou', () => {
+  it('concorda com quantos saíram', () => {
+    expect(unlockedText(['Mais Craques'])).toBe('Mais Craques liberado');
+    expect(unlockedText(['Garçom', 'Paredão'])).toBe('Garçom, Paredão liberados');
+    expect(unlockedText([])).toBe('');
   });
 });
 
@@ -114,6 +123,14 @@ describe('carta', () => {
       title: 'Ninguém',
       why: 'Ninguém jogou o mínimo de rodadas no gol.',
     });
+  });
+
+  it('anúncio com números diferentes diz o de cada um', () => {
+    const two = award('DEFENDERS', {
+      picks: 2,
+      winners: [winner('Nico', { votes: 8 }), winner('Rafa', { votes: 6 })],
+    });
+    expect(announcement(two)).toBe('Melhores zagueiros: Nico e Rafa, 8 e 6 votos');
   });
 
   it('vaga de 2 no minicampo e votos de cada um', () => {

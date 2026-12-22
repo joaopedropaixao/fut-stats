@@ -1,7 +1,7 @@
 import type { SeasonAwardResult } from '@fut-stats/shared';
 import { renderToString } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { summary } from '../fixtures';
 import { SummaryCard } from '../summary-card';
 import { AwardCard } from './award-card';
@@ -46,9 +46,17 @@ describe('carta do prêmio', () => {
     expect(out).toContain('Melhores zagueiros · 8 e 6 votos');
   });
 
-  it('R7: sem vencedor diz "sem votos" ou "ninguém", sem compartilhar', () => {
+  it('R7: sem vencedor diz "sem votos" ou "ninguém"', () => {
     expect(text(card(award('FORWARD', { winners: [] })))).toContain('Sem votos');
     expect(text(card(award('TOP_GOALKEEPER', { winners: [] })))).toContain('Ninguém');
+  });
+
+  it('duas vagas na categoria sem posição também não são empate', () => {
+    const two = award('CASUAL_OF_THE_YEAR', {
+      picks: 2,
+      winners: [winner('Nico', { votes: 5 }), winner('Rafa', { votes: 4 })],
+    });
+    expect(text(card(two))).not.toContain('empatados');
   });
 
   it('R8: quem ganhou vê o selo VOCÊ!; os outros, não', () => {
@@ -93,6 +101,26 @@ describe('abrir um pacotinho', () => {
   });
 });
 
+describe('carta final do palco', () => {
+  // "reduzir movimento": o palco já nasce na carta
+  const finalStage = (a: SeasonAwardResult) => {
+    vi.stubGlobal('window', { matchMedia: () => ({ matches: true }) });
+    return text(stage(a));
+  };
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('R7: sem votos e ninguém não têm Compartilhar; com vencedor, têm', () => {
+    for (const a of [award('FORWARD', { winners: [] }), award('TOP_GOALKEEPER', { winners: [] })]) {
+      const out = finalStage(a);
+      expect(out).toMatch(/Sem votos|Ninguém/);
+      expect(out).not.toContain('Compartilhar');
+    }
+    expect(finalStage(award('FORWARD', { winners: [winner('Nico', { votes: 2 })] }))).toContain(
+      'Compartilhar',
+    );
+  });
+});
+
 describe('pacotinho no hub', () => {
   const press = () => {};
   const mini = (a: SeasonAwardResult, state: 'locked' | 'ready' | 'open') =>
@@ -107,6 +135,27 @@ describe('pacotinho no hub', () => {
         shaking={false}
       />,
     );
+
+  it('vaga de 2 não é empate: mostra os dois apelidos', () => {
+    const two = award('DEFENDERS', {
+      picks: 2,
+      winners: [winner('Dedé', { votes: 8 }), winner('Rafa', { votes: 6 })],
+    });
+    const out = text(mini(two, 'open'));
+    expect(out).toContain('Dedé');
+    expect(out).toContain('Rafa');
+    expect(out).not.toContain('empatados');
+  });
+
+  it('empate é quando há mais vencedores que vagas', () => {
+    const tie = award('WINGERS', {
+      picks: 2,
+      winners: [winner('A'), winner('B'), winner('C')],
+    });
+    expect(text(mini(tie, 'open'))).toContain('3 empatados');
+    const data = award('MOST_WINS', { winners: [winner('A'), winner('B')] });
+    expect(text(mini(data, 'open'))).toContain('2 empatados');
+  });
 
   it('só o liberado e não aberto balança; cada célula é um botão com nome', () => {
     const open = award('TOP_SCORER', { winners: [winner('Leleco')] });

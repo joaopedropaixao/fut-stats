@@ -1,5 +1,5 @@
 import type { SeasonAwardResult } from '@fut-stats/shared';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useReducer, useRef, useState } from 'react';
 import { PixelText } from '../../../components/ui/pixel-text';
 import { Button } from '../../../components/ui/button';
 import { cn } from '../../../lib/cn';
@@ -8,6 +8,7 @@ import { AwardProp } from './award-props';
 import { announcement, propDuration } from './reveal-logic';
 import { prefersReducedMotion } from './reduced-motion';
 import { ShareAwardButton } from './share-award-button';
+import { skipsByKey, stageNext } from './stage-machine';
 import { background, THEMES } from './theme';
 import './reveal.css';
 
@@ -25,7 +26,8 @@ type AwardStageProps = {
  */
 export function AwardStage({ award, season, seasonNumber, groupName, onBack }: AwardStageProps) {
   const [reduced] = useState(prefersReducedMotion);
-  const [done, setDone] = useState(reduced);
+  const [phase, send] = useReducer(stageNext, reduced ? 'card' : 'prop');
+  const done = phase === 'card';
   const theme = THEMES[award.category];
   const title = useRef<HTMLHeadingElement>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -39,12 +41,11 @@ export function AwardStage({ award, season, seasonNumber, groupName, onBack }: A
       title.current?.focus({ preventScroll: true });
       return;
     }
-    const timer = setTimeout(() => setDone(true), propDuration(award.category));
+    const timer = setTimeout(() => send('timeout'), propDuration(award.category));
     const onKey = (e: KeyboardEvent) => {
-      // Nas teclas (Pular, Prêmios) o Enter é o clique delas
-      if ((e.key === 'Enter' || e.key === ' ') && !(e.target instanceof HTMLButtonElement)) {
+      if (skipsByKey(e.key, e.target instanceof HTMLButtonElement)) {
         e.preventDefault();
-        setDone(true);
+        send('key');
       }
     };
     document.addEventListener('keydown', onKey);
@@ -100,7 +101,7 @@ export function AwardStage({ award, season, seasonNumber, groupName, onBack }: A
           data-award-stage
           className="moment-frame relative flex min-h-[440px] cursor-pointer items-center justify-center overflow-hidden [contain:paint]"
           style={background(theme)}
-          onClick={() => setDone(true)}
+          onClick={() => send('tap')}
         >
           <div aria-hidden className="absolute inset-0 flex items-center justify-center">
             <AwardProp award={award} />
@@ -110,7 +111,7 @@ export function AwardStage({ award, season, seasonNumber, groupName, onBack }: A
             autoFocus
             onClick={(e) => {
               e.stopPropagation();
-              setDone(true);
+              send('skip');
             }}
             className="absolute top-3 left-3 z-20 inline-flex min-h-11 min-w-11 items-center bg-team-black px-4 text-team-white shadow-[inset_0_0_0_2px_rgb(255_255_255/35%)]"
           >

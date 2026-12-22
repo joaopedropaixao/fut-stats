@@ -4,7 +4,7 @@ import { FitName } from '../../../components/ui/fit-name';
 import { PixelFace } from '../../../components/ui/pixel-face';
 import { cn } from '../../../lib/cn';
 import { Emblem, Lock } from './emblem';
-import { cellLabel, isTeamCategory, TEAM_TAGS, type CellState } from './reveal-logic';
+import { cellLabel, isTeamCategory, isTie, TEAM_TAGS, type CellState } from './reveal-logic';
 import { background, frameColor, THEMES } from './theme';
 
 type MiniPackProps = {
@@ -37,6 +37,12 @@ export function MiniPack({
   const winners = award.winners ?? [];
   const first = winners[0];
   const unlocking = unlockDelay !== null && state === 'ready';
+  // Um apelido por linha; só o empate (mais gente que vagas) vira contagem
+  const names = isTie(award)
+    ? [`${winners.length} empatados`]
+    : first
+      ? winners.map((w) => w.nickname)
+      : [award.source === 'VOTE' ? 'Sem votos' : 'Ninguém'];
   const outline = { outline: `3px solid ${frameColor(theme)}`, outlineOffset: -6 };
   return (
     <button
@@ -87,10 +93,10 @@ export function MiniPack({
             >
               {name}
             </span>
-            <span className="flex w-full flex-1 flex-col items-center justify-center gap-1 px-2">
+            <span className="flex w-full flex-1 flex-col items-center justify-center gap-1 px-1">
               {first ? (
                 <span className="flex -space-x-2">
-                  {winners.slice(0, 2).map((w) => (
+                  {winners.slice(0, Math.max(2, award.picks)).map((w) => (
                     <PixelFace
                       key={w.membershipId}
                       avatar={w.avatar}
@@ -101,11 +107,11 @@ export function MiniPack({
               ) : (
                 <span className={cn(label, 'text-text-muted')}>—</span>
               )}
-              <FitName size="text-[9px]" className="text-center">
-                {winners.length > 1
-                  ? `${winners.length} empatados`
-                  : (first?.nickname ?? (award.source === 'VOTE' ? 'Sem votos' : 'Ninguém'))}
-              </FitName>
+              {names.map((text, i) => (
+                <FitName key={i} size="text-[9px] leading-[11px]" className="text-center">
+                  {text}
+                </FitName>
+              ))}
             </span>
           </>
         ) : (
