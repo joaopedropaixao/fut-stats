@@ -5,7 +5,7 @@ import { BallotSent } from './ballot-sent';
 import { ballot, candidate } from './fixtures';
 
 describe('"Voto enviado!" com apelido comprido', () => {
-  it('o apelido de 10 letras quebra dentro da linha, inteiro, sem empurrar nada', () => {
+  it('o apelido de 10 letras fica numa linha só, inteiro (R15)', () => {
     const long = { ...candidate('mmmmmmmmmm') };
     long.nickname = 'MMMMMMMMMM';
     const view = {
@@ -15,7 +15,7 @@ describe('"Voto enviado!" com apelido comprido', () => {
     } as unknown as SeasonAwardsView;
     const html = renderToString(<BallotSent view={view} onChange={() => {}} />);
     expect(html).toContain('MMMMMMMMMM');
-    expect(html).toContain('break-words');
+    expect(html).toContain('whitespace-nowrap">MMMMMMMMMM');
     expect(html).toContain('min-w-0');
     expect(html).not.toContain('truncate');
   });
