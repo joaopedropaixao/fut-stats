@@ -99,6 +99,7 @@ export function AwardStage({ award, season, seasonNumber, groupName, onBack }: A
       ) : (
         <div
           data-award-stage
+          data-award-scene
           className="moment-frame relative flex min-h-[440px] cursor-pointer items-center justify-center overflow-hidden [contain:paint]"
           style={background(theme)}
           onClick={() => send('tap')}

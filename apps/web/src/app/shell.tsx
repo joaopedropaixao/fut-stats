@@ -36,6 +36,8 @@ export function AppShell() {
   const isMatchRoute = /^\/rodadas\/[^/]+\/jogo$/.test(pathname);
   // A tela do resultado pode abrir o pacote/presente: a janela de novidades espera a próxima tela livre
   const isResultRoute = /^\/rodadas\/[^/]+\/resultado$/.test(pathname);
+  // Idem para os pacotinhos dos Melhores do ano: um grande momento por vez
+  const isRevealRoute = /^\/premiacao\/[^/]+\/abrir$/.test(pathname);
   const firstRender = useRef(true);
   // Trocou de tela e o pedaço dela ainda está vindo: a tela anterior fica; passou de 300 ms, entra o esqueleto
   const loadingScreen = useDelayedFlag(useNavigation().state === 'loading', SLOW_NAVIGATION_MS);
@@ -121,7 +123,7 @@ export function AppShell() {
       {loadingScreen || groupParam !== null ? <SkeletonList rows={3} /> : <Outlet />}
       <LiveRoundsMount />
       {/* Janela de novidades: uma vez por aparelho, na primeira tela livre (não abre no jogo nem por cima de outra janela) */}
-      <NewsHost onBusyRoute={isMatchRoute || isResultRoute} />
+      <NewsHost onBusyRoute={isMatchRoute || isResultRoute || isRevealRoute} />
     </ShellFrame>
   );
 }

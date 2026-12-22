@@ -97,7 +97,10 @@ export function MainPack({ seasonNumber, season, count, locked, onOpened, onSkip
   );
 
   return (
-    <div className="relative flex min-h-[470px] flex-col items-center justify-center gap-7">
+    <div
+      data-award-scene={locked ? undefined : true}
+      className="relative flex min-h-[470px] flex-col items-center justify-center gap-7"
+    >
       <span
         aria-hidden
         className={cn(

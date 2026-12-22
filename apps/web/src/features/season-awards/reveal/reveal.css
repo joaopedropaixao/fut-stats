@@ -266,6 +266,16 @@
   animation: award-lock-shake 240ms steps(2, end) both;
 }
 
+/* Com a cena de um pacote (ou os pacotinhos voando) na tela, a neve do Natal sai: menos elementos animando */
+body:has([data-award-scene]) .xmas-snow {
+  display: none;
+}
+
+/* Pacotinho fora da tela não balança */
+[data-offscreen] > [data-state] {
+  animation-play-state: paused;
+}
+
 /* Reduzir movimento: sem tremer, sem entrada; destrancar vira um fade de 150 ms */
 @media (prefers-reduced-motion: reduce) {
   .award-burst,

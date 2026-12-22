@@ -12,6 +12,7 @@ import {
   useState,
   useSyncExternalStore,
   type CSSProperties,
+  type RefObject,
 } from 'react';
 import { Button } from '../../../components/ui/button';
 import { PixelText } from '../../../components/ui/pixel-text';
@@ -57,6 +58,20 @@ const useVisible = () =>
     () => true,
   );
 
+/** Marca as células fora da tela (`data-offscreen`), para o balanço delas parar. */
+function useOffscreenMark(list: RefObject<HTMLUListElement | null>, count: number) {
+  useEffect(() => {
+    if (!list.current || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        entry.target.toggleAttribute('data-offscreen', !entry.isIntersecting);
+      }
+    });
+    for (const cell of list.current.children) observer.observe(cell);
+    return () => observer.disconnect();
+  }, [list, count]);
+}
+
 /** O que destrancou desde o último resultado, com o atraso de cada célula. */
 function useUnlocked(awards: SeasonAwardResult[]): ReadonlyMap<string, number> {
   const [state, setState] = useState(() => ({ awards, fresh: new Map<string, number>() }));
@@ -93,6 +108,14 @@ export function Hub({
   const count = revealedCount(awards);
   const next = nextToReveal(awards);
   const [bursting] = useState(burst);
+  // Os 14 voando (13 x 30 ms + 300 ms): a neve espera
+  const [flying, setFlying] = useState(burst);
+  useEffect(() => {
+    if (!flying) return;
+    const timer = setTimeout(() => setFlying(false), 700);
+    return () => clearTimeout(timer);
+  }, [flying]);
+  useOffscreenMark(grid, awards.length);
 
   // Cada célula sai do centro do pacote (acima do meio da grade) até o seu lugar
   useLayoutEffect(() => {
@@ -182,7 +205,11 @@ export function Hub({
           )}
         </section>
       )}
-      <ul ref={grid} className="mx-auto grid w-full max-w-[430px] grid-cols-3 gap-2.5">
+      <ul
+        data-award-scene={flying ? true : undefined}
+        ref={grid}
+        className="mx-auto grid w-full max-w-[430px] grid-cols-3 gap-2.5"
+      >
         {awards.map((award, i) => {
           const state = cellState(award, opened);
           return (
