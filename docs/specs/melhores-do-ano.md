@@ -448,6 +448,8 @@ Para o dono decidir (não reprova): com 10 letras largas o apelido quebra 9+1 no
 | Larguras | ✅ 320, 375, 390, 430 e 1280 px sem sobreposição nem rolagem horizontal; toque ≥ 44 px |
 | Pronto na raiz | ✅ lint, typecheck, test, build |
 
+- **Volta 3** (desempenho, orçamento do dono, aprovada): `4c2a0e5` pausa a neve na cena do pacote e o balanço fora da tela, e a janela de novidades não abre por cima. CPU 4× em 320 px: nenhum quadro acima de 50 ms no build de produção (pior 18 ms, "Liberar todos"); em dev o "Liberar todos" chegou a 52 ms uma vez (React em modo dev). Bundle dentro do `bundle-budget.json` (JS inicial 124,4/150 kB, maior pedaço 36,3/40), só `transform`/`opacity`, sem rAF, `will-change` em 2 elementos, canvas só no compartilhar.
+
 Detector do Impeccable: um aviso de "bounce" em `reveal.css` (`award-bounce`), exceção intencional: é a bola do Avulso do Ano quicando, em degraus, como o protótipo aprovado.
 Para o dono decidir (não reprova): no desktop o cabeçalho do hub fica alinhado à esquerda da coluna, e a grade de 430 px, centralizada; apelido de 10 letras largas fica pequeno na célula do hub em 320 px.
 Álbum: `docs/design/prints/premios-revelacao/` (README com a ordem do fluxo).
