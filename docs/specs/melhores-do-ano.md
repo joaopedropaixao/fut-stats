@@ -5,14 +5,16 @@
 | **Fatia** | `melhores-do-ano` (#26 da Trilha), em duas: **26a `premios-votacao`** (Par, este PR) e **26b `premios-revelacao`** (Front, PR seguinte) |
 | **Modo** | 26a Par · 26b Front |
 | **Parte de** | — |
-| **Status** | 26a aprovado em 19 dez 2026 (Portão 1) · 26b aprovado em 19 dez 2026 (Portão 1b, opção A) |
-| **Base** | develop @762026e |
+| **Status** | 26a aprovado em 19 dez 2026 (Portão 1) · 26b aprovado em 19 dez 2026 (Portão 1b, opção A); rodada de design da 26b (`portao-1c.png`) esperando o dono (22 dez 2026) |
+| **Base** | develop @762026e (26a) · develop @6fd69e3 (26b) |
 | **Depende de** | `recordistas`, `tipos-de-jogador`, `convidados`, `pacote-do-craque`, `pwa-e-push` |
 | **Toca em** | 26a: `schema.prisma` (models novos `SeasonAwards`, `SeasonAwardsCategory`, `SeasonAwardsBallot`, `SeasonAwardsPick`, `SeasonAwardWinner`; enum `SeasonAwardCategory`; relações de volta em `Group` e `Membership`), `packages/domain/src/season/`, `packages/domain/src/season-awards/`, `packages/domain/src/notifications/`, `packages/shared/src/season-awards.ts`, `packages/shared/src/push.ts`, `apps/api/src/season-awards/`, `apps/api/src/internal/`, `apps/api/src/push/`, `apps/web/src/features/season-awards/`, `apps/web/src/features/feed/` (card do Início), rotas do web. 26b: `apps/web/src/features/season-awards/reveal/`, reuso de `apps/web/src/features/pack/` |
 
 Protótipos: `docs/design/prints/melhores-do-ano/prototipo/portao-1.png` (Portão 1: votação e a primeira ideia de
 revelação, telas 1 a 4 valem para a 26a) e `portao-1b*.png` (revelação, esperando o dono). Gerados por `gen.mjs` /
-`gen-1b.mjs`; não são código do app.
+`gen-1b.mjs`; não são código do app. Rodada de design da 26b: `portao-1c.png` (gerador `gen-1c.mjs`): os 14
+pacotinhos, as entradas quadro a quadro, as cartas abertas de cada identidade (empate, vaga de 2, sem votos, ninguém,
+VOCÊ!, apelido de 10 letras), o liberar todos, o trancado e a imagem 1080×1350.
 
 ## Produto
 
@@ -307,6 +309,13 @@ protótipo 1b, o pacotinho único "Menção honrosa" virou estas duas categorias
 Empate: os rostos lado a lado na carta ("2 EMPATADOS"); nas vagas de 2 do time, os dois na mesma carta. Quem está vendo e é
 premiado ganha o selo **VOCÊ!**. Sem vencedor: carta "sem votos" (votação) ou "ninguém" (números), sem compartilhar.
 Reduzir movimento: sem tremer nem entrada; a carta aparece direto. Telas de 320 a 430 px e desktop em coluna; toque ≥ 44 px.
+
+### Decisões do dono desde a 26a (kickoff da 26b, 22 dez 2026)
+- Confraternização em **17/01/2027** (D). Prazos da votação e da revelação relativos a ela.
+- Nome confirmado: **Revelação do Ano** (título) e **Revelação** (rótulo curto).
+- Na 26b: uniformizar **"Craque do Ano"** (rótulo em `SEASON_AWARD_LABELS` e textos) e acabar com a quebra 9+1 de apelidos
+  com 10 letras largas (cédula, resumo, "Faltam votar", Início e as cartas novas: o apelido cabe numa linha, encolhendo).
+- O admin revê as categorias antes de abrir a votação em produção; a 26b não mexe nisso.
 
 ### Cenários da 26b
 | Id | Dado | Quando | Então | Teste |
