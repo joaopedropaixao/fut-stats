@@ -18,9 +18,9 @@ export function summaryContent(summary: Summary): SummaryContent {
   const season = `Temporada ${summary.seasonNumber}`;
   if (summary.status === 'REVEALED') {
     return {
-      status: 'Premiação liberada',
-      body: `O admin liberou a premiação dos melhores do ano. Veja quem levou na ${season}.`,
-      key: 'Ver premiação',
+      status: 'Liberou a premiação dos melhores do ano!',
+      body: `${season}. Os prêmios saem um por um: fique de olho.`,
+      key: 'Ver a premiação',
     };
   }
   if (summary.status === 'CLOSED') {

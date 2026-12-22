@@ -1,0 +1,283 @@
+/* Entradas e movimentos da revelação (26b). Só transform e opacity, em degraus. */
+
+@keyframes award-fireball {
+  from {
+    transform: translate(-160px, -160px);
+  }
+  to {
+    transform: translate(0, 0);
+  }
+}
+@keyframes award-turn {
+  from {
+    transform: rotate(-90deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+@keyframes award-pop-up {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.4);
+  }
+  1% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(-84px) scale(1);
+  }
+}
+@keyframes award-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes award-wall-fall {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(70px);
+    opacity: 0;
+  }
+}
+@keyframes award-lift {
+  from {
+    transform: translateY(130px);
+  }
+  to {
+    transform: translateY(-20px);
+  }
+}
+@keyframes award-glint {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+@keyframes award-rain {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(320px);
+  }
+}
+@keyframes award-drop {
+  from {
+    transform: translateY(-170px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes award-light {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes award-bounce {
+  0% {
+    transform: translate(-90px, -120px);
+  }
+  25% {
+    transform: translate(-45px, 50px);
+  }
+  42% {
+    transform: translate(-20px, -50px);
+  }
+  60% {
+    transform: translate(0, 50px);
+  }
+  74% {
+    transform: translate(14px, 0);
+  }
+  88% {
+    transform: translate(24px, 50px);
+  }
+  94% {
+    transform: translate(28px, 32px);
+  }
+  100% {
+    transform: translate(32px, 50px);
+  }
+}
+@keyframes award-launch {
+  0% {
+    transform: translate(0, 60px);
+  }
+  10% {
+    transform: translate(-4px, 60px);
+  }
+  20% {
+    transform: translate(4px, 60px);
+  }
+  30% {
+    transform: translate(-4px, 60px);
+  }
+  40% {
+    transform: translate(0, 60px);
+  }
+  100% {
+    transform: translate(0, -220px);
+  }
+}
+@keyframes award-walk {
+  0% {
+    opacity: 0;
+    transform: translateY(40px) scale(0.7);
+  }
+  1% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+/* O pacotinho sai do centro do pacote para a sua célula (--dx e --dy são medidos na hora) */
+@keyframes award-burst {
+  0% {
+    opacity: 0;
+    transform: translate(var(--dx, 0), var(--dy, 0)) scale(0.3);
+  }
+  1% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+}
+@keyframes award-lock-fall {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+@keyframes award-color-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes award-lock-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+
+.award-fireball {
+  animation: award-fireball 560ms steps(6, end) both;
+  will-change: transform;
+}
+.award-turn {
+  animation: award-turn 240ms steps(3, end) both;
+}
+.award-pop-up {
+  animation: award-pop-up 320ms steps(4, end) 240ms both;
+}
+.award-row {
+  transform-origin: 50% 100%;
+  animation: award-grow 140ms steps(3, end) var(--award-delay, 0ms) both;
+}
+.award-wall {
+  animation: award-wall-fall 160ms steps(3, end) 440ms both;
+}
+.award-lift {
+  animation: award-lift 420ms steps(5, end) both;
+}
+.award-glint {
+  animation: award-glint 200ms steps(3, end) 400ms both;
+}
+.award-rain {
+  animation: award-rain 420ms steps(6, end) var(--award-delay, 0ms) both;
+}
+.award-shirt {
+  animation: award-drop 440ms steps(5, end) both;
+}
+.award-spot-on {
+  animation: award-light 160ms steps(2, end) 440ms both;
+}
+.award-column {
+  transform-origin: 50% 100%;
+  animation: award-grow 150ms steps(3, end) var(--award-delay, 0ms) both;
+}
+.award-late {
+  animation: award-light 150ms steps(2, end) 450ms both;
+}
+.award-bounce {
+  animation: award-bounce 600ms steps(12, end) both;
+}
+.award-launch {
+  animation: award-launch 600ms steps(10, end) both;
+  will-change: transform;
+}
+.award-crown {
+  animation: award-drop 500ms steps(5, end) both;
+}
+.award-dark {
+  animation: award-light 300ms steps(3, end) 500ms both;
+}
+.award-walk {
+  animation: award-walk 600ms steps(6, end) 800ms both;
+}
+.award-burst {
+  animation: award-burst 300ms steps(4, end) var(--award-delay, 0ms) both;
+}
+.award-lock-fall {
+  animation: award-lock-fall 240ms steps(3, end) var(--award-delay, 0ms) both;
+}
+.award-color-in {
+  animation: award-color-in 200ms steps(3, end) calc(var(--award-delay, 0ms) + 240ms) both;
+}
+.award-lock-shake {
+  animation: award-lock-shake 240ms steps(2, end) both;
+}
+
+/* Reduzir movimento: sem tremer, sem entrada; destrancar vira um fade de 150 ms */
+@media (prefers-reduced-motion: reduce) {
+  .award-burst,
+  .award-lock-shake {
+    animation: none !important;
+  }
+  .award-lock-fall {
+    display: none;
+  }
+  .award-color-in {
+    animation-duration: 150ms !important;
+    animation-timing-function: linear !important;
+    animation-delay: 0ms !important;
+  }
+}

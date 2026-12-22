@@ -27,7 +27,7 @@ describe('card dos melhores do ano no Início (V21)', () => {
 
   it('liberada: avisa e leva à premiação', () => {
     const content = summaryContent(summary({ status: 'REVEALED' }));
-    expect(content.status).toBe('Premiação liberada');
-    expect(content.key).toBe('Ver premiação');
+    expect(content.status).toBe('Liberou a premiação dos melhores do ano!');
+    expect(content.key).toBe('Ver a premiação');
   });
 });

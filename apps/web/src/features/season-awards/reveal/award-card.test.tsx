@@ -1,0 +1,131 @@
+import type { SeasonAwardResult } from '@fut-stats/shared';
+import { renderToString } from 'react-dom/server';
+import { MemoryRouter } from 'react-router';
+import { describe, expect, it } from 'vitest';
+import { summary } from '../fixtures';
+import { SummaryCard } from '../summary-card';
+import { AwardCard } from './award-card';
+import { AwardStage } from './award-stage';
+import { award, result, winner } from './fixtures';
+import { MiniPack } from './mini-pack';
+
+const card = (a: SeasonAwardResult) =>
+  renderToString(<AwardCard award={a} season={2026} seasonNumber={1} />);
+const text = (html: string) => html.replaceAll(/<[^>]+>/g, ' ').replaceAll(/\s+/g, ' ');
+
+const stage = (a: SeasonAwardResult) =>
+  renderToString(
+    <AwardStage award={a} season={2026} seasonNumber={1} groupName="Pelada" onBack={() => {}} />,
+  );
+
+describe('carta do prêmio', () => {
+  it('R7: empate mostra os dois lado a lado e "2 empatados"', () => {
+    const out = text(
+      card(
+        award('MOST_WINS', {
+          winners: [winner('Nico', { value: 11 }), winner('Rafa', { value: 11 })],
+        }),
+      ),
+    );
+    expect(out).toContain('Nico');
+    expect(out).toContain('Rafa');
+    expect(out).toContain('2 empatados');
+  });
+
+  it('R7: vaga de 2 do time traz os dois na mesma carta, com os votos', () => {
+    const out = text(
+      card(
+        award('DEFENDERS', {
+          winners: [winner('Nico', { votes: 8 }), winner('Paredão', { votes: 6 })],
+        }),
+      ),
+    );
+    expect(out).toContain('Time da temporada · ZAG');
+    expect(out).toContain('Nico');
+    expect(out).toContain('Paredão');
+    expect(out).toContain('Melhores zagueiros · 8 e 6 votos');
+  });
+
+  it('R7: sem vencedor diz "sem votos" ou "ninguém", sem compartilhar', () => {
+    expect(text(card(award('FORWARD', { winners: [] })))).toContain('Sem votos');
+    expect(text(card(award('TOP_GOALKEEPER', { winners: [] })))).toContain('Ninguém');
+  });
+
+  it('R8: quem ganhou vê o selo VOCÊ!; os outros, não', () => {
+    const mine = award('TOP_SCORER', { winners: [winner('Eu', { value: 3, isMe: true })] });
+    const other = award('TOP_SCORER', { winners: [winner('Ele', { value: 3 })] });
+    expect(card(mine)).toContain('Você!');
+    expect(card(other)).not.toContain('Você!');
+  });
+
+  it('R6: pódio 1-2-3 com o prêmio só do 1º', () => {
+    const podium = [
+      winner('Jota', { value: 7.8, rank: 1 }),
+      winner('Felipinho', { value: 7.5, rank: 2 }),
+      winner('Diegão', { value: 7.3, rank: 3 }),
+    ];
+    const html = card(award('BEST_RATING', { winners: [podium[0]!], podium }));
+    expect([...html.matchAll(/data-rank="(\d)"/g)].map((m) => m[1])).toEqual(['2', '1', '3']);
+    expect(text(html)).toContain('O prêmio é do 1º');
+  });
+
+  it('R15: apelido numa linha só, e "Craque do Ano" com A maiúsculo', () => {
+    const html = card(
+      award('PLAYER_OF_THE_YEAR', { winners: [winner('WALLINGTON', { votes: 9 })] }),
+    );
+    expect(html).toContain('whitespace-nowrap">WALLINGTON');
+    expect(text(html)).toContain('Craque do Ano');
+  });
+});
+
+describe('abrir um pacotinho', () => {
+  const scorer = award('TOP_SCORER', { winners: [winner('Leleco', { value: 14 })] });
+
+  it('R14: a entrada começa com a tecla "Pular" e a carta ainda não saiu', () => {
+    const html = stage(scorer);
+    expect(html).toContain('data-award-stage');
+    expect(text(html)).toContain('Pular');
+    expect(html).not.toContain('data-award-card');
+  });
+
+  it('R14: o título da carta pode receber o foco', () => {
+    expect(card(scorer)).toContain('<h2 tabindex="-1"');
+  });
+});
+
+describe('pacotinho no hub', () => {
+  const press = () => {};
+  const mini = (a: SeasonAwardResult, state: 'locked' | 'ready' | 'open') =>
+    renderToString(
+      <MiniPack
+        award={a}
+        state={state}
+        onPress={press}
+        wobble
+        unlockDelay={null}
+        stamp={false}
+        shaking={false}
+      />,
+    );
+
+  it('só o liberado e não aberto balança; cada célula é um botão com nome', () => {
+    const open = award('TOP_SCORER', { winners: [winner('Leleco')] });
+    expect(mini(open, 'ready')).toContain('animate-pack-wobble');
+    expect(mini(open, 'open')).not.toContain('animate-pack-wobble');
+    expect(mini(award('FORWARD'), 'locked')).not.toContain('animate-pack-wobble');
+    expect(mini(open, 'open')).toContain('aria-label="Artilheiro, aberto: Leleco"');
+    expect(result().awards).toHaveLength(14);
+  });
+});
+
+describe('card do Início liberado (R1)', () => {
+  it('avisa e a tecla leva aos pacotinhos', () => {
+    const html = renderToString(
+      <MemoryRouter>
+        <SummaryCard summary={summary({ status: 'REVEALED' })} />
+      </MemoryRouter>,
+    );
+    expect(html).toContain('href="/premiacao/2026/abrir"');
+    expect(text(html)).toContain('Ver a premiação');
+  });
+});
