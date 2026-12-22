@@ -64,6 +64,8 @@ abaixo).
 | 29 📋 | `multi-pelada` | Par | — | Conferir e fechar as pontas do app com **mais de uma pelada** (o mesmo usuário em duas), primeiro no staging e depois um teste real em produção com outra pelada. Pedido do dono, 15 dez 2026. Ver "Mais peladas" abaixo |
 | 30 ✅ | `votos-do-craque` | Par | `votacao` | Pequeno, pedido dos jogadores (15 dez 2026): mostrar **quantos votos o Craque recebeu** na rodada, para ter noção do tamanho da vitória. Ver "Nota e votos da rodada" abaixo |
 | 31 🔬 | `nota-da-rodada` | Pesquisa | `votacao` | Pesquisar e testar **como calcular a nota da rodada**: tirar peso das notas ruins e dar mais às notas que mais se repetem, e talvez bonificar gols, assistências e vitória e punir gol contra. Nada definido: o dono está pensando alto. Ver "Nota e votos da rodada" abaixo |
+| 32 📋 | `performance-cache` | Front | `premios-revelacao` | Telas que demoram e chegam desencontradas: `staleTime` padrão no React Query, **cache** dos dados no aparelho e `Cache-Control` imutável nos assets (`vercel.json`). Pedido do dono, 22 dez 2026. Ver "Performance, cache e limpeza do repositório" abaixo |
+| 33 📋 | `limpeza-do-repo` | Back | — | Deixar o repositório mais enxuto e profissional: menos material de agentes, prints e documentação versionados, mais coisa só local. Nada sai do git sem o dono aprovar a lista. Pedido do dono, 22 dez 2026. Ver "Performance, cache e limpeza do repositório" abaixo |
 
 ### Próximas prioridades (21 nov 2026)
 Entregues até aqui: as fatias 0 a 21, 23 a 25, 27 e 30, em <https://futstats-app.com.br>. Releases na `main`:
@@ -77,10 +79,11 @@ Entregues até aqui: as fatias 0 a 21, 23 a 25, 27 e 30, em <https://futstats-ap
 | `v1.3.0` | 17 dez 2026 (PR #109) | A fatia 25 `natal` (#106): tema natalino até 6 jan 2027, resultado de Natal para partidas a partir de 17 dez, janela de novidades e o aviso push da release. Sem migration. O aviso (R7d) foi disparado à mão no mesmo dia: 10 aparelhos, 0 falhas |
 | `v1.3.1` | 19 dez 2026 (PR #113) | As fatias 30 `votos-do-craque` e 27 `resenha-aberta` (#111) e o ajuste #112 (some a linha "ainda pode publicar" do formulário de resenha). Sem migration e sem variável de ambiente nova. Deploy feito pelo dono, direto pelo PR `develop` → `main`; tag e release `v1.3.1` criados no GitHub em 19 dez 2026; sem aviso push (R7d), o dono dispensou |
 
-**Na `develop`, aguardando a próxima release:** nada além de documentação. A `v1.3.1` (`votos-do-craque` e `resenha-aberta`) está em
-produção desde 19 dez 2026 (a `v1.3.0`, Natal, desde 17 dez). O tema de Natal acaba em 6 jan 2027 (23h59, Brasília), sem precisar de
-nova release. A `main` está dois merge commits à frente da `develop` até o PR de sincronização `main` → `develop` entrar. Próximo
-candidato: a `melhores-do-ano` (26), que tem prazo (antes da confraternização de meados de jan) e está em andamento, ainda sem merge.
+**Na `develop`, aguardando a próxima release:** a 26a `premios-votacao` (#117, **com migration `premiacao_temporada`**, que
+precisa rodar em produção no deploy) e os cenários `premiacao*` do workflow Preparar homologação (#118). A 26b
+`premios-revelacao` está no PR #119, aguardando a revisão do dono; a release segue segurada até ela entrar. A confraternização é
+em **17 jan 2027**, e a revelação precisa estar na `develop` até 14 jan. O tema de Natal acaba em 6 jan 2027 (23h59, Brasília),
+sem precisar de nova release. Antes do PR `develop` → `main`, o PR de sincronização `main` → `develop`.
 
 O roteiro do dono (`docs/deploy.md`) está completo: o backup diário (R7b) e o despertador (R7c) rodam na `main`.
 **Release com a proteção das branches atual:** a `develop` e a `main` exigem PR, o check `ci` e a branch em dia. Antes do
@@ -259,6 +262,41 @@ duas vagas: **F + um item com migration** (#22, A4 ou E2). Dois itens com migrat
 - [ ] **Despertador atrasado:** o cron pede de 30 em 30 minutos, mas em 8 a 12 dez 2026 o GitHub disparou só 2 a 3 vezes
   por dia. A votação pode fechar bem depois do prazo se ninguém abrir o app. Pesa também no desenho da fatia 22 (abertura
   automática da lista).
+
+### Performance, cache e limpeza do repositório (fatias 32 e 33)
+Conversa de 22 dez 2026, no meio da 26b. O dono relatou telas que "demoram e vêm desincronizadas" e vai pôr mais animações. O
+orçamento de desempenho que vale para toda fatia está em [`02-arquitetura.md`](02-arquitetura.md#desempenho-cache-e-limites).
+
+**Medido em 22 dez 2026** (pesquisa só de leitura):
+- O Render gratuito dorme: o primeiro pedido em produção levou **42,5 s**.
+- O workflow Despertador roda cerca de 4 vezes por dia, e não 48 (o agendamento do GitHub é por melhor esforço).
+- Quase todas as consultas do React Query usam `staleTime` 0, e não há cache guardado no aparelho.
+- Os assets da Vercel saem sem `Cache-Control` imutável.
+- O pedaço `contracts` do bundle tem pouca folga (36,3 de 40 kB na 26b).
+- O repositório pesa mais de 100 MB, quase tudo PNG em `docs/design`, e cresce a cada álbum de prints.
+- Neon, Render e GitHub estão com folga nos limites (Neon em 22% do compute).
+
+**`performance-cache` (32), depois da 26b:** `staleTime` padrão e principalmente cache, mais os headers no `vercel.json`. A
+cascata de pedidos da tela de Resultado não é prioridade (o dono: "é de boa").
+
+**Ideia do cache dos dados** (conversa de 22 dez 2026; é o ponto de partida da investigação, **não é spec**):
+- O que incomoda o dono não é o Render acordando, e sim telas em que nada mudou serem buscadas de novo.
+- **Abrir na hora e se corrigir sozinho:** mostrar o que está guardado no aparelho e conferir por trás. É a direção que o
+  dono quer.
+- **Prazo sem perguntar** (por exemplo, alguns minutos no Ranking, Recordes e Histórico): em aberto. Não dispara pedido
+  periódico, só evita o pedido ao reabrir a tela dentro do prazo; o dono não gostou muito e decide depois.
+- Jogo, presença e votação continuam sempre atualizados; o que o próprio usuário faz descarta na hora as cópias afetadas.
+- Sem Redis e sem aviso novo do servidor por enquanto.
+- **A fazer:** uma equipe investiga a fundo e mapeia, tela por tela, o que entra em cada grupo, antes de implementar.
+
+**`limpeza-do-repo` (33), fatia separada, em sessão dedicada:** evitar Git LFS; não reescrever o histórico sem perguntar; o
+que for harness (`.claude/`, `.codex/`, `.harness/`, `.agents/`) sai pela branch `feature/plugin-harness`. O Codex deixou de
+ser usado, e o harness dele entra na limpeza.
+
+**Em aberto:**
+- Render Starter (US$ 7/mês): o dono ainda vai ver quanto investir. A alternativa é um ping externo só na janela da pelada,
+  nunca 24 h (o plano gratuito dá 750 h por mês para os dois serviços juntos).
+- Despertador e votações vencidas: nunca deu problema; olhar sem gastar muito tempo.
 
 ### Edição de fim de ano (Natal e confraternização)
 Ideia do dono (15 dez 2026), **ajustada no mesmo dia**: a confraternização, que era no domingo 20 dez, **passou para meados de jan 2027**
