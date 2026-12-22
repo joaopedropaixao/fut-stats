@@ -152,3 +152,22 @@ Funções puras, bem testadas, sem depender do Nest:
 - `cartolaPoints(scouts, nota)` e `priceVariation(...)`: ver doc do Cartola.
 
 Essa é a parte mais interessante para mostrar no portfólio e a que mais merece testes.
+
+## Desempenho, cache e limites
+
+Vale para toda fatia, principalmente as que trazem animação.
+
+**Bundle** (gzip, conferido no build e no CI; limites em `apps/web/bundle-budget.json`): JS inicial 150 kB, cada pedaço de
+rota 40 kB, CSS 25 kB, JS total 400 kB. Limite só sobe em PR que diga o porquê.
+
+**Animação** (orçamento aplicado na 26b):
+- Animar só `transform` e `opacity`; `will-change` só no que está entrando, e só durante a entrada.
+- Nada de loop em item parado (trancado, aberto, fora da tela ou atrás de uma cena); partículas com teto fixo.
+- `prefers-reduced-motion` tem caminho próprio, e o que confirma uma ação continua visível.
+- Conferir no build de produção, em 320 px, com a CPU 4× mais lenta: nenhum quadro acima de 50 ms e o toque responde.
+
+**Cache:** as melhorias são a fatia `performance-cache` (ver o roadmap).
+
+**Planos gratuitos:** o Render dá 750 h por mês para os dois serviços (produção e staging) juntos, então nunca ligar ping
+24 h. O serviço dormindo faz o primeiro pedido levar dezenas de segundos.
+
