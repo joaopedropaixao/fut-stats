@@ -1,20 +1,16 @@
-import type { SeasonAwardResult, SeasonAwardWinner } from '@fut-stats/shared';
+import {
+  SEASON_AWARD_LABELS,
+  type SeasonAwardResult,
+  type SeasonAwardWinner,
+} from '@fut-stats/shared';
 import { bodyLargeMap, bodyLargePalette } from '../../../components/ui/pixel-body-large-maps';
 import { pixelDigitsPath } from '../../../components/ui/pixel-glyphs';
 import { resolveColor, text } from '../../pack/share-draw';
+import { crouchMap, crouchPalette } from './crouch-map';
 import { EMBLEMS } from './emblems';
-import {
-  awardNumber,
-  cardTitle,
-  formatAwardValue,
-  isTeamCategory,
-  isTie,
-  teamSlots,
-  unitOf,
-  votesLine,
-  winnerNumber,
-} from './reveal-logic';
-import { emblemPalette, frameColor, THEMES, type AwardTheme } from './theme';
+import { awardNumber, formatAwardValue, isTie, unitOf, winnerNumber } from './reveal-logic';
+import { photoCaption, type TeamPhoto } from './selection';
+import { emblemPalette, frameColor, SELECTION_THEME, THEMES, type AwardTheme } from './theme';
 
 export const SHARE_WIDTH = 1080;
 export const SHARE_HEIGHT = 1350;
@@ -27,7 +23,16 @@ type Context = CanvasRenderingContext2D;
 type Meta = { season: number; seasonNumber: number; groupName: string };
 
 /** A imagem do Compartilhar do prêmio: faixa do app, a carta inteira no centro e o grupo embaixo. Sem VOCÊ!. */
-export async function renderAwardPng(award: SeasonAwardResult, meta: Meta): Promise<Blob> {
+export function renderAwardPng(award: SeasonAwardResult, meta: Meta): Promise<Blob> {
+  return renderPng((ctx) => drawAward(ctx, award, meta));
+}
+
+/** A foto da Seleção, no mesmo padrão. */
+export function renderTeamPng(photo: TeamPhoto, meta: Meta): Promise<Blob> {
+  return renderPng((ctx) => drawTeamPhoto(ctx, photo, meta));
+}
+
+async function renderPng(draw: (ctx: Context) => void): Promise<Blob> {
   try {
     await document.fonts.load('700 16px Silkscreen');
     await document.fonts.ready;
@@ -40,17 +45,14 @@ export async function renderAwardPng(award: SeasonAwardResult, meta: Meta): Prom
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('canvas indisponível');
   ctx.imageSmoothingEnabled = false;
-  drawAward(ctx, award, meta);
+  draw(ctx);
   return new Promise((resolve, reject) =>
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('sem imagem'))), 'image/png'),
   );
 }
 
-function drawAward(ctx: Context, award: SeasonAwardResult, meta: Meta) {
-  const theme = THEMES[award.category];
-  drawStage(ctx, theme);
-
-  // Faixa do app em cima e o grupo embaixo
+/** Faixa do app em cima e o grupo embaixo. */
+function drawBands(ctx: Context, meta: Meta) {
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, SHARE_WIDTH, 90);
   ctx.fillRect(0, SHARE_HEIGHT - 80, SHARE_WIDTH, 80);
@@ -67,6 +69,12 @@ function drawAward(ctx: Context, award: SeasonAwardResult, meta: Meta) {
     SHARE_HEIGHT - 52,
     { size: 28, color: '#e8a93a', align: 'center', maxWidth: SHARE_WIDTH - 60 },
   );
+}
+
+function drawAward(ctx: Context, award: SeasonAwardResult, meta: Meta) {
+  const theme = THEMES[award.category];
+  drawStage(ctx, theme);
+  drawBands(ctx, meta);
 
   const height = cardHeight(award);
   ctx.save();
@@ -80,8 +88,85 @@ function drawAward(ctx: Context, award: SeasonAwardResult, meta: Meta) {
   ctx.restore();
 }
 
+function drawTeamPhoto(ctx: Context, photo: TeamPhoto, meta: Meta) {
+  drawStage(ctx, SELECTION_THEME);
+  drawBands(ctx, meta);
+  ctx.save();
+  ctx.translate((SHARE_WIDTH - CARD_W * SCALE) / 2, 108);
+  ctx.scale(SCALE, SCALE);
+
+  // Moldura creme com a foto e a legenda
+  ctx.fillStyle = '#000';
+  ctx.fillRect(6, 6, CARD_W, 378);
+  ctx.fillStyle = '#f3ead3';
+  ctx.fillRect(0, 0, CARD_W, 378);
+  const shot = { x: 10, y: 10, w: CARD_W - 20, h: 268 };
+  ctx.fillStyle = '#1b4f2d';
+  ctx.fillRect(shot.x, shot.y, shot.w, shot.h);
+  ctx.fillStyle = '#0b1d12';
+  ctx.fillRect(shot.x, shot.y, shot.w, 80);
+  for (let y = shot.y + 3; y < shot.y + 78; y += 8) {
+    for (let x = shot.x + 3; x < shot.x + shot.w - 2; x += 10) {
+      ctx.fillStyle = (x + y) % 3 === 0 ? '#facc15' : '#77806f';
+      ctx.fillRect(x, y, 2, 2);
+    }
+  }
+  // Trave
+  const post = { x: shot.x + 24, y: shot.y + 48, w: shot.w - 48, h: 92 };
+  ctx.fillStyle = 'rgba(255,255,255,0.2)';
+  for (let y = post.y; y < post.y + post.h; y += 8) ctx.fillRect(post.x, y, post.w, 1);
+  for (let x = post.x; x < post.x + post.w; x += 8) ctx.fillRect(x, post.y, 1, post.h);
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(post.x, post.y, post.w, 6);
+  ctx.fillRect(post.x, post.y, 6, post.h);
+  ctx.fillRect(post.x + post.w - 6, post.y, 6, post.h);
+
+  const most = Math.max(photo.back.length, photo.front.length);
+  const scale = most <= 4 ? 4 : most <= 6 ? 3 : 2;
+  const row = (players: SeasonAwardWinner[], gap: number, floor: number, crouched: boolean) => {
+    const width = 16 * scale;
+    let x = CARD_W / 2 - (players.length * width + (players.length - 1) * gap) / 2;
+    for (const p of players) {
+      ctx.fillStyle = 'rgba(0,0,0,0.4)';
+      ctx.fillRect(x + 5, floor - 4, width - 10, 8);
+      const map = crouched ? crouchMap(p.avatar) : bodyLargeMap(p.avatar, null, false);
+      const palette = crouched ? crouchPalette(p.avatar) : bodyLargePalette(p.avatar, null);
+      sprite(ctx, map, palette, x, floor - map.length * scale, scale);
+      x += width + gap;
+    }
+  };
+  row(photo.back, -6, shot.y + shot.h - 96, false);
+  row(photo.front, 12, shot.y + shot.h - 24, true);
+  sprite(ctx, EMBLEMS.ball, emblemPalette(THEMES.CASUAL_OF_THE_YEAR), CARD_W / 2 - 12, 250, 2);
+  ctx.strokeStyle = '#000';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(shot.x, shot.y, shot.w, shot.h);
+
+  const center = (value: string, y: number, size: number) =>
+    name(ctx, value, CARD_W / 2, y, size, CARD_W - 20, 'center', '#111');
+  center(`Seleção da temporada ${meta.seasonNumber}`, 290, 15);
+  // A legenda quebra por palavra para continuar legível
+  let y = 314;
+  ctx.font = '700 11px sans-serif';
+  ctx.fillStyle = '#111';
+  ctx.textAlign = 'center';
+  for (const line of photoCaption(photo)) {
+    let current = '';
+    for (const word of line.split(' ')) {
+      const next = current ? `${current} ${word}` : word;
+      if (current && ctx.measureText(next).width > CARD_W - 24) {
+        ctx.fillText(current, CARD_W / 2, y);
+        y += 14;
+        current = word;
+      } else current = next;
+    }
+    ctx.fillText(current, CARD_W / 2, y);
+    y += 14;
+  }
+  ctx.restore();
+}
+
 function cardHeight(award: SeasonAwardResult): number {
-  if (isTeamCategory(award.category)) return 390;
   if (award.category === 'BEST_RATING') return 372;
   return 348;
 }
@@ -231,16 +316,16 @@ function drawCard(ctx: Context, award: SeasonAwardResult, meta: Meta, h: number)
   ctx.strokeStyle = '#000';
   ctx.lineWidth = 4;
   ctx.strokeRect(2, 2, w - 4, h - 4);
-  ctx.strokeStyle = theme.team || theme.special ? frameColor(theme) : '#000';
+  ctx.strokeStyle = theme.special ? frameColor(theme) : '#000';
   ctx.strokeRect(8, 8, w - 16, h - 16);
 
   // Cabeçalho
-  ctx.fillStyle = theme.team ? '#000' : theme.dark;
+  ctx.fillStyle = theme.dark;
   ctx.fillRect(4, 4, w - 8, HEADER - 8);
   ctx.fillStyle = '#000';
   ctx.fillRect(4, HEADER - 4, w - 8, 4);
   sprite(ctx, EMBLEMS[theme.emblem], emblemPalette(theme), 14, 10, 2);
-  name(ctx, cardTitle(award), 46, 15, 16, w - 62, 'left', theme.team ? '#fff' : theme.light);
+  name(ctx, SEASON_AWARD_LABELS[award.category], 46, 15, 16, w - 62, 'left', theme.light);
 
   // Miolo
   const top = HEADER + 10;
@@ -254,10 +339,6 @@ function drawCard(ctx: Context, award: SeasonAwardResult, meta: Meta, h: number)
   const winners = award.winners ?? [];
   const first = winners[0];
   if (!first) return;
-  if (isTeamCategory(award.category)) {
-    drawTeam(ctx, award, top);
-    return;
-  }
   const width = digits(ctx, awardNumber(award), 26, top + 10, 5);
   const unit =
     award.category === 'BEST_RATING'
@@ -323,80 +404,4 @@ function drawPodium(ctx: Context, award: SeasonAwardResult, top: number) {
     const { width } = pixelDigitsPath(value);
     digits(ctx, value, block.cx - width, y - 24, 2);
   }
-  name(ctx, 'O prêmio é do 1º', CARD_W / 2, floor + 14, 12, CARD_W - 52, 'center');
-}
-
-function drawTeam(ctx: Context, award: SeasonAwardResult, top: number) {
-  if (!isTeamCategory(award.category)) return;
-  const winners = award.winners ?? [];
-  const pitch = { x: 28, y: top + 10, w: CARD_W - 56, h: 252 };
-  ctx.strokeStyle = 'rgba(255,255,255,0.6)';
-  ctx.lineWidth = 3;
-  ctx.strokeRect(pitch.x, pitch.y, pitch.w, pitch.h);
-  const spots = [
-    [0.5, 30],
-    [0.14, 92],
-    [0.5, 106],
-    [0.86, 92],
-    [0.29, 168],
-    [0.71, 168],
-    [0.5, 222],
-  ] as const;
-  teamSlots(award.category, winners).forEach((slot, i) => {
-    const [rx, dy] = spots[i]!;
-    const cx = pitch.x + pitch.w * rx;
-    const cy = pitch.y + dy;
-    ctx.beginPath();
-    ctx.arc(cx, cy, 22, 0, Math.PI * 2);
-    if (slot.winners.length === 0) {
-      ctx.setLineDash([4, 4]);
-      ctx.strokeStyle = 'rgba(255,255,255,0.5)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.setLineDash([]);
-      text(ctx, slot.tag, cx, cy - 6, {
-        size: 10,
-        color: 'rgba(255,255,255,0.6)',
-        align: 'center',
-      });
-      return;
-    }
-    ctx.fillStyle = '#101712';
-    ctx.fill();
-    ctx.strokeStyle = '#facc15';
-    ctx.lineWidth = 4;
-    ctx.stroke();
-    // Cabeça e ombros do boneco (as 14 primeiras linhas), dentro do círculo
-    const offsets = slot.winners.length > 1 ? [-10, 10] : [0];
-    slot.winners.slice(0, 2).forEach((winner, j) => {
-      sprite(
-        ctx,
-        bodyLargeMap(winner.avatar, null, false).slice(0, 14),
-        bodyLargePalette(winner.avatar, null),
-        cx + offsets[j]! - 16,
-        cy - 16,
-        2,
-      );
-    });
-  });
-  const names = winners.map((winner) => winner.nickname).join(' · ');
-  name(
-    ctx,
-    names,
-    CARD_W / 2,
-    pitch.y + pitch.h + 12,
-    winners.length > 1 ? 16 : 22,
-    CARD_W - 52,
-    'center',
-  );
-  name(
-    ctx,
-    votesLine(award),
-    CARD_W / 2,
-    pitch.y + pitch.h + 40,
-    11,
-    CARD_W - 52,
-    'center',
-    '#facc15',
-  );
 }

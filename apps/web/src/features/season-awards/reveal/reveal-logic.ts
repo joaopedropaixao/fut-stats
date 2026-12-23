@@ -18,10 +18,11 @@ export function cellState(award: SeasonAwardResult, opened: ReadonlySet<string>)
 /** Empate é sair mais gente que as vagas do prêmio; a vaga de 2 com 2 vencedores não é. */
 export const isTie = (award: SeasonAwardResult) => (award.winners?.length ?? 0) > award.picks;
 
-/** O anúncio do que destrancou, concordando com a quantidade. */
+/** O anúncio do que destrancou, concordando com a quantidade (e com "a Seleção"). */
 export function unlockedText(labels: readonly string[]): string {
   if (labels.length === 0) return '';
-  return `${labels.join(', ')} ${labels.length === 1 ? 'liberado' : 'liberados'}`;
+  const one = labels[0] === SELECTION_LABEL ? 'liberada' : 'liberado';
+  return `${labels.join(', ')} ${labels.length === 1 ? one : 'liberados'}`;
 }
 
 /** "Nico", "Nico e Rafa", "Nico, Rafa e Vini". */
@@ -47,16 +48,69 @@ export function cellLabel(award: SeasonAwardResult, state: CellState): string {
 export const revealedCount = (awards: readonly SeasonAwardResult[]) =>
   awards.filter((a) => a.revealed).length;
 
-/** O primeiro trancado na ordem de liberação (a lista já vem nela). */
-export const nextToReveal = (awards: readonly SeasonAwardResult[]) =>
-  awards.find((a) => !a.revealed) ?? null;
+export const SELECTION = 'SELECTION';
+export const SELECTION_LABEL = 'Seleção da temporada';
+/** O que o hub abre: um prêmio ou a Seleção. */
+export type CellKey = SeasonAwardCategory | typeof SELECTION;
 
-export function newlyRevealed(
-  before: readonly SeasonAwardResult[],
-  after: readonly SeasonAwardResult[],
-): SeasonAwardCategory[] {
-  const was = new Set(before.filter((a) => !a.revealed).map((a) => a.category));
-  return after.filter((a) => a.revealed && was.has(a.category)).map((a) => a.category);
+export const TEAM_ORDER = ['GOALKEEPER', 'DEFENDERS', 'WINGERS', 'MIDFIELDER', 'FORWARD'] as const;
+export type TeamCategory = (typeof TEAM_ORDER)[number];
+
+export const TEAM_TAGS: Record<TeamCategory, string> = {
+  GOALKEEPER: 'GOL',
+  DEFENDERS: 'ZAG',
+  WINGERS: 'ALA',
+  MIDFIELDER: 'MEI',
+  FORWARD: 'ATA',
+};
+
+export const isTeamCategory = (category: SeasonAwardCategory): category is TeamCategory =>
+  category in TEAM_TAGS;
+
+export type HubCell =
+  | { key: SeasonAwardCategory; revealed: boolean; award: SeasonAwardResult }
+  | { key: typeof SELECTION; revealed: boolean; team: SeasonAwardResult[] };
+
+/**
+ * As células do hub, na ordem de liberação: as posições ligadas viram uma só (a Seleção), liberada quando todas
+ * estão. A API não manda as desligadas; sem nenhuma, não há Seleção.
+ */
+export function hubCells(awards: readonly SeasonAwardResult[]): HubCell[] {
+  const team = awards.filter((a) => isTeamCategory(a.category));
+  return awards.flatMap((award): HubCell[] => {
+    if (!isTeamCategory(award.category)) {
+      return [{ key: award.category, revealed: award.revealed, award }];
+    }
+    if (award !== team[0]) return [];
+    return [{ key: SELECTION, revealed: team.every((a) => a.revealed), team }];
+  });
+}
+
+export const cellName = (key: CellKey) =>
+  key === SELECTION ? SELECTION_LABEL : SEASON_AWARD_LABELS[key];
+
+/** A primeira célula trancada na ordem de liberação. */
+export const nextToReveal = (cells: readonly HubCell[]) => cells.find((c) => !c.revealed) ?? null;
+
+/** As posições que "Liberar próximo" manda quando é a vez da Seleção: ligadas, trancadas, do goleiro ao atacante. */
+export const teamToReveal = (awards: readonly SeasonAwardResult[]): TeamCategory[] =>
+  TEAM_ORDER.filter((c) => awards.some((a) => a.category === c && !a.revealed));
+
+export function newlyRevealed(before: readonly HubCell[], after: readonly HubCell[]): CellKey[] {
+  const was = new Set(before.filter((c) => !c.revealed).map((c) => c.key));
+  return after.filter((c) => c.revealed && was.has(c.key)).map((c) => c.key);
+}
+
+export function selectionState(revealed: boolean, opened: ReadonlySet<string>): CellState {
+  if (!revealed) return 'locked';
+  return opened.has(SELECTION) ? 'open' : 'ready';
+}
+
+export function selectionLabel(team: readonly SeasonAwardResult[], state: CellState): string {
+  if (state === 'locked') return `${SELECTION_LABEL}, trancada`;
+  if (state === 'ready') return `${SELECTION_LABEL}, liberada, abrir`;
+  const names = team.flatMap((a) => (a.winners ?? []).map((w) => w.nickname));
+  return `${SELECTION_LABEL}, aberta: ${names.length ? joinNames(names) : 'sem votos'}`;
 }
 
 /** "Liberar todos": 60 ms entre um cadeado e outro, somando no máximo 600 ms. */
@@ -141,50 +195,4 @@ export function noneText(award: SeasonAwardResult): { title: string; why: string
           ? 'Ninguém jogou o mínimo de rodadas.'
           : 'Ninguém pontuou nesta categoria.',
   };
-}
-
-export type TeamCategory = 'GOALKEEPER' | 'DEFENDERS' | 'WINGERS' | 'MIDFIELDER' | 'FORWARD';
-
-export const TEAM_TAGS: Record<TeamCategory, string> = {
-  GOALKEEPER: 'GOL',
-  DEFENDERS: 'ZAG',
-  WINGERS: 'ALA',
-  MIDFIELDER: 'MEI',
-  FORWARD: 'ATA',
-};
-
-export const isTeamCategory = (category: SeasonAwardCategory): category is TeamCategory =>
-  category in TEAM_TAGS;
-
-/** As vagas do minicampo (1-2-3-1), do ataque ao gol. */
-const SLOTS = ['ATA', 'ALA', 'MEI', 'ALA', 'ZAG', 'ZAG', 'GOL'] as const;
-
-export type TeamSlot = { tag: string; winners: SeasonAwardWinner[] };
-
-export function teamSlots(
-  category: TeamCategory,
-  winners: readonly SeasonAwardWinner[],
-): TeamSlot[] {
-  const slots: TeamSlot[] = SLOTS.map((tag) => ({ tag, winners: [] }));
-  const mine = slots.filter((s) => s.tag === TEAM_TAGS[category]);
-  winners.forEach((w, i) => mine[Math.min(i, mine.length - 1)]!.winners.push(w));
-  return slots;
-}
-
-/** "Melhores zagueiros · 8 e 6 votos". */
-export function votesLine(award: SeasonAwardResult): string {
-  const votes = (award.winners ?? []).map((w) => w.votes ?? 0);
-  const last = votes[votes.length - 1] ?? 0;
-  return `${SEASON_AWARD_LABELS[award.category]} · ${joinNames(votes.map(String))} ${unitOf(award.category, votes.length === 1 ? last : 2)}`;
-}
-
-/** Quanto dura o adereço antes do flash e da carta. Só o Craque do Ano passa de 600 ms. */
-export const propDuration = (category: SeasonAwardCategory) =>
-  category === 'PLAYER_OF_THE_YEAR' ? 1500 : 600;
-
-/** O título do cabeçalho da carta. */
-export function cardTitle(award: SeasonAwardResult): string {
-  return isTeamCategory(award.category)
-    ? `Time da temporada · ${TEAM_TAGS[award.category]}`
-    : SEASON_AWARD_LABELS[award.category];
 }

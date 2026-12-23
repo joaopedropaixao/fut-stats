@@ -1,10 +1,4 @@
-import {
-  SEASON_AWARD_LABELS,
-  type RevealSeasonAwardsInput,
-  type SeasonAwardCategory,
-  type SeasonAwardResult,
-  type SeasonAwardsResult,
-} from '@fut-stats/shared';
+import type { SeasonAwardsResult } from '@fut-stats/shared';
 import {
   useEffect,
   useLayoutEffect,
@@ -21,26 +15,34 @@ import { cn } from '../../../lib/cn';
 import { Emblem, Lock } from './emblem';
 import { MiniPack } from './mini-pack';
 import { prefersReducedMotion } from './reduced-motion';
+import type { RevealRequest } from './queries';
 import {
+  cellName,
   cellState,
+  hubCells,
   newlyRevealed,
   nextToReveal,
-  revealedCount,
+  SELECTION,
+  selectionState,
+  teamToReveal,
   unlockDelay,
   unlockedText,
+  type CellKey,
+  type HubCell,
 } from './reveal-logic';
-import { THEMES } from './theme';
+import { SelectionPack } from './selection-pack';
+import { SELECTION_THEME, THEMES } from './theme';
 import './reveal.css';
 
 type HubProps = {
   result: SeasonAwardsResult;
   opened: ReadonlySet<string>;
-  onOpen: (category: SeasonAwardCategory) => void;
+  onOpen: (key: CellKey) => void;
   /** O pacotinho que acabei de fechar (carimbo uma vez). */
-  justOpened: SeasonAwardCategory | null;
+  justOpened: CellKey | null;
   /** Acabou de rasgar o pacote principal: os pacotinhos saem do centro dele. */
   burst: boolean;
-  onReveal: (input: RevealSeasonAwardsInput) => void;
+  onReveal: (input: RevealRequest) => void;
   revealing: boolean;
   revealError: string | null;
 };
@@ -73,15 +75,18 @@ function useOffscreenMark(list: RefObject<HTMLUListElement | null>, count: numbe
 }
 
 /** O que destrancou desde o último resultado, com o atraso de cada célula. */
-function useUnlocked(awards: SeasonAwardResult[]): ReadonlyMap<string, number> {
-  const [state, setState] = useState(() => ({ awards, fresh: new Map<string, number>() }));
+function useUnlocked(cells: HubCell[], awards: unknown): ReadonlyMap<CellKey, number> {
+  const [state, setState] = useState(() => ({
+    awards,
+    cells,
+    fresh: new Map<CellKey, number>(),
+  }));
   if (state.awards !== awards) {
-    const next = newlyRevealed(state.awards, awards);
+    const next = newlyRevealed(state.cells, cells);
     setState({
       awards,
-      fresh: next.length
-        ? new Map(next.map((category, i) => [category, unlockDelay(i)]))
-        : state.fresh,
+      cells,
+      fresh: next.length ? new Map(next.map((key, i) => [key, unlockDelay(i)])) : state.fresh,
     });
   }
   return state.fresh;
@@ -99,23 +104,25 @@ export function Hub({
   revealError,
 }: HubProps) {
   const { awards, me } = result;
-  const [locked, setLocked] = useState<SeasonAwardCategory | null>(null);
-  const [shaking, setShaking] = useState<SeasonAwardCategory | null>(null);
+  const cells = hubCells(awards);
+  const [locked, setLocked] = useState<CellKey | null>(null);
+  const [shaking, setShaking] = useState<CellKey | null>(null);
   const [confirming, setConfirming] = useState(false);
   const grid = useRef<HTMLUListElement>(null);
   const visible = useVisible();
-  const fresh = useUnlocked(awards);
-  const count = revealedCount(awards);
-  const next = nextToReveal(awards);
+  const fresh = useUnlocked(cells, awards);
+  const count = cells.filter((c) => c.revealed).length;
+  const next = nextToReveal(cells);
+  const missing = cells.length - count;
   const [bursting] = useState(burst);
-  // Os 14 voando (13 x 30 ms + 300 ms): a neve espera
+  // As células voando (9 x 30 ms + 300 ms): a neve espera
   const [flying, setFlying] = useState(burst);
   useEffect(() => {
     if (!flying) return;
     const timer = setTimeout(() => setFlying(false), 700);
     return () => clearTimeout(timer);
   }, [flying]);
-  useOffscreenMark(grid, awards.length);
+  useOffscreenMark(grid, cells.length);
 
   // Cada célula sai do centro do pacote (acima do meio da grade) até o seu lugar
   useLayoutEffect(() => {
@@ -144,9 +151,7 @@ export function Hub({
     return () => clearTimeout(timer);
   }, [shaking]);
 
-  const announcement = awards
-    .filter((a) => fresh.has(a.category))
-    .map((a) => SEASON_AWARD_LABELS[a.category]);
+  const announcement = cells.filter((c) => fresh.has(c.key)).map((c) => cellName(c.key));
 
   return (
     <div className="flex flex-col gap-3 pb-4">
@@ -158,7 +163,7 @@ export function Hub({
         className="animate-digit-bump self-start"
         style={{ '--bump-origin': '0 100%' } as CSSProperties}
       >
-        <PixelText wrap className="text-gold">{`${count} de ${awards.length} liberados`}</PixelText>
+        <PixelText wrap className="text-gold">{`${count} de ${cells.length} liberados`}</PixelText>
       </span>
       <p role="status" className="sr-only">
         {unlockedText(announcement)}
@@ -172,20 +177,29 @@ export function Hub({
           className="moment-frame animate-moment-in mx-auto flex w-full max-w-[430px] flex-col gap-3 bg-[#2a2410] p-3"
           style={{ borderColor: 'var(--color-gold)', boxShadow: '5px 5px 0 var(--color-shadow)' }}
         >
-          <div key={next.category} className="animate-row-in flex flex-col gap-2">
+          <div key={next.key} className="animate-row-in flex flex-col gap-2">
             <PixelText
               wrap
-            >{`Próximo prêmio · ${awards.indexOf(next) + 1} de ${awards.length}`}</PixelText>
+            >{`Próximo prêmio · ${cells.indexOf(next) + 1} de ${cells.length}`}</PixelText>
             <span className="flex items-center gap-3">
-              <Emblem theme={THEMES[next.category]} scale={3} />
-              <PixelText wrap>{SEASON_AWARD_LABELS[next.category]}</PixelText>
+              <Emblem
+                theme={next.key === SELECTION ? SELECTION_THEME : THEMES[next.key]}
+                scale={3}
+              />
+              <PixelText wrap>{cellName(next.key)}</PixelText>
             </span>
           </div>
           <Button
             label={revealing ? 'Liberando…' : 'Liberar próximo'}
             block
             loading={revealing}
-            onClick={() => onReveal({ category: next.category })}
+            onClick={() =>
+              onReveal(
+                next.key === SELECTION
+                  ? { sequence: teamToReveal(awards) }
+                  : { category: next.key },
+              )
+            }
           />
           <p className="text-caption text-text-muted">
             Você só vê o vencedor quando abrir, como todo mundo.
@@ -210,32 +224,42 @@ export function Hub({
         ref={grid}
         className="mx-auto grid w-full max-w-[430px] grid-cols-3 gap-2.5"
       >
-        {awards.map((award, i) => {
-          const state = cellState(award, opened);
+        {cells.map((cell, i) => {
+          const state =
+            cell.key === SELECTION
+              ? selectionState(cell.revealed, opened)
+              : cellState(cell.award, opened);
+          const press = () => (state === 'locked' ? setShaking(cell.key) : onOpen(cell.key));
+          const shared = {
+            state,
+            wobble: visible,
+            unlockDelay: fresh.get(cell.key) ?? null,
+            stamp: justOpened === cell.key,
+            shaking: shaking === cell.key,
+            onPress: press,
+          };
           return (
             <li
-              key={award.category}
-              className={cn('min-w-0', bursting && 'award-burst')}
+              key={cell.key}
+              className={cn(
+                'min-w-0',
+                cell.key === SELECTION && 'col-span-3',
+                bursting && 'award-burst',
+              )}
               style={bursting ? ({ '--award-delay': `${i * 30}ms` } as CSSProperties) : undefined}
             >
-              <MiniPack
-                award={award}
-                state={state}
-                wobble={visible}
-                unlockDelay={fresh.get(award.category) ?? null}
-                stamp={justOpened === award.category}
-                shaking={shaking === award.category}
-                onPress={() =>
-                  state === 'locked' ? setShaking(award.category) : onOpen(award.category)
-                }
-              />
+              {cell.key === SELECTION ? (
+                <SelectionPack team={cell.team} {...shared} />
+              ) : (
+                <MiniPack award={cell.award} {...shared} />
+              )}
             </li>
           );
         })}
       </ul>
       {locked && (
         <Sheet
-          title={SEASON_AWARD_LABELS[locked]}
+          title={cellName(locked)}
           onClose={() => setLocked(null)}
           actions={(close) => <Button label="Entendi" block onClick={close} />}
         >
@@ -247,7 +271,7 @@ export function Hub({
       )}
       {confirming && (
         <Sheet
-          title={`Liberar os ${awards.length - count} que faltam?`}
+          title={missing === 1 ? 'Liberar o que falta?' : `Liberar os ${missing} que faltam?`}
           onClose={() => setConfirming(false)}
           actions={(close) => (
             <>

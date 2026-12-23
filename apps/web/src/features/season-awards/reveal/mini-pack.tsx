@@ -4,7 +4,7 @@ import { FitName } from '../../../components/ui/fit-name';
 import { PixelFace } from '../../../components/ui/pixel-face';
 import { cn } from '../../../lib/cn';
 import { Emblem, Lock } from './emblem';
-import { cellLabel, isTeamCategory, isTie, TEAM_TAGS, type CellState } from './reveal-logic';
+import { cellLabel, isTie, type CellState } from './reveal-logic';
 import { background, frameColor, THEMES } from './theme';
 
 type MiniPackProps = {
@@ -89,7 +89,7 @@ export function MiniPack({
                 label,
                 'w-full border-b-[3px] border-team-black px-0.5 py-1 text-center',
               )}
-              style={{ background: theme.dark, color: theme.team ? '#fff' : theme.light }}
+              style={{ background: theme.dark, color: theme.light }}
             >
               {name}
             </span>
@@ -119,11 +119,6 @@ export function MiniPack({
             <span className="absolute top-1 left-1 bg-team-black px-1 text-accent">
               <span className={label}>Abrir</span>
             </span>
-            {isTeamCategory(award.category) && (
-              <span className="absolute top-1 right-1 border-2 border-team-black bg-accent px-0.5 text-on-accent">
-                <span className={label}>{TEAM_TAGS[award.category]}</span>
-              </span>
-            )}
             <span className="flex flex-1 items-center justify-center pb-4">
               <Emblem theme={theme} scale={4} />
             </span>
@@ -133,8 +128,8 @@ export function MiniPack({
                 'absolute inset-x-0 bottom-0 border-t-[3px] border-team-black px-0.5 py-1 text-center',
               )}
               style={{
-                background: theme.team ? '#000' : theme.light,
-                color: theme.team ? '#fff' : '#111',
+                background: theme.light,
+                color: '#111',
               }}
             >
               {name}

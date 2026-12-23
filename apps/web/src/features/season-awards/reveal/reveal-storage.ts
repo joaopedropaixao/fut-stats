@@ -1,4 +1,4 @@
-import type { SeasonAwardCategory } from '@fut-stats/shared';
+import type { CellKey } from './reveal-logic';
 
 /**
  * O que o aparelho lembra da revelação, por grupo e temporada: se o pacote principal já foi visto e quais pacotinhos
@@ -43,7 +43,7 @@ export function openedCategories(
 export function markOpened(
   groupId: string,
   season: number,
-  category: SeasonAwardCategory,
+  category: CellKey,
   storage?: Writer,
 ): void {
   try {

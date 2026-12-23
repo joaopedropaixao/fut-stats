@@ -11,11 +11,13 @@ import {
   noneText,
   revealedCount,
   screenAfter,
-  teamSlots,
+  hubCells,
+  selectionLabel,
+  selectionState,
+  teamToReveal,
   unlockedText,
   unitOf,
   unlockDelay,
-  votesLine,
 } from './reveal-logic';
 
 const none = new Set<string>();
@@ -39,17 +41,73 @@ describe('estado das células', () => {
   });
 });
 
+describe('células do hub (S7, S8)', () => {
+  const keys = (cells: ReturnType<typeof hubCells>) => cells.map((c) => c.key);
+
+  it('6 dos números, a Seleção e os 3 últimos', () => {
+    expect(keys(hubCells(result().awards))).toEqual([
+      'TOP_SCORER',
+      'TOP_ASSISTS',
+      'TOP_GOALKEEPER',
+      'MOST_WINS',
+      'MOST_MVPS',
+      'BEST_RATING',
+      'SELECTION',
+      'CASUAL_OF_THE_YEAR',
+      'BREAKTHROUGH',
+      'PLAYER_OF_THE_YEAR',
+    ]);
+  });
+
+  it('posição desligada sai da Seleção; sem nenhuma, não há célula', () => {
+    const some = result().awards.filter((a) => a.category !== 'GOALKEEPER');
+    expect(hubCells(some)).toHaveLength(10);
+    const none = result().awards.filter(
+      (a) => !['GOALKEEPER', 'DEFENDERS', 'WINGERS', 'MIDFIELDER', 'FORWARD'].includes(a.category),
+    );
+    expect(keys(hubCells(none))).not.toContain('SELECTION');
+    expect(hubCells(none)).toHaveLength(9);
+  });
+
+  it('a Seleção só conta como liberada com todas as posições ligadas', () => {
+    const open = { GOALKEEPER: [winner('a')] };
+    const selection = (r: ReturnType<typeof result>) =>
+      hubCells(r.awards).find((c) => c.key === 'SELECTION')!;
+    expect(selection(result(open)).revealed).toBe(false);
+    const only = result(open).awards.filter((a) => a.category === 'GOALKEEPER');
+    expect(hubCells(only)[0]!.revealed).toBe(true);
+    expect(selectionState(false, none)).toBe('locked');
+    expect(selectionState(true, none)).toBe('ready');
+    expect(selectionState(true, new Set(['SELECTION']))).toBe('open');
+    expect(selectionLabel(only, 'open')).toBe('Seleção da temporada, aberta: a');
+    expect(selectionLabel(only, 'locked')).toBe('Seleção da temporada, trancada');
+  });
+});
+
 describe('próximo a liberar e contagem', () => {
-  it('é o primeiro trancado na ordem; sem trancado, nenhum', () => {
+  it('é a primeira célula trancada; sem trancada, nenhuma', () => {
     const r = result({ TOP_SCORER: [winner('a')], BEST_RATING: [winner('b')] });
-    expect(nextToReveal(r.awards)?.category).toBe('TOP_ASSISTS');
+    expect(nextToReveal(hubCells(r.awards))?.key).toBe('TOP_ASSISTS');
     expect(revealedCount(r.awards)).toBe(2);
-    expect(nextToReveal([award('TOP_SCORER', { winners: [] })])).toBeNull();
+    expect(nextToReveal(hubCells([award('TOP_SCORER', { winners: [] })]))).toBeNull();
+  });
+
+  it('S10: na vez da Seleção, só as posições ligadas e trancadas, do goleiro ao atacante', () => {
+    expect(teamToReveal(result().awards)).toEqual([
+      'GOALKEEPER',
+      'DEFENDERS',
+      'WINGERS',
+      'MIDFIELDER',
+      'FORWARD',
+    ]);
+    const r = result({ GOALKEEPER: [winner('a')], WINGERS: [winner('b')] });
+    const on = r.awards.filter((a) => a.category !== 'FORWARD');
+    expect(teamToReveal(on)).toEqual(['DEFENDERS', 'MIDFIELDER']);
   });
 
   it('acha o que acabou de destrancar, com 60 ms entre células e teto de 600 ms', () => {
-    const before = result({ TOP_SCORER: [winner('a')] }).awards;
-    const after = result({ TOP_SCORER: [winner('a')], MOST_MVPS: [winner('b')] }).awards;
+    const before = hubCells(result({ TOP_SCORER: [winner('a')] }).awards);
+    const after = hubCells(result({ TOP_SCORER: [winner('a')], MOST_MVPS: [winner('b')] }).awards);
     expect(newlyRevealed(before, after)).toEqual(['MOST_MVPS']);
     expect(newlyRevealed(after, after)).toEqual([]);
     expect([0, 1, 10, 13].map(unlockDelay)).toEqual([0, 60, 600, 600]);
@@ -59,6 +117,7 @@ describe('próximo a liberar e contagem', () => {
 describe('anúncio do que destrancou', () => {
   it('concorda com quantos saíram', () => {
     expect(unlockedText(['Mais Craques'])).toBe('Mais Craques liberado');
+    expect(unlockedText(['Seleção da temporada'])).toBe('Seleção da temporada liberada');
     expect(unlockedText(['Garçom', 'Paredão'])).toBe('Garçom, Paredão liberados');
     expect(unlockedText([])).toBe('');
   });
@@ -131,22 +190,5 @@ describe('carta', () => {
       winners: [winner('Nico', { votes: 8 }), winner('Rafa', { votes: 6 })],
     });
     expect(announcement(two)).toBe('Melhores zagueiros: Nico e Rafa, 8 e 6 votos');
-  });
-
-  it('vaga de 2 no minicampo e votos de cada um', () => {
-    const two = award('DEFENDERS', {
-      winners: [winner('Nico', { votes: 8 }), winner('Paredão', { votes: 6 })],
-    });
-    const slots = teamSlots('DEFENDERS', two.winners!);
-    expect(slots.filter((s) => s.winners.length > 0).map((s) => s.tag)).toEqual(['ZAG', 'ZAG']);
-    expect(votesLine(two)).toBe('Melhores zagueiros · 8 e 6 votos');
-  });
-
-  it('mais empatados que vagas: os que sobram dividem a última vaga', () => {
-    const slots = teamSlots('MIDFIELDER', [winner('a'), winner('b')]);
-    expect(slots.find((s) => s.winners.length > 0)?.winners.map((w) => w.nickname)).toEqual([
-      'a',
-      'b',
-    ]);
   });
 });
