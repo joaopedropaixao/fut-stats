@@ -113,7 +113,9 @@ A seção "Daltonismo" da folha tem a simulação.
   220 ms).
 - Gaveta: abre em até 200 ms e fecha em até 150 ms; a gaveta de confirmação fecha na hora e a chamada segue por trás.
 - **Grandes momentos:** até 2 s no total, sempre com "Pular". A pixel art anda em degraus, sem suavizar. Som
-  desligado por padrão.
+  desligado por padrão. **Exceção (dono, 23 dez 2026):** a revelação dos Melhores do ano vai a ~5 s por prêmio, ~9 s no
+  Craque do Ano e ~6 s por jogador na Seleção da temporada, com "Pular" visível desde o primeiro quadro
+  (`docs/specs/melhores-do-ano.md` › Volta 2).
 - **Reduzir movimento:** os grandes momentos vão direto para o quadro final com um fade, e o resto troca sem animar.
 
 ## Pisos de qualidade
