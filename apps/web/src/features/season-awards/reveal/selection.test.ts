@@ -64,6 +64,19 @@ describe('posições', () => {
     ]);
   });
 
+  it('S13: na foto e na legenda, quem venceu sozinho fica fora do bloco do empate', () => {
+    const rows = photoRows(
+      positions([
+        award('DEFENDERS', { picks: 2, winners: [w('Rafa', 7), w('Dedé', 5), w('Guga', 5)] }),
+      ]),
+    );
+    expect(rows.back.map((g) => [g.winners.map((x) => x.nickname), g.tie])).toEqual([
+      [['Rafa'], null],
+      [['Dedé', 'Guga'], 'na zaga'],
+    ]);
+    expect(photoCaption(rows)).toEqual(['Em pé: Rafa; Dedé e Guga (empate na zaga)']);
+  });
+
   it('S13: três empatados em duas vagas entram de uma vez', () => {
     const [p] = positions([
       award('WINGERS', { picks: 2, winners: [w('A', 4), w('B', 4), w('C', 4)] }),
