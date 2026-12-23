@@ -9,6 +9,7 @@ import { anim, anims, step } from './anim';
 import { prefersReducedMotion } from './reduced-motion';
 import {
   entryTime,
+  isTiedEntry,
   photoRows,
   positionAnnouncement,
   positions,
@@ -149,9 +150,12 @@ export function SelectionStage({
                 style={anim('in', 400, 300, 4)}
               />
             )}
-            <p className="absolute top-3 right-2 left-[104px] z-[9] text-right">
+            <p className="absolute top-3 right-2 left-[116px] z-[9] text-right">
               {/* Sem PixelText: o número em escala própria alargava o título por cima do "Pular" em 320 px */}
-              <span className="pixel inline-block border-2 border-accent bg-team-black px-1.5 py-1.5 text-[11px] leading-4 text-accent min-[360px]:text-[13px]">
+              <span
+                data-turn
+                className="pixel inline-block border-2 border-accent bg-team-black px-1 py-1.5 text-[10px] leading-4 tracking-normal whitespace-nowrap text-accent min-[375px]:text-[12px] min-[400px]:text-[13px]"
+              >
                 {current ? current.turn : 'Seleção completa'}
               </span>
             </p>
@@ -161,6 +165,7 @@ export function SelectionStage({
                 position={p}
                 status={index < done ? 'done' : index === done ? 'turn' : 'waiting'}
                 entry={index === done ? entry : null}
+                covered={running !== undefined}
                 onOpen={open}
               />
             ))}
@@ -218,15 +223,18 @@ function PositionSlots({
   position,
   status,
   entry,
+  covered,
   onOpen,
 }: {
   position: Position;
   status: 'done' | 'turn' | 'waiting';
   /** O walkout em curso (nulo: nenhum). */
   entry: number | null;
+  /** Há um walkout na frente: os apelidos das vagas somem (o boneco cobria as etiquetas pela metade). */
+  covered: boolean;
   onOpen: () => void;
 }) {
-  const { category, slots, tag, title, tie, entries } = position;
+  const { category, slots, tag, title, entries } = position;
   return slots.map((winners, i) => {
     const { x, y } = spot(category, slots.length, i);
     // Vaga já entregue: a posição acabou ou o walkout dela já passou
@@ -234,6 +242,7 @@ function PositionSlots({
     const placed = status === 'done' || (entry !== null && own >= 0 && own < entry);
     const flying = entry !== null && own === entry;
     const next = status === 'turn' && entry === null;
+    const tied = isTiedEntry(entries[own]);
     const style: CSSProperties = { left: `${x}%`, top: `${y}%` };
     return (
       <div
@@ -265,15 +274,25 @@ function PositionSlots({
             {(winners.length ? winners.map((w) => w.nickname) : ['Sem votos']).map((n) => (
               <span
                 key={n}
-                className="max-w-full bg-team-black px-1 py-0.5 text-team-white shadow-[0_0_0_2px_#fff]"
+                data-slot-name
+                className={cn(
+                  covered && 'invisible',
+                  'max-w-full bg-team-black px-1 py-0.5 text-team-white shadow-[0_0_0_2px_#fff]',
+                )}
               >
                 <FitName hug size="text-[12px] leading-[14px]">
                   {n}
                 </FitName>
               </span>
             ))}
-            {tie && winners.length > 0 && (
-              <span className="border-2 border-team-black bg-accent px-1 text-on-accent">
+            {tied && (
+              <span
+                data-slot-tie
+                className={cn(
+                  'border-2 border-team-black bg-accent px-1 text-on-accent',
+                  covered && 'invisible',
+                )}
+              >
                 <PixelText className="text-[10px]">Empate</PixelText>
               </span>
             )}
@@ -322,7 +341,7 @@ function EntryScene({
   entry: Entry;
   size: { w: number; h: number };
 }) {
-  const { category, slots, tag, title, tie } = position;
+  const { category, slots, tag, title } = position;
   const { w: W, h: H } = size;
   const home = (i: number) => spot(category, slots.length, i);
   const first = home(entry.slots[0]!);
@@ -417,7 +436,7 @@ function EntryScene({
                 </span>
               ))}
             </span>
-            {tie && (
+            {isTiedEntry(entry) && (
               <span className="bg-accent px-1.5 text-on-accent">
                 <PixelText className="text-[13px]">Empate</PixelText>
               </span>
