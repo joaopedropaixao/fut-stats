@@ -38,10 +38,13 @@ export function SummaryCard({ summary }: { summary: Summary }) {
   const content = summaryContent(summary);
   const remaining = useRemaining(summary.deadline);
   const voting = summary.status === 'VOTING';
+  const page = `/premiacao/${summary.season}`;
   const to =
-    voting && summary.me.canVote
-      ? `/premiacao/${summary.season}/votar`
-      : `/premiacao/${summary.season}`;
+    summary.status === 'REVEALED'
+      ? `${page}/abrir`
+      : voting && summary.me.canVote
+        ? `${page}/votar`
+        : page;
   return (
     <AwardsFrame
       label="Melhores do ano"

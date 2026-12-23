@@ -45,6 +45,7 @@ const STATIC_SEGMENTS = new Set([
   'elenco',
   'votar',
   'premiacao',
+  'abrir',
   'resultado',
   'jogadores',
   'dev',

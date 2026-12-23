@@ -5,14 +5,16 @@
 | **Fatia** | `melhores-do-ano` (#26 da Trilha), em duas: **26a `premios-votacao`** (Par, este PR) e **26b `premios-revelacao`** (Front, PR seguinte) |
 | **Modo** | 26a Par · 26b Front |
 | **Parte de** | — |
-| **Status** | 26a aprovado em 19 dez 2026 (Portão 1) · 26b aprovado em 19 dez 2026 (Portão 1b, opção A) |
-| **Base** | develop @762026e |
+| **Status** | 26a aprovado em 19 dez 2026 (Portão 1) · 26b aprovado em 19 dez 2026 (Portão 1b, opção A); rodada de design da 26b (`portao-1c.png`) aprovada em 22 dez 2026, sem ajustes; 26b em modo Front; **volta 2** (ritmo e Seleção, `index-2.html` @61d3080) aprovada em 23 dez 2026 |
+| **Base** | develop @762026e (26a) · develop @6fd69e3 (26b) · develop @5846709 (26b volta 2) |
 | **Depende de** | `recordistas`, `tipos-de-jogador`, `convidados`, `pacote-do-craque`, `pwa-e-push` |
-| **Toca em** | 26a: `schema.prisma` (models novos `SeasonAwards`, `SeasonAwardsCategory`, `SeasonAwardsBallot`, `SeasonAwardsPick`, `SeasonAwardWinner`; enum `SeasonAwardCategory`; relações de volta em `Group` e `Membership`), `packages/domain/src/season/`, `packages/domain/src/season-awards/`, `packages/domain/src/notifications/`, `packages/shared/src/season-awards.ts`, `packages/shared/src/push.ts`, `apps/api/src/season-awards/`, `apps/api/src/internal/`, `apps/api/src/push/`, `apps/web/src/features/season-awards/`, `apps/web/src/features/feed/` (card do Início), rotas do web. 26b: `apps/web/src/features/season-awards/reveal/`, reuso de `apps/web/src/features/pack/` |
+| **Toca em** | 26a: `schema.prisma` (models novos `SeasonAwards`, `SeasonAwardsCategory`, `SeasonAwardsBallot`, `SeasonAwardsPick`, `SeasonAwardWinner`; enum `SeasonAwardCategory`; relações de volta em `Group` e `Membership`), `packages/domain/src/season/`, `packages/domain/src/season-awards/`, `packages/domain/src/notifications/`, `packages/shared/src/season-awards.ts`, `packages/shared/src/push.ts`, `apps/api/src/season-awards/`, `apps/api/src/internal/`, `apps/api/src/push/`, `apps/web/src/features/season-awards/`, `apps/web/src/features/feed/` (card do Início), rotas do web. 26b: `apps/web/src/features/season-awards/reveal/`, reuso de `apps/web/src/features/pack/`; volta 2 também `docs/design/DESIGN.md` (exceção de tempo) |
 
 Protótipos: `docs/design/prints/melhores-do-ano/prototipo/portao-1.png` (Portão 1: votação e a primeira ideia de
 revelação, telas 1 a 4 valem para a 26a) e `portao-1b*.png` (revelação, esperando o dono). Gerados por `gen.mjs` /
-`gen-1b.mjs`; não são código do app.
+`gen-1b.mjs`; não são código do app. Rodada de design da 26b: `portao-1c.png` (gerador `gen-1c.mjs`): os 14
+pacotinhos, as entradas quadro a quadro, as cartas abertas de cada identidade (empate, vaga de 2, sem votos, ninguém,
+VOCÊ!, apelido de 10 letras), o liberar todos, o trancado e a imagem 1080×1350.
 
 ## Produto
 
@@ -308,6 +310,68 @@ Empate: os rostos lado a lado na carta ("2 EMPATADOS"); nas vagas de 2 do time, 
 premiado ganha o selo **VOCÊ!**. Sem vencedor: carta "sem votos" (votação) ou "ninguém" (números), sem compartilhar.
 Reduzir movimento: sem tremer nem entrada; a carta aparece direto. Telas de 320 a 430 px e desktop em coluna; toque ≥ 44 px.
 
+### Movimento (Impeccable animate + polish, 22 dez 2026, antes do código)
+Pedido do dono no Portão 1 da rodada de design. Segue a linguagem que o app já tem (`docs/design/DESIGN.md` › Movimento:
+grandes momentos até 2 s, sempre com "Pular"; pixel art em degraus `steps()`, sem suavizar; reduzir movimento vai direto
+ao quadro final com fade). Só `transform` e `opacity`; nada de `top/left/width/height` animado nem blur.
+
+**Tese:** o momento autoral é **abrir um pacotinho**: a entrada própria do prêmio diz *qual* prêmio é antes de dizer
+*quem*, e a carta **fica**. Todo o resto (hub, destrancar, admin) é retorno de estado, curto e discreto.
+
+**Reuso (`apps/web/src/index.css`):** `pack-shake` (700 ms), `pack-flap` + `pack-light` (rasgo), `pack-flash` (280 ms),
+`pack-wobble` (laço de 2400 ms), `final-in`, `vs-fade`, `digit-bump` (220 ms), `row-in`, `Sheet` (180/100 ms). Keyframes
+novos só para as entradas, com prefixo `award-` e em degraus.
+
+| Momento | Movimento | Tempo |
+|---|---|---|
+| Pacote principal (1ª vez no aparelho) | toque → `pack-shake` → rasgo (`pack-flap` + `pack-light`) → os 14 pacotinhos saem do centro do pacote para a sua célula (transform do centro até a célula, `steps(4)`, 30 ms entre um e outro) | ≤ 1,9 s; "Pular" vai ao hub |
+| Pacote principal parado | `pack-wobble` (o que o Início já usa), parado com reduzir movimento | laço |
+| Pacotinho liberado e não aberto | `pack-wobble`, **só nesses**; o laço para com a aba escondida (`visibilitychange`) | laço |
+| Abrir um pacotinho | 3 tempos: **adereço** da identidade (≈ 600 ms) → **impacto** (`pack-flash`, 280 ms) → **carta** (`final-in`, 320 ms) | ≈ 1,2 s + carta, ≤ 2 s |
+| Toque para pular | qualquer toque/Enter/Espaço no palco, ou a tecla "Pular" (≥ 44 px, no canto como no pacote do Craque), vai direto à carta; timers limpos ao sair da tela | imediato |
+| Carta que fica | sem avançar sozinha; o foco vai ao título da carta e o leitor de tela anuncia "Artilheiro: Leleco, 14 gols" (ou "sem votos"/"ninguém") | — |
+| Voltar ao hub | a célula aberta aparece já aberta, com um carimbo (`digit-bump`) uma vez; os outros não reanimam | 220 ms |
+| Destrancar ao vivo (refetch) | o cadeado cai e some (`translateY` + `opacity`, `steps(3)`), a cor do pacotinho entra por cima (`opacity`, `steps(3)`) e ele começa a balançar; o "N de 14" bate (`digit-bump`); `role="status"` educado: "Mais Craques liberado" | 240 ms + 200 ms |
+| Liberar todos | o mesmo destrancar, 60 ms entre células, no máximo 600 ms de atraso somado | ≤ 1,1 s |
+| Admin: LIBERAR PRÓXIMO | pessimista: a tecla fica "LIBERANDO…" e desabilitada até o 200; depois a célula destranca como acima e o bloco "PRÓXIMO PRÊMIO" troca com `row-in`; erro em texto (`SEASON_AWARDS_ERROR_LABELS`) sem mexer na grade | 200 ms |
+| Toque num trancado | o cadeado da célula treme curto (240 ms, `steps(2)`) e abre a gaveta "Esse ainda está trancado…" | 240 ms + gaveta |
+
+**As entradas (o adereço de cada identidade, ≈ 600 ms, depois flash e carta):**
+
+| Prêmio | Adereço |
+|---|---|
+| Artilheiro | a bola de fogo cruza na diagonal (`translate`, `steps(6)`) e acerta o centro |
+| Garçom | a cartola gira um quarto de volta (`steps(3)`) e o prêmio sobe de dentro dela |
+| Paredão | três fileiras de tijolos sobem uma por vez (`scaleY` com origem embaixo, `steps(3)` cada) e o muro cai |
+| Mais vitórias | a taça sobe do pé da carta (`translateY`, `steps(5)`) e dá o brilho no alto |
+| Mais Craques | chuva de no máximo 16 estrelinhas (`translateY`, `steps(6)`, atrasos fixos, sem aleatório) |
+| Melhor nota | o pódio sobe na ordem 3º, 2º, 1º (`scaleY`, 150 ms cada); o rosto do 1º chega por último |
+| Time (5 vagas) | a camisa desce no gramado (`translateY`, `steps(5)`) e pousa na vaga, que acende |
+| Avulso do Ano | a bola quica três vezes, cada quique menor (`translate`, `steps(4)`) |
+| Revelação do Ano | o foguete acende, treme e sobe com rastro (`translateY`, `steps(6)`) e estoura em luz (flash ciano) |
+| Craque do Ano | a coroa cai (`translateY`, `steps(5)`), a tela escurece, holofote (`opacity`) e o walkout do boneco; o único que passa de 1,2 s (≤ 2 s, como o Craque do pacote da rodada) |
+
+**Reduzir movimento (`prefers-reduced-motion: reduce`):** sem tremer, sem balançar, sem entrada nem saída dos 14; o pacote
+principal vai ao hub com `vs-fade`; o pacotinho vai direto à carta com `vs-fade`; destrancar troca cadeado por cor com
+fade de 150 ms, sem queda; o "N de 14" troca sem bater. O que confirma uma ação continua visível (cor, contagem, aviso).
+
+**Desempenho:** nada de loop em célula trancada ou aberta; partículas com teto fixo; `will-change` só durante a entrada;
+fundos dos pacotinhos são CSS estático. O palco da entrada é isolado (`contain: paint`). Conferir no Playwright em 320 px
+com a CPU 4× mais lenta: a entrada não trava e o "Pular" responde.
+
+**Polish (vale para o QA):** cada célula é um botão com nome ("Artilheiro, aberto: Leleco" / "Mais vitórias, liberado,
+abrir" / "Craque do Ano, trancado"), foco visível, ≥ 44 px (em 320 px a célula tem ~89 px); a carta e a gaveta com borda
+grossa, sombra dura e entrada curta; "Craque do Ano" com A maiúsculo em todo lugar; apelido numa linha só (encolhe a
+fonte a partir de 9 letras largas, nunca quebra 9+1) na carta, no hub, na cédula, no resumo, em "Faltam votar" e no
+Início; COMPARTILHAR com estado de carregando, como o compartilhar do resultado; console sem erros.
+
+### Decisões do dono desde a 26a (kickoff da 26b, 22 dez 2026)
+- Confraternização em **17/01/2027** (D). Prazos da votação e da revelação relativos a ela.
+- Nome confirmado: **Revelação do Ano** (título) e **Revelação** (rótulo curto).
+- Na 26b: uniformizar **"Craque do Ano"** (rótulo em `SEASON_AWARD_LABELS` e textos) e acabar com a quebra 9+1 de apelidos
+  com 10 letras largas (cédula, resumo, "Faltam votar", Início e as cartas novas: o apelido cabe numa linha, encolhendo).
+- O admin revê as categorias antes de abrir a votação em produção; a 26b não mexe nisso.
+
 ### Cenários da 26b
 | Id | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
@@ -324,12 +388,117 @@ Reduzir movimento: sem tremer nem entrada; a carta aparece direto. Telas de 320 
 | R11 | já vi o pacote principal | volto à tela | abre direto no hub, com os abertos guardados | Playwright |
 | R12 | votação fechada, nada liberado | jogador entra na tela | pacote principal trancado: "A premiação sai na confraternização" | Playwright |
 | R13 | 14 pacotinhos | 320, 375, 390, 430 px e desktop | grade sem sobreposição nem texto cortado | Playwright |
+| R14 | entrada rodando | toque, Enter ou "Pular" | vai direto à carta; a carta não avança sozinha; o foco vai ao título | componente + Playwright |
+| R15 | apelido de 10 letras largas / qualquer tela | carta, hub, cédula, resumo, "Faltam votar", Início | numa linha só, sem quebra 9+1; "Craque do Ano" com A maiúsculo | componente + Playwright |
 
 ### Tamanho e cortes da 26b
 4 dias de equipe com QA, mais a volta de design (a categoria a mais só soma uma identidade). A ordem dos cortes não mudou:
 1) o minicampo do time vira a carta simples com a etiqueta da posição; 2) as entradas próprias viram uma entrada comum na
 cor do prêmio (as identidades ficam); 3) a página de rever depois da festa é o próprio hub. Compartilhar e as identidades
 não saem (pedido do dono).
+
+### Volta 2: ritmo com suspense e Seleção da temporada (pedido do dono, 23 dez 2026)
+O dono testou o PR #119 e pediu entradas mais longas, com suspense, e a Seleção num pacote só. Protótipo aprovado
+("Aprovado, pode seguir para o código", 23 dez 2026, com as 5 suposições abaixo): `docs/design/prints/melhores-do-ano/prototipo/index-2.html`
+(roda no navegador; menu por cena, Repetir, reduzir movimento, celular de 320 px), gerador `gen-2.mjs` (sprites, mapas,
+tempos e keyframes saem dele) e storyboards `portao-2.png` (390 px), `portao-2-320.png` e `portao-2-hub.png`. Front só:
+nenhuma mudança de contrato nem de API. **Esta seção substitui**, onde conflitar, a tabela "As entradas", a linha
+"Abrir um pacotinho" da tabela de movimento, o pacotinho de cada posição do time e o "prêmio só do 1º" da Melhor nota.
+
+**Exceção ao `DESIGN.md` (decisão do dono):** os grandes momentos do app vão até 2 s; a revelação dos Melhores do ano vai a
+~5 s por prêmio, ~9 s no Craque do Ano e ~6 s por jogador na Seleção, sempre com "Pular" visível e funcionando desde o
+primeiro quadro. Registrado também no `DESIGN.md` › Movimento.
+
+#### Hub: 10 pacotinhos
+- Ordem: os 6 dos números, **Seleção da temporada** (célula larga, as 3 colunas), Avulso do Ano, Revelação do Ano,
+  Craque do Ano. Posição desligada não aparece; com as 5 desligadas, não há célula da Seleção (fica 6 + 3 = 9, ou menos).
+- "N de M liberados": M = número de células; a Seleção conta 1 e só conta como liberada quando **todas as posições ligadas**
+  estão liberadas.
+- Estados da Seleção: trancada (alguma posição ligada ainda trancada) · liberada ("ABRIR", balançando) · aberta
+  (**campinho 1-2-3-1 com os rostos dos vencedores** nas vagas; empate com os rostos menores; sem votos com a camisa vazia).
+- "Aberta" fica no aparelho como as outras (`localStorage`), marcada ao chegar à foto (no fim ou pelo "Pular").
+  Saiu no meio? Volta a abrir do começo.
+
+#### Admin: liberar a Seleção com um toque
+- Quando o primeiro trancado da ordem é uma posição, o bloco diz "PRÓXIMO PRÊMIO: SELEÇÃO DA TEMPORADA" e a tecla
+  LIBERAR PRÓXIMO manda, **em sequência**, `POST .../reveal { category }` para cada posição ligada e ainda trancada, na ordem
+  GOALKEEPER, DEFENDERS, WINGERS, MIDFIELDER, FORWARD (até 5 chamadas; uma por vez, pelo `single-flight` que já existe).
+- Falhou no meio: para, mostra o erro em texto (`SEASON_AWARDS_ERROR_LABELS`) e refaz o fetch; a Seleção continua trancada
+  (só abre com todas liberadas) e o próximo toque libera só as que faltam. `AWARD_ALREADY_REVEALED` (outro admin liberou
+  junto) não é erro: pula para a próxima posição.
+- Não é atômico; para uma liberação de uma vez só seria preciso API nova (fora desta volta, decisão do dono).
+- "Liberar todos" não muda (`POST` sem `category`).
+
+#### Ritmo de cada prêmio (5 s; Craque 9 s)
+Base comum, em ms desde o toque: adereço próprio 300–2600 → holofote (cone de luz) 2400 → **walkout** 2600–3800 (a
+silhueta vem do fundo, de pequena e escura a grande, sob a luz; boneco grande, 24 linhas de arte) → cor e faixa com o
+apelido 3800 → flash 4300 → **carta 4500** (fica). O rótulo do prêmio e o "Pular" somem na carta, para não cobrir o título.
+Empate ou vaga de 2: os vencedores fazem o walkout lado a lado, menores. Sem vencedor: sem walkout; o adereço termina
+na carta "sem votos"/"ninguém".
+
+| Prêmio | Adereço (o que o protótipo mostra) |
+|---|---|
+| Artilheiro | perna com chuteira (calção, meião listrado, travas) chuta; a bola cruza até o gol, a rede estufa e "GOL!" grande com contorno |
+| Garçom, Paredão, Mais vitórias, Avulso, Revelação | o adereço da volta 1 esticado ao novo tempo (cartola, muro, taça, bola quicando, foguete) |
+| Mais Craques | fundo de show escuro; braço de maestro (manga, punho, mão e batuta) rege 4 tempos; chuva de estrelas cheias que se sobrepõem de verdade (3 tamanhos, até 20, atrasos fixos); no walkout, anel de 5 estrelas e a batuta na mão |
+| Melhor nota | o pódio sobe devagar: 3º (400), 2º (1600), luz e 1º (3100), cada um com o boneco e o apelido logo depois; faíscas no 1º; a carta mostra o pódio pequeno com o 1º em destaque, **sem** "O prêmio é só do 1º" |
+| Craque do Ano (9 s, carta 8500) | fachos varrendo; a coroa desce (300–3000), balança e **pousa na cabeça** do boneco no walkout; boneco maior; cone dourado pulsa (5600); confete (7400) |
+
+#### Seleção da temporada (substitui as 5 cartas de posição)
+1. Abrir o pacote: rasga como os outros e mostra o **campo** (gramado listrado, formação 1-2-3-1) com uma carta virada
+   em cada vaga ligada. Cabeçalho "VEZ: GOLEIRO" → "VEZ: ZAGUEIROS (2)" → "VEZ: ALAS (2)" → "VEZ: MEIO-CAMPO" →
+   "VEZ: ATACANTE" → "SELEÇÃO COMPLETA". A carta da vez pulsa com "TOQUE"; as outras esperam.
+2. **Cada toque revela uma posição** (~6 s por jogador): a carta vai ao centro, treme e estoura → holofote e flash →
+   walkout do boneco → apelido numa faixa preta → aos 5 s o boneco voa para a vaga e **fica** (aceso; o resto do campo
+   fica escurecido durante o walkout). Vaga de 2: **um toque revela os dois em sequência** (12 s).
+3. **Empate**: os empatados entram juntos, menores, com a etiqueta EMPATE, e vão juntos para a vaga, na foto e na legenda.
+4. **Sem votos**: a carta mostra SEM VOTOS e a vaga fica com a **camisa vazia** (curto, sem walkout); fora da foto.
+   Posição desligada: sem carta e sem lugar no campo nem na foto.
+5. **Foto do time** (~5,5 s, depois da última posição): pré-jogo com arquibancada e trave ao fundo; **em pé** atrás
+   goleiro, zagueiros e meio; **agachados** na frente alas e atacante (com sombra e a bola); contagem 3-2-1, flash,
+   moldura inclinada "SELEÇÃO DA TEMPORADA N" e legenda "EM PÉ: … / AGACHADOS: …" com os apelidos; COMPARTILHAR A FOTO
+   (imagem 1080×1350 no padrão do compartilhar dos prêmios) e "‹ PRÊMIOS".
+6. "Pular" vai direto à foto (todos já nas vagas). Toque fora da carta da vez não faz nada.
+7. Leitor de tela: cada vaga revelada anuncia "Goleiro: Paredão" (ou "Zagueiros: Rafa e Wallington", "sem votos");
+   na foto, o foco vai ao título.
+
+#### Reduzir movimento
+Prêmios: direto à carta com `vs-fade`, como hoje. Seleção: o toque põe o vencedor na vaga com fade, sem walkout; "Pular"
+e a foto aparecem direto, sem contagem nem flash.
+
+#### Desempenho (o orçamento de `docs/02-arquitetura.md` continua valendo)
+Só `transform` e `opacity`, degraus (`steps()`), sem rAF nem blur; partículas com teto fixo (estrelas ≤ 20, confete com
+teto); `will-change` só durante a entrada; palco com `contain: paint`; sprites novos em SVG/CSS estático. Bundle dentro do
+`bundle-budget.json` (a revelação continua em pedaço preguiçoso; avisar se passar). CPU 4× em 320 px: nenhum quadro
+acima de 50 ms no build de produção e o "Pular" responde.
+
+#### Cenários da volta 2
+| Id | Dado | Quando | Então | Teste |
+|---|---|---|---|---|
+| S1 | prêmio liberado | abre | adereço → holofote → walkout → carta aos ~4,5 s (Craque ~8,5 s); a carta fica; rótulo e Pular somem na carta | lógica + Playwright |
+| S2 | entrada rodando (qualquer prêmio ou jogador da Seleção) | toque fora, Enter, Espaço ou "Pular" | prêmio: vai à carta; Seleção: vai à foto; timers limpos | lógica + Playwright |
+| S3 | Artilheiro | abre | chute, bola no gol, rede estufa, GOL! | Playwright (prints) |
+| S4 | Mais Craques | abre | maestro rege, estrelas se sobrepõem, anel e batuta no walkout | Playwright (prints) |
+| S5 | Melhor nota | abre | 3º, 2º, 1º em tempos separados; sem "O prêmio é só do 1º" | componente + Playwright |
+| S6 | Craque do Ano | abre | coroa desce, balança e pousa na cabeça; confete; ~9 s | Playwright (prints) |
+| S7 | hub com as 5 posições ligadas | carrega | 10 células na ordem 6 + Seleção (larga) + 3; "N de 10" | componente + Playwright |
+| S8 | posições desligadas (algumas / todas) | carrega | sem carta nem vaga das desligadas / sem célula da Seleção e M menor | lógica |
+| S9 | Seleção com alguma posição trancada | jogador toca | aviso de trancado | Playwright |
+| S10 | admin, próximo é posição | LIBERAR PRÓXIMO | até 5 POSTs em sequência, só as ligadas e trancadas; Seleção destranca no admin e, em até 10 s, no jogador | componente (sequência) + Playwright |
+| S11 | admin, falha no meio / 409 | LIBERAR PRÓXIMO | erro em texto, Seleção trancada, novo toque libera só as que faltam / 409 pula | componente |
+| S12 | Seleção liberada | toca a carta da vez | ~6 s, o boneco vai para a vaga e fica; cabeçalho avança; vaga de 2 revela os dois em sequência | Playwright |
+| S13 | empate / sem votos | revela a posição | juntos, menores, EMPATE (vaga, foto, legenda) / SEM VOTOS e camisa vazia, fora da foto | componente |
+| S14 | última posição revelada ou Pular | — | foto: em pé goleiro, zagueiros e meio; agachados alas e atacante; legenda com os apelidos; COMPARTILHAR A FOTO gera 1080×1350 | componente + Playwright |
+| S15 | Seleção aberta | volta ao hub / reabre o app | célula com o campinho e os rostos; reabrir mostra a foto direto ou refaz (Repetir) | Playwright |
+| S16 | reduzir movimento | abre prêmio e Seleção | carta direto; Seleção sem walkout, foto direta | Playwright |
+| S17 | 320, 375, 390, 430 px e desktop | todas as cenas | sem sobreposição (cabeçalho × Pular, nome × nome na vaga, título da carta, legenda da foto) nem texto cortado | Playwright |
+| S18 | orçamento | build de produção, CPU 4× | nenhum quadro > 50 ms; bundle dentro do orçamento; só transform/opacity | Playwright + build |
+
+Os cenários R1–R15 continuam valendo, com a troca: R6 sem "o prêmio só do 1º"; R7 "vaga de 2" passa a ser na Seleção.
+
+**Cortes, se apertar (nesta ordem):** 1) COMPARTILHAR A FOTO fica só com download; 2) o braço do maestro vira só as estrelas
+com o anel; 3) a foto perde a arquibancada (fica o gramado e a trave). O ritmo, o walkout em todos, o chute do Artilheiro,
+o pódio lento, a coroa que pousa e a Seleção por toque não saem.
 
 ## Fora do escopo
 - Separar Ranking, Recordes e Perfil por temporada (fatia 28 `temporadas`).
@@ -368,3 +537,40 @@ especial; 14 pacotinhos; cortes aceitos; data da festa ainda a marcar (seguem os
 
 Para o dono decidir (não reprova): com 10 letras largas o apelido quebra 9+1 no quadrado da cédula, dentro da caixa.
 Álbum: `docs/design/prints/premios-votacao/` (README com a ordem do fluxo).
+
+### 26b `premios-revelacao`: 2 voltas, APROVADO em 22 dez 2026
+- **Volta 1** (reprovada): o pacotinho de Melhores zagueiros/alas dizia "2 EMPATADOS" numa vaga de 2 sem empate (F1); o teste do R7 não conferia a ausência do COMPARTILHAR sem vencedor (F2). Junto: hub limitado a 430 px no desktop, anúncio no plural, R14 em teste de lógica (`stage-machine.ts`) e um pedido de liberar por vez (`single-flight.ts`).
+- **Volta 2** (aprovada): F1 e F2 corrigidos com teste que reproduz; empate só quando há mais vencedores que vagas (pacotinho, carta e imagem); regressão de R1–R15 sem falha; console limpo.
+
+| Cenários | Resultado |
+|---|---|
+| R1–R6, R10–R13 (telas) | ✅ Playwright contra a API real, jogador e admin ao mesmo tempo; destrancar ao vivo em ~5–8 s no jogador |
+| R7, R8, R9 | ✅ componente + navegador; imagem 1080×1350 por Web Share e por download, sem o selo VOCÊ! |
+| R14 pular | ✅ lógica (toque, Enter, Espaço, Pular, tempo) + navegador; com CPU 4× o Pular responde em ~220 ms |
+| R15 10 letras / "Craque do Ano" | ✅ uma linha na carta, hub, cédula, resumo, "Faltam votar" e Início |
+| Larguras | ✅ 320, 375, 390, 430 e 1280 px sem sobreposição nem rolagem horizontal; toque ≥ 44 px |
+| Pronto na raiz | ✅ lint, typecheck, test, build |
+
+- **Volta 3** (desempenho, orçamento do dono, aprovada): `4c2a0e5` pausa a neve na cena do pacote e o balanço fora da tela, e a janela de novidades não abre por cima. CPU 4× em 320 px: nenhum quadro acima de 50 ms no build de produção (pior 18 ms, "Liberar todos"); em dev o "Liberar todos" chegou a 52 ms uma vez (React em modo dev). Bundle dentro do `bundle-budget.json` (JS inicial 124,4/150 kB, maior pedaço 36,3/40), só `transform`/`opacity`, sem rAF, `will-change` em 2 elementos, canvas só no compartilhar.
+
+Detector do Impeccable: um aviso de "bounce" em `reveal.css` (`award-bounce`), exceção intencional: é a bola do Avulso do Ano quicando, em degraus, como o protótipo aprovado.
+Para o dono decidir (não reprova): no desktop o cabeçalho do hub fica alinhado à esquerda da coluna, e a grade de 430 px, centralizada; apelido de 10 letras largas fica pequeno na célula do hub em 320 px.
+Álbum: `docs/design/prints/premios-revelacao/` (README com a ordem do fluxo).
+
+### 26b volta 2 (ritmo e Seleção da temporada): 3 voltas, APROVADO em 23 dez 2026
+- **Volta 1** (reprovada): empate sem EMPATE na foto, na legenda e na imagem (F1, S13); "VEZ: ZAGUEIROS (2)" invadindo o Pular em 320 px (F2, S17); faltava teste de componente do S11 (F3). Junto: COMPARTILHAR A FOTO numa linha em 320 px e apelidos das vagas fora da frente do walkout.
+- **Volta 2** (reprovada só por teste): F1–F3 e os pedidos pequenos aprovados no navegador em 320–1280 px; faltava teste para quem vence sozinho numa vaga com empate não levar EMPATE (F4).
+- **Volta 3** (aprovada): F4 coberto (`selection-tie.test.tsx`, `selection.test.ts`), conferido revertendo a regra antiga (os testes falham).
+
+| Cenários | Resultado |
+|---|---|
+| S1–S6 entradas | ✅ carta aos ~4,5 s (Craque ~8,6 s); chute e GOL!, maestro com 20 estrelas, pódio 3º→2º→1º sem "só do 1º", coroa que pousa |
+| S7–S11 hub e admin | ✅ 10 células (9 sem a Seleção), liberar a Seleção com 5 POSTs em sequência, falha no meio e 409 (componente + navegador); jogador destranca em ≤ 10 s |
+| S12–S16 Seleção | ✅ ~6 s por jogador, vaga de 2 em sequência, empate, sem votos, foto com em pé/agachados e legenda, 1080×1350, campinho no hub, reduzir movimento |
+| S17 larguras | ✅ 320, 375, 390, 430 e 1280 px sem sobreposição nem corte |
+| S18 orçamento | ✅ CPU 4× em 320 px no build de produção: pior quadro 16–17 ms, Pular 29–59 ms; JS inicial 124,4/150 kB, maior pedaço 36,3/40, CSS 20,9/25, total 335,8/400; só transform/opacity |
+| R1–R15 | ✅ regressão sem falha |
+| Pronto na raiz | ✅ lint, typecheck, test (domain 601, shared 27, api 1044, web 1436), build |
+
+Para o dono decidir (não reprova): com alas empatados, a fila agachada da foto fica deslocada (o bloco do empate não se separa); com empate, a legenda separa todos com ";"; o texto do Web Share não cita o empate; no desktop os bonecos da foto ficam pequenos; a célula da Seleção balançando encosta 2–5 px na fileira de cima; TOQUE aparece nas duas cartas de uma vaga de 2.
+Álbum: `docs/design/prints/premios-revelacao/` (prefixo `v2-`, seção "Volta 2" do README).

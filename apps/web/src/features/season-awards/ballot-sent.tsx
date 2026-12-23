@@ -1,6 +1,7 @@
 import type { SeasonAwardsView } from '@fut-stats/shared';
 import { Button } from '../../components/ui/button';
 import { FaceDisc } from '../../components/ui/avatar';
+import { FitName } from '../../components/ui/fit-name';
 import { PixelText } from '../../components/ui/pixel-text';
 import { formatDeadlineAt } from '../voting/deadline';
 import { AwardsFrame } from './awards-frame';
@@ -36,12 +37,10 @@ export function BallotSent({ view, onChange }: { view: SeasonAwardsView; onChang
               {row.picked.map((candidate) => (
                 <span
                   key={candidate.membershipId}
-                  className="flex min-h-10 max-w-full min-w-0 items-center gap-2.5"
+                  className="flex min-h-10 w-full min-w-0 items-center gap-2.5 min-[400px]:w-[calc(50%-8px)]"
                 >
                   <FaceDisc avatar={candidate.avatar} team={null} size={32} className="shrink-0" />
-                  <PixelText wrap className="min-w-0 break-words">
-                    {candidate.nickname}
-                  </PixelText>
+                  <FitName className="flex-1">{candidate.nickname}</FitName>
                 </span>
               ))}
             </div>

@@ -2,6 +2,7 @@ import type { SeasonAwardsView } from '@fut-stats/shared';
 import { useState, type ReactNode } from 'react';
 import { Button } from '../../components/ui/button';
 import { FaceDisc } from '../../components/ui/avatar';
+import { FitName } from '../../components/ui/fit-name';
 import { PixelText } from '../../components/ui/pixel-text';
 import { Sheet } from '../../components/ui/sheet';
 import { Meter } from '../voting/meter';
@@ -45,13 +46,10 @@ export function AdminPanel({ view, children, onClose, closing }: AdminPanelProps
               {pending.map((member) => (
                 <li
                   key={member.membershipId}
-                  className="flex min-h-10 max-w-full min-w-0 items-center gap-2.5"
+                  className="flex min-h-10 w-full min-w-0 items-center gap-2.5 min-[400px]:w-[calc(50%-8px)]"
                 >
                   <FaceDisc avatar={member.avatar} team={null} size={32} className="shrink-0" />
-                  {/* Apelido comprido quebra dentro da linha, inteiro: nunca sai da caixa */}
-                  <PixelText wrap className="min-w-0 break-words">
-                    {member.nickname}
-                  </PixelText>
+                  <FitName className="flex-1">{member.nickname}</FitName>
                 </li>
               ))}
             </ul>

@@ -6,6 +6,7 @@ import { Button } from '../../components/ui/button';
 import { Icon } from '../../components/ui/icons';
 import type { NoticeData } from '../../components/ui/notice';
 import { PixelDigits } from '../../components/ui/pixel-digits';
+import { FitName } from '../../components/ui/fit-name';
 import { PixelText } from '../../components/ui/pixel-text';
 import { MenuItem, RowMenu } from '../../components/ui/row-menu';
 import { Sheet } from '../../components/ui/sheet';
@@ -52,9 +53,7 @@ export function PostCard({ groupId, post, index, notify }: PostCardProps) {
         <MemberAvatar nickname={post.author.nickname} avatar={post.author.avatar} size={40} />
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <PixelText wrap className="[overflow-wrap:anywhere]">
-              {post.author.nickname}
-            </PixelText>
+            <FitName hug>{post.author.nickname}</FitName>
             {post.author.role === 'ADMIN' && <Badge label="Admin" variant="admin" />}
           </span>
           <span className="flex flex-wrap items-center gap-x-2">

@@ -22,9 +22,9 @@ describe('grade de rostos da cédula (V22, V24)', () => {
     expect(out).not.toContain('draggable');
   });
 
-  it('o apelido nunca passa do quadrado: quebra dentro dele, inteiro, sem reticências', () => {
+  it('o apelido fica numa linha só dentro do quadrado, inteiro, sem reticências (R15)', () => {
     const out = html([]);
-    expect(out).toContain('break-words');
+    expect(out).toContain('whitespace-nowrap">RAFA');
     expect(out).toContain('min-w-0');
     expect(out).not.toContain('truncate');
     expect(out).not.toContain('text-ellipsis');

@@ -7,6 +7,7 @@ import {
 import { useState, type FormEvent } from 'react';
 import { Button } from '../../components/ui/button';
 import { Icon } from '../../components/ui/icons';
+import { FitName } from '../../components/ui/fit-name';
 import { PixelText } from '../../components/ui/pixel-text';
 import { Sheet } from '../../components/ui/sheet';
 import { ErrorState } from '../../components/ui/states';
@@ -93,7 +94,7 @@ function CommentRow({
       <MemberAvatar nickname={comment.author.nickname} avatar={comment.author.avatar} size={32} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="flex flex-col gap-1">
-          <PixelText wrap>{comment.author.nickname}</PixelText>
+          <FitName>{comment.author.nickname}</FitName>
           <PixelText className="text-text-muted">{postWhen(comment.createdAt)}</PixelText>
         </span>
         <p className="text-base whitespace-pre-wrap [overflow-wrap:anywhere]">{comment.text}</p>

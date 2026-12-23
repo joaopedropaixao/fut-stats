@@ -1,6 +1,7 @@
 import type { AwardsCandidate } from '@fut-stats/shared';
 import type { CSSProperties } from 'react';
 import { FaceDisc } from '../../components/ui/avatar';
+import { FitName } from '../../components/ui/fit-name';
 import { Icon } from '../../components/ui/icons';
 import { PixelText } from '../../components/ui/pixel-text';
 import { cn } from '../../lib/cn';
@@ -44,11 +45,9 @@ export function CandidateGrid({ label, candidates, chosen, onToggle }: Candidate
             )}
           >
             <FaceDisc avatar={candidate.avatar} team={null} size={56} />
-            <span className="flex min-w-0 max-w-full flex-col items-start gap-1.5 min-[380px]:items-center">
-              {/* O apelido nunca passa da borda do quadrado: se não cabe numa linha (10 letras largas), quebra dentro dele, inteiro */}
-              <PixelText wrap className="max-w-full text-left break-words min-[380px]:text-center">
-                {candidate.nickname}
-              </PixelText>
+            <span className="flex min-w-0 flex-1 flex-col items-start gap-1.5 min-[380px]:w-full min-[380px]:flex-none min-[380px]:items-center min-[380px]:px-1.5">
+              {/* O apelido fica numa linha só: se não cabe (10 letras largas), a fonte encolhe */}
+              <FitName className="text-left min-[380px]:text-center">{candidate.nickname}</FitName>
               <span className="flex flex-col items-start gap-1 min-[380px]:items-center">
                 {candidate.guest && <GuestTag className="px-0.5" />}
                 {picked && (

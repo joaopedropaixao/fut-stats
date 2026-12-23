@@ -4,7 +4,7 @@ import {
   type SeasonAwardsView,
 } from '@fut-stats/shared';
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router';
+import { Navigate, useParams } from 'react-router';
 import { ErrorState, SkeletonList } from '../../components/ui/states';
 import { PixelText } from '../../components/ui/pixel-text';
 import { useNotice } from '../../components/ui/use-notice';
@@ -70,6 +70,8 @@ function Heading({ season, seasonNumber }: { season: number | null; seasonNumber
 function Content({ groupId, season }: { groupId: string; season: number }) {
   const awards = useSeasonAwards(groupId, season);
   const view = awards.data;
+  // Já tem prêmio liberado: o aviso, o push e o Perfil caem direto nos pacotinhos
+  if (view?.revealStarted) return <Navigate to={`/premiacao/${season}/abrir`} replace />;
   return (
     <>
       <Heading season={season} seasonNumber={view?.seasonNumber ?? null} />

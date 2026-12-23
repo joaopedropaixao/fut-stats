@@ -191,31 +191,26 @@ export function EditPanel({
   );
 }
 
-/** Votação fechada: o resultado fica guardado; o admin libera na confraternização (a tela de liberar vem na próxima entrega). */
+/** Votação fechada: o resultado fica guardado; o admin libera na confraternização, pelos pacotinhos. */
 export function ClosedPanel({ view }: { view: SeasonAwardsView }) {
-  const revealed = view.revealStarted;
   return (
-    <AwardsFrame
-      label={revealed ? 'Premiação liberada' : 'Prêmios guardados até a confraternização'}
-      title={revealed ? 'Premiação liberada' : 'Votação encerrada'}
-    >
+    <AwardsFrame label="Prêmios guardados até a confraternização" title="Votação encerrada">
       <span className="inline-flex items-start gap-2 text-gold">
         <Icon name="lock" size={18} className="mt-0.5 shrink-0" />
-        <PixelText wrap>
-          {revealed ? 'Já tem prêmio liberado' : 'Prêmios guardados até a confraternização'}
-        </PixelText>
+        <PixelText wrap>Prêmios guardados até a confraternização</PixelText>
       </span>
       <p className="text-sm text-text-muted">
         {view.endReason === 'ADMIN_CLOSED'
           ? 'O admin encerrou a votação.'
           : 'A votação fechou no prazo.'}{' '}
-        {`${view.progress.voted} de ${view.progress.total} votaram.${revealed ? '' : ' Ninguém vê o resultado antes de o admin liberar.'}`}
+        {`${view.progress.voted} de ${view.progress.total} votaram. Ninguém vê o resultado antes de o admin liberar.`}
       </p>
       {view.permissions.reveal && (
         <p className="text-sm text-text-muted">
-          Na confraternização, o admin libera os prêmios por aqui.
+          Na confraternização, o admin libera os prêmios pelos pacotinhos.
         </p>
       )}
+      <RouteButton to={`/premiacao/${view.season}/abrir`} label="Ver os pacotinhos" block />
     </AwardsFrame>
   );
 }

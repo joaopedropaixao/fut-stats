@@ -53,7 +53,7 @@ export const SEASON_AWARD_LABELS: Readonly<Record<SeasonAwardCategory, string>> 
   FORWARD: 'Melhor atacante',
   CASUAL_OF_THE_YEAR: 'Avulso do Ano',
   BREAKTHROUGH: 'Revelação do Ano',
-  PLAYER_OF_THE_YEAR: 'Craque do ano',
+  PLAYER_OF_THE_YEAR: 'Craque do Ano',
 };
 
 /** Etiqueta curta de cada prêmio (pacotinho e carta da revelação): igual ao nome, menos a Revelação do Ano. */

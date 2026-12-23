@@ -1,5 +1,6 @@
 import type { SeasonAwardsView } from '@fut-stats/shared';
 import { renderToString } from 'react-dom/server';
+import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { config } from './fixtures';
 import { ClosedPanel, PrizeList } from './panels';
@@ -19,18 +20,25 @@ const view = (over: Partial<SeasonAwardsView> = {}) =>
 
 const text = (html: string) => html.replaceAll(/<[^>]+>/g, '');
 
+const renderClosed = () =>
+  renderToString(
+    <MemoryRouter>
+      <ClosedPanel view={view()} />
+    </MemoryRouter>,
+  );
+
 describe('votação fechada (V23)', () => {
   it('antes de liberar: prêmios guardados até a confraternização (nunca "festa") e ninguém vê o resultado', () => {
-    const out = text(renderToString(<ClosedPanel view={view()} />));
+    const out = text(renderClosed());
     expect(out).toContain('Prêmios guardados até a confraternização');
     expect(out).toContain('Ninguém vê o resultado antes de o admin liberar');
     expect(out.toLowerCase()).not.toContain('festa');
   });
 
-  it('depois da primeira liberação a linha "Ninguém vê o resultado" some', () => {
-    const out = text(renderToString(<ClosedPanel view={view({ revealStarted: true })} />));
-    expect(out).toContain('Premiação liberada');
-    expect(out).not.toContain('Ninguém vê o resultado');
+  it('o caminho para os pacotinhos (o admin libera de lá)', () => {
+    const html = renderClosed();
+    expect(html).toContain('href="/premiacao/2026/abrir"');
+    expect(text(html)).toContain('Ver os pacotinhos');
   });
 });
 

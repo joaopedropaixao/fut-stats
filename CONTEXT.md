@@ -1275,7 +1275,8 @@ resultado; um dia da semana fixo no texto; pedir permissão sem toque; deixar o 
 
 **O que é:** a premiação da Temporada 1 (2026): prêmios que saem dos números do app e prêmios escolhidos numa votação do
 grupo, aberta pelo admin uma semana antes da confraternização; na festa o admin **libera** um prêmio por vez ou todos.
-Fatia 26a `premios-votacao` (banco, regras, votação, rotas); a revelação em pacotinhos é a 26b (só tela). Spec:
+Fatia 26a `premios-votacao` (banco, regras, votação, rotas) e 26b `premios-revelacao` (a revelação em pacotinhos, só
+tela). Spec:
 `docs/specs/melhores-do-ano.md`. Rotas sob `/api/groups/:groupId/season-awards`.
 
 **Temporada** (`packages/domain/src/season`): `seasonOf(date)` é o **ano** no fuso de Brasília (31 dez 23h30 é 2026;
@@ -1292,7 +1293,7 @@ início"); a fatia `temporadas` reaproveita estas funções.
 - **Da votação (8)**: `GOALKEEPER`, `DEFENDERS` (2 escolhas), `WINGERS` (2), `MIDFIELDER`, `FORWARD` (as 5 de posição
   formam o time da temporada), `CASUAL_OF_THE_YEAR` (Avulso do Ano: só candidatos avulsos, o convidado entra),
   `BREAKTHROUGH` (Revelação do Ano: qualquer candidato, mensalistas e avulsos juntos) e `PLAYER_OF_THE_YEAR` (Craque do
-  ano). 100% votação, sem cálculo de evolução. Tudo ligado por padrão; escolhas de 1 a 3 (`SEASON_AWARD_DEFAULTS`).
+  Ano, com A maiúsculo em toda a interface; dono, 22 dez 2026). 100% votação, sem cálculo de evolução. Tudo ligado por padrão; escolhas de 1 a 3 (`SEASON_AWARD_DEFAULTS`).
 
 **Quem vota e quem é votado:** vota membro **ativo com conta** (`awardsVoters` = `expectedVoters`), tenha jogado ou
 não. É candidato (`awardsCandidates`) membro **ativo** com pelo menos 1 rodada encerrada **na temporada**, de qualquer
@@ -1319,6 +1320,16 @@ por grupo e temporada, apura, calcula os prêmios dos números com os dados daqu
 `SeasonAwardWinner` (o "fechamento congelado": nada muda depois). **Liberar** (`revealableCategories`): só o admin, só
 fechada; um prêmio (`category`) ou todos os que faltam. Antes de liberar, **ninguém, nem o admin**, vê vencedor: o
 resultado traz as categorias trancadas.
+
+**Revelação na tela** (`/premiacao/:season/abrir`): um pacote principal (visto uma vez por aparelho) que estoura em
+pacotinhos, um por prêmio ligado: **trancado**, **liberado** ou **aberto** por mim. "Aberto" e "já vi o pacote" ficam só
+no aparelho, por grupo e temporada. Sem nada liberado, o jogador vê o pacote trancado; o admin já cai nos pacotinhos, de
+onde libera. Apelido longo encolhe a fonte e fica numa linha só.
+
+**Seleção da temporada** (só na tela): as categorias de posição ligadas formam um pacotinho só, liberado quando todas
+estão liberadas e aberto no campo 1-2-3-1, uma posição por toque, até a foto do time (empate entra junto; vaga sem voto
+fica com a camisa vazia e fora da foto). O admin libera as que faltam com um toque, um `reveal` por posição, sem ser
+atômico: falhou no meio, o toque seguinte libera só o resto.
 
 **Avisos:** `AWARDS_OPENED` (ativos com conta, sem o admin que abriu) e `AWARDS_REVEALED` (todos os ativos, só na 1ª
 liberação). O texto não diz quem ganhou; abre `/premiacao/<season>?grupo=<groupId>`; a `tag` é
