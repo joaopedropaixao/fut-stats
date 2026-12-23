@@ -556,3 +556,21 @@ Para o dono decidir (não reprova): com 10 letras largas o apelido quebra 9+1 no
 Detector do Impeccable: um aviso de "bounce" em `reveal.css` (`award-bounce`), exceção intencional: é a bola do Avulso do Ano quicando, em degraus, como o protótipo aprovado.
 Para o dono decidir (não reprova): no desktop o cabeçalho do hub fica alinhado à esquerda da coluna, e a grade de 430 px, centralizada; apelido de 10 letras largas fica pequeno na célula do hub em 320 px.
 Álbum: `docs/design/prints/premios-revelacao/` (README com a ordem do fluxo).
+
+### 26b volta 2 (ritmo e Seleção da temporada): 3 voltas, APROVADO em 23 dez 2026
+- **Volta 1** (reprovada): empate sem EMPATE na foto, na legenda e na imagem (F1, S13); "VEZ: ZAGUEIROS (2)" invadindo o Pular em 320 px (F2, S17); faltava teste de componente do S11 (F3). Junto: COMPARTILHAR A FOTO numa linha em 320 px e apelidos das vagas fora da frente do walkout.
+- **Volta 2** (reprovada só por teste): F1–F3 e os pedidos pequenos aprovados no navegador em 320–1280 px; faltava teste para quem vence sozinho numa vaga com empate não levar EMPATE (F4).
+- **Volta 3** (aprovada): F4 coberto (`selection-tie.test.tsx`, `selection.test.ts`), conferido revertendo a regra antiga (os testes falham).
+
+| Cenários | Resultado |
+|---|---|
+| S1–S6 entradas | ✅ carta aos ~4,5 s (Craque ~8,6 s); chute e GOL!, maestro com 20 estrelas, pódio 3º→2º→1º sem "só do 1º", coroa que pousa |
+| S7–S11 hub e admin | ✅ 10 células (9 sem a Seleção), liberar a Seleção com 5 POSTs em sequência, falha no meio e 409 (componente + navegador); jogador destranca em ≤ 10 s |
+| S12–S16 Seleção | ✅ ~6 s por jogador, vaga de 2 em sequência, empate, sem votos, foto com em pé/agachados e legenda, 1080×1350, campinho no hub, reduzir movimento |
+| S17 larguras | ✅ 320, 375, 390, 430 e 1280 px sem sobreposição nem corte |
+| S18 orçamento | ✅ CPU 4× em 320 px no build de produção: pior quadro 16–17 ms, Pular 29–59 ms; JS inicial 124,4/150 kB, maior pedaço 36,3/40, CSS 20,9/25, total 335,8/400; só transform/opacity |
+| R1–R15 | ✅ regressão sem falha |
+| Pronto na raiz | ✅ lint, typecheck, test (domain 601, shared 27, api 1044, web 1436), build |
+
+Para o dono decidir (não reprova): com alas empatados, a fila agachada da foto fica deslocada (o bloco do empate não se separa); com empate, a legenda separa todos com ";"; o texto do Web Share não cita o empate; no desktop os bonecos da foto ficam pequenos; a célula da Seleção balançando encosta 2–5 px na fileira de cima; TOQUE aparece nas duas cartas de uma vaga de 2.
+Álbum: `docs/design/prints/premios-revelacao/` (prefixo `v2-`, seção "Volta 2" do README).
