@@ -54,7 +54,9 @@ Apelido de 10 letras largas: "WMWMWMWMWM" (Carlão renomeado só para o teste, o
 
 ## Volta 2: ritmo com suspense e Seleção da temporada (QA, 23 dez 2026)
 Prints contra a API real (banco da equipe), 390 px salvo indicação. Dados de teste: Alas com 3 empatados em 2 vagas
-(Felipinho, Jota e Vini) e Atacante sem votos, para mostrar EMPATE e camisa vazia.
+(Felipinho, Jota e Vini) e Atacante sem votos, para mostrar EMPATE e camisa vazia. Na volta 2 do QA (correções F1–F3), os prints
+marcados como refeitos ou novos usam Alas com Felipinho, Jota e Vini empatados e Zagueiros com Rafa sozinho e Dedé e Guga empatados
+(banco da equipe, restaurado depois).
 
 1. `v2-r12-pacote-trancado.png`: nada liberado, o jogador vê o pacote trancado "A premiação sai na confraternização".
 2. `v2-s7a-pacote-principal-10.png`: pacote principal com "10 pacotinhos".
@@ -72,11 +74,14 @@ Prints contra a API real (banco da equipe), 390 px salvo indicação. Dados de t
 14. `v2-s12a-selecao-campo.png`: campo 1-2-3-1 com as cartas viradas, "VEZ: GOLEIRO" e o TOQUE no goleiro.
 15. `v2-s12b-selecao-silhueta.png`, `v2-s12c-selecao-walkout-nome.png`, `v2-s12d-selecao-voa-para-vaga.png`: walkout do goleiro, apelido na faixa preta e o voo até a vaga.
 16. `v2-s12e-vaga-de-2-segundo.png`: vaga de 2 com um toque só: o segundo zagueiro entrando depois do primeiro.
-17. `v2-s13a-empate-walkout.png`, `v2-s13b-empate-na-vaga.png`: três alas empatados entram juntos, menores, com EMPATE, e ficam nas vagas com a etiqueta.
+17. `v2-s13a-empate-walkout.png`, `v2-s13b-empate-na-vaga.png` (refeitos na volta 2 do QA): três alas empatados (Felipinho, Jota e Vini) entram juntos, menores, com EMPATE, e ficam nas vagas com a etiqueta; durante o walkout os apelidos das vagas já preenchidas somem e não ficam por baixo dos bonecos.
 18. `v2-s13c-sem-votos.png`: Atacante sem votos: SEM VOTOS e a camisa vazia, curto.
-19. `v2-s14a-selecao-completa.png`: "SELEÇÃO COMPLETA" com todos nas vagas e a camisa vazia do atacante.
-20. `v2-s14b-foto-em-pe.png`, `v2-s14c-foto-contagem.png`, `v2-s14d-foto-final.png`: a foto: em pé e agachados, contagem, moldura inclinada e legenda. Olhar: a legenda e a foto **não** marcam o EMPATE dos alas (falha F1 da volta 2).
-21. `v2-s14e-imagem-1080x1350-selecao.png`: imagem do COMPARTILHAR A FOTO (1080×1350).
+18a. `v2-s13d-vencedor-sozinho-sem-empate.png` (320 px, novo): Zagueiros com Rafa sozinho acima e Dedé e Guga empatados na 2ª vaga: só a vaga do empate leva EMPATE.
+18b. `v2-s13e-empate-na-foto.png` (320 px, novo): foto do time com os empates juntos e menores, a etiqueta EMPATE em cada bloco e a legenda "(empate na zaga)" / "(empate nas alas)"; COMPARTILHAR A FOTO numa linha.
+18c. `v2-s13f-imagem-1080x1350-empate.png` (novo): a imagem do COMPARTILHAR A FOTO com os dois empates na foto e na legenda (4 linhas).
+19. `v2-s14a-selecao-completa.png` (refeito): "SELEÇÃO COMPLETA" com todos nas vagas (dados da volta 2 do QA: empate na zaga e nas alas, sem posição sem votos).
+20. `v2-s14b-foto-em-pe.png`, `v2-s14c-foto-contagem.png`, `v2-s14d-foto-final.png` (refeitos): a foto: em pé e agachados com a contagem, o flash, e a moldura inclinada com a legenda; os empatados juntos, menores, com EMPATE (F1 corrigida).
+21. `v2-s14e-imagem-1080x1350-selecao.png` (refeito): imagem do COMPARTILHAR A FOTO (1080×1350) sem empate, com os vencedores originais do banco da equipe.
 22. `v2-s15a-hub-selecao-aberta.png`: hub com a Seleção aberta: o campinho com os rostos (empatados menores) e a camisa vazia.
 23. `v2-s15b-reabrir-foto-direto.png`: reabrir a Seleção vai direto à foto pronta, sem Pular.
 24. `v2-s16a-reduzir-carta-direto.png`, `v2-s16b-reduzir-selecao-sem-walkout.png`, `v2-s16c-reduzir-foto-direta.png`: reduzir movimento: carta direto, vencedor na vaga sem walkout, foto sem contagem.
@@ -88,7 +93,7 @@ Prints contra a API real (banco da equipe), 390 px salvo indicação. Dados de t
 - `v2-hub-jogador-320.png`, `v2-hub-jogador-desktop.png`: hub do jogador com as 10 células.
 - `v2-<prêmio>-entrada-320.png`, `v2-<prêmio>-entrada-desktop.png`: um quadro do meio da entrada de cada prêmio (artilheiro, garcom, paredao, mais-vitorias, mais-craques, melhor-nota, avulso-do-ano, revelacao-do-ano, craque-do-ano). Olhar: rótulo do prêmio sem encostar no Pular.
 - `v2-<prêmio>-carta-320.png`, `v2-<prêmio>-carta-desktop.png`: a carta de cada prêmio.
-- `v2-selecao-campo-320.png`, `v2-selecao-campo-desktop.png`: campo com "VEZ: ZAGUEIROS (2)". Olhar: em 320 px a caixa do cabeçalho encosta no Pular (falha F2).
-- `v2-selecao-walkout-320.png`, `v2-selecao-walkout-desktop.png`: walkout do empate dos alas. Olhar: em 320 px os bonecos cobrem parte das etiquetas de Dedé e Rafa (F3).
-- `v2-selecao-vagas-320.png`, `v2-selecao-vagas-desktop.png`: todas as vagas preenchidas.
-- `v2-selecao-foto-320.png`, `v2-selecao-foto-desktop.png`: a foto do time.
+- `v2-selecao-campo-320.png`, `v2-selecao-campo-desktop.png` (refeitos): em 320 px, "VEZ: ZAGUEIROS (2)" numa linha, 16 px longe do Pular (F2 corrigida); no desktop, o campo com "VEZ: GOLEIRO".
+- `v2-selecao-walkout-320.png`, `v2-selecao-walkout-desktop.png` (refeitos): walkout do empate dos alas; os apelidos das vagas preenchidas ficam escondidos enquanto o boneco está na frente.
+- `v2-selecao-vagas-320.png`, `v2-selecao-vagas-desktop.png` (refeitos): goleiro, zagueiros (Rafa sozinho; Dedé e Guga com EMPATE) e os 3 alas empatados nas vagas, com a vez no meio-campo.
+- `v2-selecao-foto-320.png`, `v2-selecao-foto-desktop.png` (refeitos): a foto do time com os dois empates e a legenda; COMPARTILHAR A FOTO numa linha em 320 px.
