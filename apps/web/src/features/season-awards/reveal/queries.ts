@@ -3,9 +3,9 @@ import {
   type RevealSeasonAwardsInput,
   type SeasonAwardsResult,
 } from '@fut-stats/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { apiGet, apiPost } from '../../../lib/api';
-import { awardsErrorCode } from '../error-text';
+import { awardsErrorCode, awardsErrorMessage } from '../error-text';
 import { seasonAwardsCurrentKey, seasonAwardsViewKey } from '../queries';
 import { releaseInOrder } from './release-sequence';
 import type { TeamCategory } from './reveal-logic';
@@ -14,7 +14,7 @@ import type { TeamCategory } from './reveal-logic';
 export const LOCKED_REFRESH_MS = 10_000;
 
 const path = (groupId: string, season: number) => `/groups/${groupId}/season-awards/${season}`;
-const resultKey = (groupId: string, season: number) =>
+export const resultKey = (groupId: string, season: number) =>
   [...seasonAwardsViewKey(groupId, season), 'result'] as const;
 
 export function useSeasonAwardsResult(groupId: string, season: number) {
@@ -32,13 +32,12 @@ export function useSeasonAwardsResult(groupId: string, season: number) {
 export type RevealRequest = RevealSeasonAwardsInput | { sequence: TeamCategory[] };
 
 /** A resposta é o resultado novo (nenhuma, se na Seleção outro admin já tinha liberado tudo). */
-export function useRevealAwards(groupId: string, season: number) {
-  const queryClient = useQueryClient();
+export function revealMutationOptions(queryClient: QueryClient, groupId: string, season: number) {
   const post = (input: RevealSeasonAwardsInput) =>
     apiPost(`${path(groupId, season)}/reveal`, seasonAwardsResultSchema, input);
   const refetch = () =>
     void queryClient.invalidateQueries({ queryKey: resultKey(groupId, season) });
-  return useMutation({
+  return {
     mutationFn: (input: RevealRequest): Promise<SeasonAwardsResult | null> =>
       'sequence' in input
         ? releaseInOrder(
@@ -47,7 +46,7 @@ export function useRevealAwards(groupId: string, season: number) {
             (error) => awardsErrorCode(error) === 'AWARD_ALREADY_REVEALED',
           )
         : post(input),
-    onSuccess: (result) => {
+    onSuccess: (result: SeasonAwardsResult | null) => {
       if (result) queryClient.setQueryData(resultKey(groupId, season), result);
       else refetch();
       void queryClient.invalidateQueries({
@@ -57,5 +56,14 @@ export function useRevealAwards(groupId: string, season: number) {
     },
     // Outro admin liberou antes, ou a sequência parou no meio: a verdade é a do servidor
     onError: refetch,
-  });
+  };
+}
+
+/** O erro da liberação, em texto. */
+export const revealErrorText = (error: unknown) =>
+  awardsErrorMessage(error, 'Confira a internet e tente de novo.');
+
+export function useRevealAwards(groupId: string, season: number) {
+  const queryClient = useQueryClient();
+  return useMutation(revealMutationOptions(queryClient, groupId, season));
 }

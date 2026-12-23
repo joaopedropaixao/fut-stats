@@ -3,11 +3,10 @@ import { useCallback, useState } from 'react';
 import { PixelText } from '../../../components/ui/pixel-text';
 import { cn } from '../../../lib/cn';
 import { RouteButton } from '../../rounds/route-button';
-import { awardsErrorMessage } from '../error-text';
 import { AwardStage } from './award-stage';
 import { Hub } from './hub';
 import { MainPack } from './main-pack';
-import { useRevealAwards, type RevealRequest } from './queries';
+import { revealErrorText, useRevealAwards, type RevealRequest } from './queries';
 import {
   hubCells,
   initialScreen,
@@ -136,11 +135,7 @@ export function RevealFlow({ groupId, groupName, season, result }: RevealFlowPro
             }}
             onReveal={release}
             revealing={reveal.isPending}
-            revealError={
-              reveal.isError
-                ? awardsErrorMessage(reveal.error, 'Confira a internet e tente de novo.')
-                : null
-            }
+            revealError={reveal.isError ? revealErrorText(reveal.error) : null}
           />
         </div>
       ) : (
