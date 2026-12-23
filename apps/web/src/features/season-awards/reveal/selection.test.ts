@@ -48,6 +48,22 @@ describe('posições', () => {
     expect(p!.slots.map((s) => s.map((x) => x.nickname))).toEqual([['A'], ['B', 'C']]);
   });
 
+  it('S13: na foto os empatados não se separam e a legenda diz o empate', () => {
+    const rows = photoRows(
+      positions([
+        award('WINGERS', { picks: 2, winners: [w('Felipinho', 4), w('Vini', 4), w('Jota', 4)] }),
+        award('FORWARD', { winners: [w('Nico')] }),
+      ]),
+    );
+    expect(rows.front.map((g) => g.winners.map((x) => x.nickname))).toEqual([
+      ['Felipinho', 'Vini', 'Jota'],
+      ['Nico'],
+    ]);
+    expect(photoCaption(rows)).toEqual([
+      'Agachados: Felipinho, Vini e Jota (empate nas alas); Nico',
+    ]);
+  });
+
   it('S13: três empatados em duas vagas entram de uma vez', () => {
     const [p] = positions([
       award('WINGERS', { picks: 2, winners: [w('A', 4), w('B', 4), w('C', 4)] }),

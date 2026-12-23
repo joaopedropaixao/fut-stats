@@ -147,12 +147,34 @@ export function spot(category: TeamCategory, size: number, index: number) {
   return { x, y };
 }
 
-export type TeamPhoto = { back: SeasonAwardWinner[]; front: SeasonAwardWinner[] };
+/** Um lugar na foto: um jogador ou os empatados juntos (`tie` diz onde foi o empate: "nas alas"). */
+export type PhotoGroup = { winners: SeasonAwardWinner[]; tie: string | null };
+export type TeamPhoto = { back: PhotoGroup[]; front: PhotoGroup[] };
+
+const TIE_WHERE: Record<TeamCategory, string> = {
+  GOALKEEPER: 'no gol',
+  DEFENDERS: 'na zaga',
+  WINGERS: 'nas alas',
+  MIDFIELDER: 'no meio',
+  FORWARD: 'no ataque',
+};
+
+/** Walkout com mais de um é empate: os de cima entram sempre um por um. */
+export const isTiedEntry = (entry: Entry | undefined) => (entry?.winners.length ?? 0) > 1;
 
 /** Em pé, goleiro, meio e os zagueiros nas pontas; agachados, o atacante com os alas nas pontas. */
 export function photoRows(list: readonly Position[]): TeamPhoto {
-  const of = (c: TeamCategory) => list.find((p) => p.category === c)?.slots.flat() ?? [];
-  const wrap = (ends: SeasonAwardWinner[], middle: SeasonAwardWinner[]) => {
+  const of = (category: TeamCategory): PhotoGroup[] => {
+    const p = list.find((x) => x.category === category);
+    if (!p) return [];
+    if (!p.tie) return p.slots.flat().map((w) => ({ winners: [w], tie: null }));
+    // Os empatados não se separam: um bloco só
+    return p.entries.map((e) => ({
+      winners: e.winners,
+      tie: isTiedEntry(e) ? TIE_WHERE[category] : null,
+    }));
+  };
+  const wrap = (ends: PhotoGroup[], middle: PhotoGroup[]) => {
     const half = Math.ceil(ends.length / 2);
     return [...ends.slice(0, half), ...middle, ...ends.slice(half)];
   };
@@ -162,10 +184,19 @@ export function photoRows(list: readonly Position[]): TeamPhoto {
   };
 }
 
-/** "EM PÉ: …" e "AGACHADOS: …" (a fila sem ninguém não sai). */
+export const photoPlayers = (row: readonly PhotoGroup[]) => row.flatMap((g) => g.winners);
+
+/** "EM PÉ: …" e "AGACHADOS: …" (a fila sem ninguém não sai); o empate vem marcado. */
 export function photoCaption({ back, front }: TeamPhoto): string[] {
-  const line = (label: string, row: SeasonAwardWinner[]) =>
-    row.length ? [`${label}: ${row.map((w) => w.nickname).join(', ')}`] : [];
+  const line = (label: string, row: PhotoGroup[]) => {
+    if (row.length === 0) return [];
+    const parts = row.map((g) => {
+      const names = g.winners.map((w) => w.nickname);
+      return g.tie ? `${joinNames(names)} (empate ${g.tie})` : names.join(', ');
+    });
+    // Com empate, ";" separa os blocos: a marca não pega quem veio antes
+    return [`${label}: ${parts.join(row.some((g) => g.tie) ? '; ' : ', ')}`];
+  };
   return [...line('Em pé', back), ...line('Agachados', front)];
 }
 

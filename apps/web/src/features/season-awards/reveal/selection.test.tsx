@@ -63,9 +63,18 @@ describe('foto do time (S13, S14)', () => {
     expect(count(html, 'data-photo-player="back"')).toBe(4);
     expect(count(html, 'data-photo-player="front"')).toBe(3);
     expect(text(html)).toContain('Em pé: Rafa, Paredão, Diegão, Wallington');
-    expect(text(html)).toContain('Agachados: Jota, Dedé, Felipinho');
+    expect(text(html)).toContain('Agachados: Jota, Felipinho e Dedé (empate nas alas)');
     expect(text(html)).toContain('Compartilhar a foto');
     expect(text(html)).toContain('Seleção da temporada 1');
+  });
+
+  it('empate: juntos, menores, com a etiqueta EMPATE', () => {
+    expect(count(html, 'data-photo-tie')).toBe(1);
+    const tie = html.slice(html.indexOf('data-photo-tie'));
+    expect(text(tie)).toContain('Empate');
+    // Os 3 empatados na escala 3; os outros 4, na escala 4
+    expect(count(html, 'data-scale="3"')).toBe(3);
+    expect(count(html, 'data-scale="4"')).toBe(4);
   });
 
   it('reaberta vem pronta, sem Pular', () => {

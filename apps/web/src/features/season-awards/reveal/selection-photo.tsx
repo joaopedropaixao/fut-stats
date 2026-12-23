@@ -7,7 +7,7 @@ import { anim } from './anim';
 import { crouchMap, crouchPalette } from './crouch-map';
 import { EMBLEMS } from './emblems';
 import { PixelMap } from './pixel-map';
-import { photoCaption, type TeamPhoto } from './selection';
+import { photoCaption, photoPlayers, type PhotoGroup, type TeamPhoto } from './selection';
 import { ShareImageButton } from './share-image-button';
 import { emblemPalette, THEMES } from './theme';
 import { Flash } from './walkout';
@@ -41,17 +41,20 @@ export function SelectionPhoto({
     instant ? undefined : anim(name, ms, delay, steps);
   const caption = photoCaption(photo);
   const heading = `Seleção da temporada ${seasonNumber}`;
-  const scale = scaleFor(Math.max(photo.back.length, photo.front.length));
-  const names = [...photo.back, ...photo.front].map((w) => w.nickname).join(', ');
+  const back = photoPlayers(photo.back);
+  const front = photoPlayers(photo.front);
+  const scale = scaleFor(Math.max(back.length, front.length));
+  const names = [...back, ...front].map((w) => w.nickname).join(', ');
 
   useEffect(() => {
     title.current?.focus({ preventScroll: true });
   }, []);
 
-  const player = (w: SeasonAwardWinner, delay: number, crouched: boolean) => (
+  const player = (w: SeasonAwardWinner, size: number, delay: number, crouched: boolean) => (
     <span
       key={w.membershipId}
       data-photo-player={crouched ? 'front' : 'back'}
+      data-scale={size}
       className="relative flex flex-col items-center"
       style={run('row-up', 300, delay, 3)}
     >
@@ -59,14 +62,32 @@ export function SelectionPhoto({
         <PixelMap
           map={crouchMap(w.avatar, christmas ? 'santa' : null)}
           palette={crouchPalette(w.avatar)}
-          scale={scale}
+          scale={size}
         />
       ) : (
-        <PixelBodyLarge team={null} avatar={w.avatar} scale={scale} />
+        <PixelBodyLarge team={null} avatar={w.avatar} scale={size} />
       )}
-      <span className="-mt-1 h-2 w-[54px] bg-team-black/40" />
+      <span className="-mt-1 h-2 bg-team-black/40" style={{ width: size * 13.5 }} />
     </span>
   );
+
+  /** A fila; os empatados ficam juntos, menores, com a etiqueta. */
+  const row = (groups: PhotoGroup[], from: number, each: number, crouched: boolean) => {
+    let i = 0;
+    return groups.map((g) => {
+      const size = g.tie ? Math.max(1, scale - 1) : scale;
+      const players = g.winners.map((w) => player(w, size, from + i++ * each, crouched));
+      if (!g.tie) return players;
+      return (
+        <span key={g.winners[0]!.membershipId} data-photo-tie className="relative flex items-end">
+          <span className="flex items-end -space-x-1">{players}</span>
+          <span className="pixel absolute bottom-full left-1/2 -translate-x-1/2 border-2 border-team-black bg-accent px-1 text-[9px] leading-3 text-on-accent">
+            Empate
+          </span>
+        </span>
+      );
+    });
+  };
 
   return (
     <div
@@ -88,10 +109,10 @@ export function SelectionPhoto({
           <span className="absolute inset-x-0 top-0 h-[30%] opacity-50 [background:radial-gradient(#facc15_1px,transparent_2px)_0_0/9px_7px,radial-gradient(#cfcab5_1px,transparent_2px)_4px_3px/11px_8px]" />
           <span className="absolute inset-x-[8%] top-[18%] h-[34%] border-[6px] border-b-0 border-team-white shadow-[0_0_0_2px_#000] [background:repeating-linear-gradient(0deg,#fff3_0_1px,transparent_1px_8px),repeating-linear-gradient(90deg,#fff3_0_1px,transparent_1px_8px)]" />
           <span className="absolute inset-x-0 bottom-[96px] flex items-end justify-center -space-x-1.5">
-            {photo.back.map((w, i) => player(w, 400 + i * 300, false))}
+            {row(photo.back, 400, 300, false)}
           </span>
           <span className="absolute inset-x-0 bottom-[22px] flex items-end justify-center gap-3">
-            {photo.front.map((w, i) => player(w, 1600 + i * 250, true))}
+            {row(photo.front, 1600, 250, true)}
           </span>
           <span className="absolute bottom-2 left-1/2 -ml-3" style={run('in', 200, 2200, 2)}>
             <PixelMap
@@ -126,7 +147,10 @@ export function SelectionPhoto({
         </div>
       </div>
       {!instant && <Flash at={3500} />}
-      <div className="min-h-11" style={run('in', 200, 4600, 2)}>
+      <div
+        className="min-h-11 max-[359px]:[&_.pixel]:text-[12px] max-[359px]:[&_button]:px-1"
+        style={run('in', 200, 4600, 2)}
+      >
         {names && (
           <ShareImageButton
             label="Compartilhar a foto"

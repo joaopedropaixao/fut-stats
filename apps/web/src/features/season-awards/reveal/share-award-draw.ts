@@ -9,7 +9,7 @@ import { resolveColor, text } from '../../pack/share-draw';
 import { crouchMap, crouchPalette } from './crouch-map';
 import { EMBLEMS } from './emblems';
 import { awardNumber, formatAwardValue, isTie, unitOf, winnerNumber } from './reveal-logic';
-import { photoCaption, type TeamPhoto } from './selection';
+import { photoCaption, photoPlayers, type PhotoGroup, type TeamPhoto } from './selection';
 import { emblemPalette, frameColor, SELECTION_THEME, THEMES, type AwardTheme } from './theme';
 
 export const SHARE_WIDTH = 1080;
@@ -100,7 +100,11 @@ function drawTeamPhoto(ctx: Context, photo: TeamPhoto, meta: Meta) {
   ctx.fillRect(6, 6, CARD_W, 378);
   ctx.fillStyle = '#f3ead3';
   ctx.fillRect(0, 0, CARD_W, 378);
-  const shot = { x: 10, y: 10, w: CARD_W - 20, h: 268 };
+  // A legenda quebra por palavra para continuar legível; se passar de 4 linhas, a foto encolhe
+  ctx.font = '700 11px sans-serif';
+  const lines = photoCaption(photo).flatMap((line) => wrapWords(ctx, line, CARD_W - 24));
+  const extra = Math.max(0, lines.length - 4) * 14;
+  const shot = { x: 10, y: 10, w: CARD_W - 20, h: 268 - extra };
   ctx.fillStyle = '#1b4f2d';
   ctx.fillRect(shot.x, shot.y, shot.w, shot.h);
   ctx.fillStyle = '#0b1d12';
@@ -121,49 +125,72 @@ function drawTeamPhoto(ctx: Context, photo: TeamPhoto, meta: Meta) {
   ctx.fillRect(post.x, post.y, 6, post.h);
   ctx.fillRect(post.x + post.w - 6, post.y, 6, post.h);
 
-  const most = Math.max(photo.back.length, photo.front.length);
+  const most = Math.max(photoPlayers(photo.back).length, photoPlayers(photo.front).length);
   const scale = most <= 4 ? 4 : most <= 6 ? 3 : 2;
-  const row = (players: SeasonAwardWinner[], gap: number, floor: number, crouched: boolean) => {
-    const width = 16 * scale;
-    let x = CARD_W / 2 - (players.length * width + (players.length - 1) * gap) / 2;
-    for (const p of players) {
-      ctx.fillStyle = 'rgba(0,0,0,0.4)';
-      ctx.fillRect(x + 5, floor - 4, width - 10, 8);
-      const map = crouched ? crouchMap(p.avatar) : bodyLargeMap(p.avatar, null, false);
-      const palette = crouched ? crouchPalette(p.avatar) : bodyLargePalette(p.avatar, null);
-      sprite(ctx, map, palette, x, floor - map.length * scale, scale);
-      x += width + gap;
-    }
+  const row = (groups: PhotoGroup[], gap: number, floor: number, crouched: boolean) => {
+    const sized = groups.map((g) => ({ ...g, scale: g.tie ? Math.max(1, scale - 1) : scale }));
+    const widths = sized.map(
+      (g) => g.winners.length * 16 * g.scale + (g.winners.length - 1) * Math.min(gap, -4),
+    );
+    let x = CARD_W / 2 - (widths.reduce((a, b) => a + b, 0) + (groups.length - 1) * gap) / 2;
+    sized.forEach((g, i) => {
+      const width = 16 * g.scale;
+      let top = floor;
+      g.winners.forEach((p, j) => {
+        const at = x + j * (width + Math.min(gap, -4));
+        ctx.fillStyle = 'rgba(0,0,0,0.4)';
+        ctx.fillRect(at + width / 12, floor - 4, width - width / 6, 8);
+        const map = crouched ? crouchMap(p.avatar) : bodyLargeMap(p.avatar, null, false);
+        const palette = crouched ? crouchPalette(p.avatar) : bodyLargePalette(p.avatar, null);
+        top = floor - map.length * g.scale;
+        sprite(ctx, map, palette, at, top, g.scale);
+      });
+      if (g.tie) {
+        const center = x + widths[i]! / 2;
+        ctx.fillStyle = '#000';
+        ctx.fillRect(center - 27, top - 14, 54, 13);
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(center - 25, top - 12, 50, 9);
+        text(ctx, 'Empate', center, top - 12, { size: 9, color: '#111', align: 'center' });
+      }
+      x += widths[i]! + gap;
+    });
   };
   row(photo.back, -6, shot.y + shot.h - 96, false);
   row(photo.front, 12, shot.y + shot.h - 24, true);
-  sprite(ctx, EMBLEMS.ball, emblemPalette(THEMES.CASUAL_OF_THE_YEAR), CARD_W / 2 - 12, 250, 2);
+  sprite(
+    ctx,
+    EMBLEMS.ball,
+    emblemPalette(THEMES.CASUAL_OF_THE_YEAR),
+    CARD_W / 2 - 12,
+    250 - extra,
+    2,
+  );
   ctx.strokeStyle = '#000';
   ctx.lineWidth = 3;
   ctx.strokeRect(shot.x, shot.y, shot.w, shot.h);
 
   const center = (value: string, y: number, size: number) =>
     name(ctx, value, CARD_W / 2, y, size, CARD_W - 20, 'center', '#111');
-  center(`Seleção da temporada ${meta.seasonNumber}`, 290, 15);
-  // A legenda quebra por palavra para continuar legível
-  let y = 314;
+  center(`Seleção da temporada ${meta.seasonNumber}`, 290 - extra, 15);
   ctx.font = '700 11px sans-serif';
   ctx.fillStyle = '#111';
   ctx.textAlign = 'center';
-  for (const line of photoCaption(photo)) {
-    let current = '';
-    for (const word of line.split(' ')) {
-      const next = current ? `${current} ${word}` : word;
-      if (current && ctx.measureText(next).width > CARD_W - 24) {
-        ctx.fillText(current, CARD_W / 2, y);
-        y += 14;
-        current = word;
-      } else current = next;
-    }
-    ctx.fillText(current, CARD_W / 2, y);
-    y += 14;
-  }
+  lines.forEach((line, i) => ctx.fillText(line, CARD_W / 2, 314 - extra + i * 14));
   ctx.restore();
+}
+
+function wrapWords(ctx: Context, value: string, maxWidth: number): string[] {
+  const lines: string[] = [];
+  let current = '';
+  for (const word of value.split(' ')) {
+    const next = current ? `${current} ${word}` : word;
+    if (current && ctx.measureText(next).width > maxWidth) {
+      lines.push(current);
+      current = word;
+    } else current = next;
+  }
+  return [...lines, current];
 }
 
 function cardHeight(award: SeasonAwardResult): number {
