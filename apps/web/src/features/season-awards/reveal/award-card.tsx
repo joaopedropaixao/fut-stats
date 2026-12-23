@@ -13,16 +13,11 @@ import { cn } from '../../../lib/cn';
 import { Emblem } from './emblem';
 import {
   awardNumber,
-  cardTitle,
   formatAwardValue,
-  isTeamCategory,
   isTie,
   noneText,
-  teamSlots,
   unitOf,
-  votesLine,
   winnerNumber,
-  type TeamCategory,
 } from './reveal-logic';
 import { background, frameColor, THEMES } from './theme';
 
@@ -49,9 +44,7 @@ export function AwardCard({ award, season, seasonNumber, titleRef, className }: 
       style={
         {
           ...(empty ? { background: '#1a211c' } : background(theme)),
-          outline: empty
-            ? undefined
-            : `4px solid ${theme.team || theme.special ? frameColor(theme) : '#000'}`,
+          outline: empty ? undefined : `4px solid ${theme.special ? frameColor(theme) : '#000'}`,
           outlineOffset: -10,
           boxShadow: theme.special
             ? '0 0 0 4px #f4d65e, 8px 8px 0 4px #000, 0 0 40px 10px rgb(155 107 255 / 55%)'
@@ -64,20 +57,18 @@ export function AwardCard({ award, season, seasonNumber, titleRef, className }: 
         tabIndex={-1}
         className="relative flex items-center gap-2 border-b-4 border-team-black px-3 py-2 outline-offset-[-6px]"
         style={{
-          background: theme.team ? '#000' : theme.dark,
-          color: theme.team ? '#fff' : theme.light,
+          background: theme.dark,
+          color: theme.light,
         }}
       >
         <Emblem theme={theme} scale={2} />
-        <PixelText wrap>{cardTitle(award)}</PixelText>
+        <PixelText wrap>{SEASON_AWARD_LABELS[award.category]}</PixelText>
       </h2>
       <div className="relative m-2.5 flex flex-col border-[3px] border-team-black bg-team-black/40 px-2.5 pt-2 pb-3 text-team-white">
         {empty ? (
           <None award={award} />
         ) : award.category === 'BEST_RATING' ? (
           <Podium award={award} />
-        ) : isTeamCategory(award.category) ? (
-          <Team award={award} category={award.category} />
         ) : (
           <Single award={award} season={season} seasonNumber={seasonNumber} />
         )}
@@ -166,7 +157,7 @@ function Single({
   );
 }
 
-/** Melhor nota: o pódio com o foco no 1º (o prêmio é só dele). */
+/** Melhor nota: o pódio pequeno, com o 1º em destaque. */
 function Podium({ award }: { award: SeasonAwardResult }) {
   const winners = award.winners ?? [];
   const podium = award.podium?.length ? award.podium : winners;
@@ -185,9 +176,6 @@ function Podium({ award }: { award: SeasonAwardResult }) {
           ),
         )}
       </ol>
-      <PixelText wrap className="mt-2 text-center">
-        O prêmio é do 1º
-      </PixelText>
     </>
   );
 }
@@ -227,65 +215,6 @@ function PodiumColumn({ players }: { players: SeasonAwardWinner[] }) {
         <PixelText>{`${rank}º`}</PixelText>
       </span>
     </li>
-  );
-}
-
-/** As posições do minicampo (1-2-3-1), do ataque ao gol. */
-const SPOTS = [
-  'left-1/2 top-2',
-  'left-[14%] top-[70px]',
-  'left-1/2 top-[84px]',
-  'left-[86%] top-[70px]',
-  'left-[29%] top-[146px]',
-  'left-[71%] top-[146px]',
-  'left-1/2 top-[200px]',
-];
-
-function Team({ award, category }: { award: SeasonAwardResult; category: TeamCategory }) {
-  const winners = award.winners ?? [];
-  return (
-    <>
-      <div aria-hidden className="relative mb-2 h-[250px] border-[3px] border-team-white/60">
-        {teamSlots(category, winners).map((slot, i) => {
-          const on = slot.winners.length > 0;
-          return (
-            <span
-              key={i}
-              className={cn(
-                'absolute flex size-11 -translate-x-1/2 items-center justify-center rounded-full',
-                SPOTS[i],
-                on
-                  ? 'z-10 bg-track shadow-[0_0_0_3px_#facc15,0_0_0_6px_#000,0_0_18px_6px_rgb(250_204_21/60%)]'
-                  : 'border-2 border-dashed border-team-white/50 text-team-white/60',
-              )}
-            >
-              {on ? (
-                <span className="flex -space-x-3">
-                  {slot.winners.map((w) => (
-                    <FaceDisc key={w.membershipId} avatar={w.avatar} team={null} size={40} />
-                  ))}
-                </span>
-              ) : (
-                <PixelText>{slot.tag}</PixelText>
-              )}
-            </span>
-          );
-        })}
-      </div>
-      <ul className="flex flex-wrap justify-center gap-x-3 gap-y-1">
-        {winners.map((w) => (
-          <li
-            key={w.membershipId}
-            className={winners.length > 1 ? 'w-[calc(50%-6px)] text-center' : 'w-full'}
-          >
-            <Name big={winners.length === 1}>{w.nickname}</Name>
-          </li>
-        ))}
-      </ul>
-      <PixelText wrap className="mt-1 text-accent">
-        {votesLine(award)}
-      </PixelText>
-    </>
   );
 }
 

@@ -4,12 +4,13 @@ import { PixelText } from '../../../components/ui/pixel-text';
 import { Button } from '../../../components/ui/button';
 import { cn } from '../../../lib/cn';
 import { AwardCard } from './award-card';
-import { AwardProp } from './award-props';
-import { announcement, propDuration } from './reveal-logic';
+import { AwardScene } from './award-scene';
+import { announcement } from './reveal-logic';
 import { prefersReducedMotion } from './reduced-motion';
 import { ShareAwardButton } from './share-award-button';
 import { skipsByKey, stageNext } from './stage-machine';
-import { background, THEMES } from './theme';
+import { THEMES } from './theme';
+import { cardTime } from './timeline';
 import './reveal.css';
 
 type AwardStageProps = {
@@ -21,8 +22,8 @@ type AwardStageProps = {
 };
 
 /**
- * Abrir um pacotinho: o adereço da identidade, o flash e a carta grande, que fica. Toque, Enter, Espaço ou "Pular"
- * vão direto à carta; com "reduzir movimento" ela já entra com um fade.
+ * Abrir um pacotinho: o adereço da identidade, o walkout, o flash e a carta grande, que fica (~4,5 s; Craque do Ano,
+ * ~8,5 s). Toque, Enter, Espaço ou "Pular" vão direto à carta; com "reduzir movimento" ela já entra com um fade.
  */
 export function AwardStage({ award, season, seasonNumber, groupName, onBack }: AwardStageProps) {
   const [reduced] = useState(prefersReducedMotion);
@@ -36,12 +37,14 @@ export function AwardStage({ award, season, seasonNumber, groupName, onBack }: A
     root.current?.scrollIntoView({ block: 'start' });
   }, []);
 
+  const duration = cardTime(award);
+
   useEffect(() => {
     if (done) {
       title.current?.focus({ preventScroll: true });
       return;
     }
-    const timer = setTimeout(() => send('timeout'), propDuration(award.category));
+    const timer = setTimeout(() => send('timeout'), duration);
     const onKey = (e: KeyboardEvent) => {
       if (skipsByKey(e.key, e.target instanceof HTMLButtonElement)) {
         e.preventDefault();
@@ -53,7 +56,7 @@ export function AwardStage({ award, season, seasonNumber, groupName, onBack }: A
       clearTimeout(timer);
       document.removeEventListener('keydown', onKey);
     };
-  }, [done, award.category]);
+  }, [done, duration]);
 
   return (
     <div ref={root} className="flex scroll-mt-3 flex-col gap-4">
@@ -100,13 +103,10 @@ export function AwardStage({ award, season, seasonNumber, groupName, onBack }: A
         <div
           data-award-stage
           data-award-scene
-          className="moment-frame relative flex min-h-[440px] cursor-pointer items-center justify-center overflow-hidden [contain:paint]"
-          style={background(theme)}
+          className="moment-frame award-stage cursor-pointer"
           onClick={() => send('tap')}
         >
-          <div aria-hidden className="absolute inset-0 flex items-center justify-center">
-            <AwardProp award={award} />
-          </div>
+          <AwardScene award={award} />
           <button
             type="button"
             autoFocus
@@ -114,7 +114,7 @@ export function AwardStage({ award, season, seasonNumber, groupName, onBack }: A
               e.stopPropagation();
               send('skip');
             }}
-            className="absolute top-3 left-3 z-20 inline-flex min-h-11 min-w-11 items-center bg-team-black px-4 text-team-white shadow-[inset_0_0_0_2px_rgb(255_255_255/35%)]"
+            className="absolute top-3 left-3 z-30 inline-flex min-h-11 min-w-11 items-center bg-team-black px-4 text-team-white shadow-[inset_0_0_0_2px_rgb(255_255_255/35%)]"
           >
             <PixelText>Pular</PixelText>
           </button>

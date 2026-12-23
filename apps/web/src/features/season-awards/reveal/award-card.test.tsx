@@ -32,20 +32,6 @@ describe('carta do prêmio', () => {
     expect(out).toContain('2 empatados');
   });
 
-  it('R7: vaga de 2 do time traz os dois na mesma carta, com os votos', () => {
-    const out = text(
-      card(
-        award('DEFENDERS', {
-          winners: [winner('Nico', { votes: 8 }), winner('Paredão', { votes: 6 })],
-        }),
-      ),
-    );
-    expect(out).toContain('Time da temporada · ZAG');
-    expect(out).toContain('Nico');
-    expect(out).toContain('Paredão');
-    expect(out).toContain('Melhores zagueiros · 8 e 6 votos');
-  });
-
   it('R7: sem vencedor diz "sem votos" ou "ninguém"', () => {
     expect(text(card(award('FORWARD', { winners: [] })))).toContain('Sem votos');
     expect(text(card(award('TOP_GOALKEEPER', { winners: [] })))).toContain('Ninguém');
@@ -66,7 +52,7 @@ describe('carta do prêmio', () => {
     expect(card(other)).not.toContain('Você!');
   });
 
-  it('R6: pódio 1-2-3 com o prêmio só do 1º', () => {
+  it('R6, S5: pódio 1-2-3, sem "O prêmio é só do 1º"', () => {
     const podium = [
       winner('Jota', { value: 7.8, rank: 1 }),
       winner('Felipinho', { value: 7.5, rank: 2 }),
@@ -74,7 +60,7 @@ describe('carta do prêmio', () => {
     ];
     const html = card(award('BEST_RATING', { winners: [podium[0]!], podium }));
     expect([...html.matchAll(/data-rank="(\d)"/g)].map((m) => m[1])).toEqual(['2', '1', '3']);
-    expect(text(html)).toContain('O prêmio é do 1º');
+    expect(text(html)).not.toContain('O prêmio é');
   });
 
   it('R15: apelido numa linha só, e "Craque do Ano" com A maiúsculo', () => {
@@ -137,7 +123,7 @@ describe('pacotinho no hub', () => {
     );
 
   it('vaga de 2 não é empate: mostra os dois apelidos', () => {
-    const two = award('DEFENDERS', {
+    const two = award('CASUAL_OF_THE_YEAR', {
       picks: 2,
       winners: [winner('Dedé', { votes: 8 }), winner('Rafa', { votes: 6 })],
     });
@@ -148,7 +134,7 @@ describe('pacotinho no hub', () => {
   });
 
   it('empate é quando há mais vencedores que vagas', () => {
-    const tie = award('WINGERS', {
+    const tie = award('BREAKTHROUGH', {
       picks: 2,
       winners: [winner('A'), winner('B'), winner('C')],
     });
@@ -164,6 +150,39 @@ describe('pacotinho no hub', () => {
     expect(mini(award('FORWARD'), 'locked')).not.toContain('animate-pack-wobble');
     expect(mini(open, 'open')).toContain('aria-label="Artilheiro, aberto: Leleco"');
     expect(result().awards).toHaveLength(14);
+  });
+});
+
+describe('cena de cada prêmio', () => {
+  const scene = (a: SeasonAwardResult) => stage(a);
+
+  it('S3: o Artilheiro tem perna, bola, rede e GOL!', () => {
+    const html = scene(award('TOP_SCORER', { winners: [winner('Nico', { value: 23 })] }));
+    for (const mark of ['data-leg', 'data-ball', 'data-goal', 'data-gol', 'data-walker']) {
+      expect(html).toContain(mark);
+    }
+  });
+
+  it('S4: o maestro rege, com no máximo 20 estrelas', () => {
+    const html = scene(award('MOST_MVPS', { winners: [winner('Vini', { value: 9 })] }));
+    expect(html).toContain('data-arm');
+    expect([...html.matchAll(/data-star/g)]).toHaveLength(20);
+  });
+
+  it('S5: o pódio tem os três lugares', () => {
+    const podium = [1, 2, 3].map((rank) => winner(`p${rank}`, { rank, value: 9 - rank }));
+    const html = scene(award('BEST_RATING', { winners: [podium[0]!], podium }));
+    expect([...html.matchAll(/data-place="(\d)"/g)].map((m) => m[1])).toEqual(['2', '1', '3']);
+  });
+
+  it('S6: o Craque do Ano tem coroa e walkout', () => {
+    const html = scene(award('PLAYER_OF_THE_YEAR', { winners: [winner('Leleco', { votes: 17 })] }));
+    expect(html).toContain('data-crown');
+    expect(html).toContain('data-walker');
+  });
+
+  it('sem vencedor não há walkout', () => {
+    expect(scene(award('TOP_GOALKEEPER', { winners: [] }))).not.toContain('data-walker');
   });
 });
 

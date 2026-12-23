@@ -10,7 +10,7 @@ export type EmblemName =
   | 'star'
   | 'podium'
   | 'crown'
-  | 'shirt'
+  | 'pitch'
   | 'ball'
   | 'rocket'
   | 'lock';
@@ -114,18 +114,18 @@ export const EMBLEMS: Record<EmblemName, SpriteMap> = {
     '............',
     '............',
   ],
-  shirt: [
-    '..KKK..KKK..',
-    '.KAAAKKAAAK.',
-    'KAAAALLAAAAK',
+  pitch: [
+    'KKKKKKKKKKKK',
+    'KAAAAKKAAAAK',
+    'KAAAAKKAAAAK',
     'KAAAAAAAAAAK',
-    'KKKAWWWWAKKK',
-    '..KAAWWAAK..',
-    '..KAAWAAAK..',
-    '..KAWWWWAK..',
-    '..KAAAAAAK..',
-    '..KaaaaaaK..',
-    '..KKKKKKKK..',
+    'KAAAKKKKAAAK',
+    'KKKKKWWKKKKK',
+    'KAAAKKKKAAAK',
+    'KAAAAAAAAAAK',
+    'KAAAAKKAAAAK',
+    'KAAAAKKAAAAK',
+    'KKKKKKKKKKKK',
     '............',
   ],
   ball: [

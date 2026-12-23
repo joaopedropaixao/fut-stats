@@ -19,20 +19,18 @@ export type AwardTheme = {
     | 'thin'
     | 'lights'
     | 'holo';
-  /** As 5 do time da temporada. */
-  team?: boolean;
   /** Só o Craque do Ano: moldura dourada e brilho. */
   special?: boolean;
 };
 
-const TEAM = {
-  emblem: 'shirt',
+/** As posições saem juntas, num pacote só: a Seleção. */
+export const SELECTION_THEME: AwardTheme = {
+  emblem: 'pitch',
   light: '#ffffff',
   mid: '#2f9b55',
   dark: '#14532d',
   pattern: 'pitch',
-  team: true,
-} as const;
+};
 
 export const THEMES: Record<SeasonAwardCategory, AwardTheme> = {
   TOP_SCORER: {
@@ -77,11 +75,11 @@ export const THEMES: Record<SeasonAwardCategory, AwardTheme> = {
     dark: '#2a4f8f',
     pattern: 'grid',
   },
-  GOALKEEPER: TEAM,
-  DEFENDERS: TEAM,
-  WINGERS: TEAM,
-  MIDFIELDER: TEAM,
-  FORWARD: TEAM,
+  GOALKEEPER: SELECTION_THEME,
+  DEFENDERS: SELECTION_THEME,
+  WINGERS: SELECTION_THEME,
+  MIDFIELDER: SELECTION_THEME,
+  FORWARD: SELECTION_THEME,
   CASUAL_OF_THE_YEAR: {
     emblem: 'ball',
     light: '#ffc27a',
@@ -107,7 +105,7 @@ export const THEMES: Record<SeasonAwardCategory, AwardTheme> = {
 };
 
 /** A moldura de dentro (pacotinho e carta). */
-export const frameColor = (t: AwardTheme) => (t.special ? '#f4d65e' : t.team ? '#ffffff' : t.light);
+export const frameColor = (t: AwardTheme) => (t.special ? '#f4d65e' : t.light);
 
 /** Fundo do prêmio: CSS estático, sem imagem. */
 export function background({ pattern, light: l, mid: m, dark: d }: AwardTheme): CSSProperties {
@@ -143,7 +141,7 @@ export function background({ pattern, light: l, mid: m, dark: d }: AwardTheme): 
 
 export const emblemPalette = (t: AwardTheme) => ({
   K: '#000000',
-  A: t.team ? '#facc15' : t.mid,
+  A: t.mid,
   a: t.dark,
   L: t.light,
   W: '#ffffff',
