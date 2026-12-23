@@ -51,3 +51,44 @@ Apelido de 10 letras largas: "WMWMWMWMWM" (Carlão renomeado só para o teste, o
 - `admin-hub-320.png`, `admin-hub-desktop.png` (volta 2): hub do admin com 2 de 14 liberados e o bloco "Próximo prêmio · Garçom"; no desktop o bloco e a grade ficam em 430 px, centralizados.
 - `hub-320.png`, `hub-desktop.png` (volta 2): hub com os 14 abertos; vaga de 2 com os dois apelidos. No desktop a grade fica limitada a 430 px e centralizada (o título e as contagens seguem alinhados à esquerda da coluna).
 - `carta-320.png`, `carta-desktop.png`: carta do Craque do Ano com 10 letras.
+
+## Volta 2: ritmo com suspense e Seleção da temporada (QA, 23 dez 2026)
+Prints contra a API real (banco da equipe), 390 px salvo indicação. Dados de teste: Alas com 3 empatados em 2 vagas
+(Felipinho, Jota e Vini) e Atacante sem votos, para mostrar EMPATE e camisa vazia.
+
+1. `v2-r12-pacote-trancado.png`: nada liberado, o jogador vê o pacote trancado "A premiação sai na confraternização".
+2. `v2-s7a-pacote-principal-10.png`: pacote principal com "10 pacotinhos".
+3. `v2-s7b-hub-jogador-10-celulas.png`: hub do jogador, 6 de 10, a Seleção larga e trancada ("5 posições, um pacote").
+4. `v2-s9-selecao-trancada-aviso.png`: tocar na Seleção trancada abre a gaveta do trancado.
+5. `v2-s10a-admin-libera-selecao.png`: admin com "Próximo prêmio: Seleção da temporada" logo depois do toque (5 POSTs em sequência).
+6. `v2-s11-falha-no-meio.png`: falha no 2º POST: erro em texto, a Seleção segue trancada (o 409 do goleiro foi pulado).
+7. `v2-s3a-artilheiro-perna.png`, `v2-s3b-artilheiro-gol.png`: a perna arma e chuta; a bola na rede e o "GOL!".
+8. `v2-s1a-holofote-silhueta.png`, `v2-s1b-walkout-cor-e-nome.png`, `v2-s1c-carta-artilheiro.png`: holofote e silhueta, cor e faixa com o apelido, a carta (sem rótulo nem Pular).
+9. `v2-garcom-cartola.png`, `v2-paredao-muro.png`, `v2-mais-vitorias-taca.png`, `v2-avulso-bola.png`, `v2-revelacao-foguete.png`: os adereços da volta 1 no novo tempo.
+10. `v2-mais-vitorias-carta-empate.png`: carta de Mais vitórias com 5 empatados.
+11. `v2-s4a-mais-craques-maestro.png`, `v2-s4b-mais-craques-estrelas.png`, `v2-s4c-mais-craques-anel-batuta.png`: maestro, estrelas sobrepostas, anel e batuta no walkout.
+12. `v2-s5a-melhor-nota-3o.png`, `v2-s5b-melhor-nota-2o.png`, `v2-s5c-melhor-nota-1o.png`, `v2-s5d-melhor-nota-carta.png`: o pódio sobe 3º, 2º e 1º; carta sem "O prêmio é só do 1º".
+13. `v2-s6a-craque-coroa-desce.png`, `v2-s6b-craque-silhueta.png`, `v2-s6c-craque-coroa-na-cabeca.png`, `v2-s6d-craque-carta.png`: Craque do Ano (~8,5 s): a coroa desce, a silhueta, a coroa pousa na cabeça com o confete, a carta.
+14. `v2-s12a-selecao-campo.png`: campo 1-2-3-1 com as cartas viradas, "VEZ: GOLEIRO" e o TOQUE no goleiro.
+15. `v2-s12b-selecao-silhueta.png`, `v2-s12c-selecao-walkout-nome.png`, `v2-s12d-selecao-voa-para-vaga.png`: walkout do goleiro, apelido na faixa preta e o voo até a vaga.
+16. `v2-s12e-vaga-de-2-segundo.png`: vaga de 2 com um toque só: o segundo zagueiro entrando depois do primeiro.
+17. `v2-s13a-empate-walkout.png`, `v2-s13b-empate-na-vaga.png`: três alas empatados entram juntos, menores, com EMPATE, e ficam nas vagas com a etiqueta.
+18. `v2-s13c-sem-votos.png`: Atacante sem votos: SEM VOTOS e a camisa vazia, curto.
+19. `v2-s14a-selecao-completa.png`: "SELEÇÃO COMPLETA" com todos nas vagas e a camisa vazia do atacante.
+20. `v2-s14b-foto-em-pe.png`, `v2-s14c-foto-contagem.png`, `v2-s14d-foto-final.png`: a foto: em pé e agachados, contagem, moldura inclinada e legenda. Olhar: a legenda e a foto **não** marcam o EMPATE dos alas (falha F1 da volta 2).
+21. `v2-s14e-imagem-1080x1350-selecao.png`: imagem do COMPARTILHAR A FOTO (1080×1350).
+22. `v2-s15a-hub-selecao-aberta.png`: hub com a Seleção aberta: o campinho com os rostos (empatados menores) e a camisa vazia.
+23. `v2-s15b-reabrir-foto-direto.png`: reabrir a Seleção vai direto à foto pronta, sem Pular.
+24. `v2-s16a-reduzir-carta-direto.png`, `v2-s16b-reduzir-selecao-sem-walkout.png`, `v2-s16c-reduzir-foto-direta.png`: reduzir movimento: carta direto, vencedor na vaga sem walkout, foto sem contagem.
+25. `v2-s8a-posicoes-desligadas-campo.png`: Alas e Atacante desligados: o campo só tem GOL, ZAG, ZAG e MEI.
+26. `v2-s8b-sem-selecao-9-celulas.png`: as 5 posições desligadas: sem célula da Seleção, "9 de 9".
+
+### 320 px e desktop por tela (volta 2)
+- `v2-admin-hub-320.png`, `v2-admin-hub-desktop.png`: hub do admin, 6 de 10, "Próximo prêmio · 7 de 10: Seleção da temporada".
+- `v2-hub-jogador-320.png`, `v2-hub-jogador-desktop.png`: hub do jogador com as 10 células.
+- `v2-<prêmio>-entrada-320.png`, `v2-<prêmio>-entrada-desktop.png`: um quadro do meio da entrada de cada prêmio (artilheiro, garcom, paredao, mais-vitorias, mais-craques, melhor-nota, avulso-do-ano, revelacao-do-ano, craque-do-ano). Olhar: rótulo do prêmio sem encostar no Pular.
+- `v2-<prêmio>-carta-320.png`, `v2-<prêmio>-carta-desktop.png`: a carta de cada prêmio.
+- `v2-selecao-campo-320.png`, `v2-selecao-campo-desktop.png`: campo com "VEZ: ZAGUEIROS (2)". Olhar: em 320 px a caixa do cabeçalho encosta no Pular (falha F2).
+- `v2-selecao-walkout-320.png`, `v2-selecao-walkout-desktop.png`: walkout do empate dos alas. Olhar: em 320 px os bonecos cobrem parte das etiquetas de Dedé e Rafa (F3).
+- `v2-selecao-vagas-320.png`, `v2-selecao-vagas-desktop.png`: todas as vagas preenchidas.
+- `v2-selecao-foto-320.png`, `v2-selecao-foto-desktop.png`: a foto do time.
