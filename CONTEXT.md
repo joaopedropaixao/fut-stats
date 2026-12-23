@@ -1326,6 +1326,11 @@ pacotinhos, um por prêmio ligado: **trancado**, **liberado** ou **aberto** por 
 no aparelho, por grupo e temporada. Sem nada liberado, o jogador vê o pacote trancado; o admin já cai nos pacotinhos, de
 onde libera. Apelido longo encolhe a fonte e fica numa linha só.
 
+**Seleção da temporada** (só na tela): as categorias de posição ligadas formam um pacotinho só, liberado quando todas
+estão liberadas e aberto no campo 1-2-3-1, uma posição por toque, até a foto do time (empate entra junto; vaga sem voto
+fica com a camisa vazia e fora da foto). O admin libera as que faltam com um toque, um `reveal` por posição, sem ser
+atômico: falhou no meio, o toque seguinte libera só o resto.
+
 **Avisos:** `AWARDS_OPENED` (ativos com conta, sem o admin que abriu) e `AWARDS_REVEALED` (todos os ativos, só na 1ª
 liberação). O texto não diz quem ganhou; abre `/premiacao/<season>?grupo=<groupId>`; a `tag` é
 `${type}:${groupId}:${season}`. O `TickResult` do despertador ganhou `closedAwards`.
